@@ -3,7 +3,7 @@
 # Music- and emotion-driven generative visuals
 
 **How should feelings and music shape a living image over time?**<br>
-Master's thesis · Politecnico di Milano · work in progress (graduation March 2027)
+Master's thesis · Politecnico di Milano · work in progress 
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![TouchDesigner](https://img.shields.io/badge/TouchDesigner-particles-1f1f1f)
