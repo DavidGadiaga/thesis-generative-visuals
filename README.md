@@ -1,26 +1,126 @@
+<div align="center">
+
 # Music- and emotion-driven generative visuals
 
-Code and research notes of a Master's thesis at Politecnico di Milano (work in progress,
-graduation planned for March 2027).
+**How should feelings and music shape a living image over time?**<br>
+Master's thesis · Politecnico di Milano · work in progress (graduation March 2027)
 
-The thesis asks how affect and music should control the temporal evolution of a live generative
-artwork. An emotion estimate (valence / arousal) and the music feed a controller; the controller
-sends seven control values (density, speed, turbulence, palette, deformation, feedback, drift) over
-OSC to a particle artwork made in TouchDesigner (`design2_thesis.toe`, "Design 2").
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![TouchDesigner](https://img.shields.io/badge/TouchDesigner-particles-1f1f1f)
+![OSC](https://img.shields.io/badge/protocol-OSC-e07a1f)
+![Status](https://img.shields.io/badge/status-work%20in%20progress-c9a227)
 
-## Controllers compared
+<img src="docs/media/hero.gif" width="650" alt="The particle artwork driven by an excited piano clip (left) and a calm one (right)">
 
-- **A, reactive**: maps the current emotion estimate directly to the controls.
-- **B, stateful**: interprets the recent history, accepts an emotion and holds it before acting.
-- **C, agentic**: plans the visual development on top of B: goals, alternative plans, a world model,
-  a critic, beat timing and an episodic memory (`controllers/agentic/`).
-- **C-multi**: a team of specialist agents (colour, form, motion) with a coordinator.
+<sub>The same particle sculpture driven by an excited piano clip (left) and a calm one (right). Frames rendered by the thesis pipeline.</sub>
 
-The offline evaluations run the controllers on the EMOPIA piano dataset with a simulated emotion
-estimate. The artistic analysis renders the controllers' output on the artwork frame by frame
-(`stage2.py`) and compares the versions in blind tests.
+</div>
 
-## Layout
+---
+
+## The idea
+
+A pianist plays. A system estimates the emotion (valence and arousal) and listens to the music.
+A **controller** turns both into seven numbers, thirty times a second, and sends them over OSC to a
+particle sculpture built in TouchDesigner.
+
+Mapping an emotion to a colour is easy. The hard part is **time**: when should the image change, how
+fast, how much, and when should it hold still? A naive mapping flickers with a noisy estimate, heavy
+smoothing makes it sluggish, and a fixed look per emotion gets boring after a minute. The thesis builds
+and compares controllers that answer this question in increasingly deliberate ways, from a direct
+mapping to a team of planning agents with a memory.
+
+```mermaid
+flowchart LR
+    M["Piano music<br/>loudness · note onsets"] --> C
+    E["Emotion estimate<br/>valence · arousal"] --> C
+    C{{"Controller<br/>A · B · C · C-multi"}} --> S["Shared smoother"]
+    S -- "OSC · 7 controls · 30 fps" --> TD["TouchDesigner<br/>particle sculpture"]
+```
+
+## Seven controls, one sculpture
+
+| Control | What you see |
+|---|---|
+| `speed` | how fast the light flows and turns |
+| `turbulence` | smooth silk → crumpled folds |
+| `deformation` | a whole, contained ball → broken open |
+| `density` | thin and ghostly → a full, solid body |
+| `feedback` | crisp and grainy → hazy, echoing trails |
+| `palette` | cool → warm halo (the points themselves stay white) |
+| `drift` | how fast the underlying field slides and the sphere turns: the slow life of the piece |
+
+<table>
+<tr><td><img src="docs/media/excited_q1.jpg" alt="Five moments of an excited piano clip"></td></tr>
+<tr><td align="center"><sub>Excited piano (high arousal, positive valence): warm halo, fast flow, forms that break open</sub></td></tr>
+<tr><td><img src="docs/media/calm_q3.jpg" alt="Five moments of a calm, sad piano clip"></td></tr>
+<tr><td align="center"><sub>Calm, sad piano (low arousal, negative valence): cool halo, slow veils and spirals</sub></td></tr>
+</table>
+
+## Four controllers, four questions
+
+| | The question it asks | How it answers |
+|---|---|---|
+| **A** · reactive | *What is happening right now?* | maps the current estimate straight to the controls |
+| **B** · stateful | *What has been happening lately?* | waits until a change is confirmed, then moves decisively, and holds the look within a section |
+| **C** · agentic | *What should happen next?* | sets goals and plans the visual development (develop, contrast, build, release), predicts the result with a world model, lets a critic reject bad plans, times changes on the music and remembers motifs to bring back when an emotion returns |
+| **C-multi** · team | *What if specialists decide together?* | colour, form and motion agents negotiate complementary moves through a shared state |
+
+## Highlights so far
+
+- **B is late but decisive, not slow.** It waits about 1.7 s to confirm a change, then rises exactly as
+  fast as A. Smoothing matched to the same delay finishes its changes about three times later.
+- **Planning adds development without losing the emotion.** On held-out songs, visual variety (Vendi
+  score) grows from 10.5 with B to 16.8 with C and 28.4 with C-multi, while the emotion stays readable
+  from the controls 97.7–97.9% of the time (98.2% with B) and the coupling with the music is unchanged.
+- **Memory gives the piece an identity.** In A → B → A playlists, when the first emotion returns, the
+  agent with memory brings back its earlier look: the same emotion looks closer than different ones in
+  79% of the playlists, against 40% without memory.
+- **Not everything reaches the eye.** Blind tests on the rendered artwork show that most of C's
+  development moves and the team's joint moves are visible, but the intensity layer (build / release)
+  is not, at the sizes the controllers use. It is reported as a limitation, not tuned away.
+- **The engine is part of the work.** A comparison of two TouchDesigner network dumps showed that one
+  setting, the cook rate, had halved how often the particle loop runs per second and flattened the
+  sculpture into a circle.
+  Fixed, and the renders are now frame-exact: 1622 of 1622 frames identical between two renders.
+
+| Before: cook rate 30 and a broken colour cache | After: the final engine |
+|---|---|
+| <img src="docs/media/engine_before.jpg" alt="Three moments of the same clip before the fix: always a circle with two bright points"> | <img src="docs/media/engine_after.jpg" alt="Three moments of the same clip after the fix: forms that open, fold and swirl"> |
+
+## How it is tested
+
+- **Pre-registered.** Every test has its hypotheses, margins and decision rule written in
+  [`notes/thesis_findings.md`](notes/thesis_findings.md) before it runs, failures included (F64).
+- **Training vs held-out songs.** Everything is chosen on EMOPIA's training songs; the held-out songs
+  are used once, to confirm.
+- **Guard rails.** A controller may add development only if it is non-inferior to B on readability and
+  music coupling (paired bootstrap 95% confidence intervals against fixed margins).
+- **Blind visual tests.** Rendered trials named only by number, with catch trials that contain no change,
+  to measure how often a difference is seen that is not there.
+- **Frame-exact rendering.** The controls are written as one row per frame; TouchDesigner computes every
+  frame offline and ffmpeg adds the piano rendered from the MIDI.
+
+## Quick start
+
+```bash
+pip install numpy matplotlib pretty_midi python-osc imageio-ffmpeg
+
+# no TouchDesigner, no dataset: a scripted 60 s scenario through B, controls printed and logged
+python run_live.py sudden --controller B1 --dry
+
+# live: open design2_thesis.toe in TouchDesigner, then
+python run_live.py sudden --controller B1
+```
+
+With EMOPIA in place (see [Data](#data)):
+
+```bash
+python evaluate_emopia.py --quick                  # A vs B on real piano music (small subset)
+python evaluate_c_multi.py --split train --quick   # C vs C-multi on training songs
+```
+
+## Repository layout
 
 | Path | Content |
 |---|---|
@@ -35,16 +135,26 @@ estimate. The artistic analysis renders the controllers' output on the artwork f
 | `td/` | scripts run in the TouchDesigner Textport (playback, engine settings, network dump) |
 | `*.toe`, `palette_hue*.glsl` | TouchDesigner projects and the palette shader |
 | `baselines/` | frozen snapshots of earlier evaluation states |
-| `notes/` | research log: `thesis_findings.md` (pre-registered tests and results), design notes, literature |
+| `notes/` | research log: findings, design notes, literature |
+| `docs/media/` | images and animation used in this page |
 
-## Requirements
+## Status
 
-- Python 3.10+, `numpy`, `matplotlib`, `pretty_midi`, `python-osc`, `imageio-ffmpeg`
-- TouchDesigner (the Non-Commercial licence works; renders are recorded as Motion JPEG)
-- FluidSynth and the FluidR3_GM soundfont, for `render_audio.py`
+- [x] Controllers A, B, C, C-multi and episodic memory; offline evaluations on EMOPIA
+- [x] Artistic analysis, phase 1: do single moves reach the screen?
+- [x] Final visual engine and frame-exact rendering
+- [ ] Blind comparison of the controllers on music (running)
+- [ ] Neural world model learned from rendered frames
+- [ ] Real emotion estimator and a study with viewers
 
 ## Data
 
-EMOPIA 2.2 (Hung et al., ISMIR 2021) is not included. Download it from its official page and unpack
-it so that `data/EMOPIA_2.2/EMOPIA_2.2/` exists. Result files (`runs/`) and rendered videos are not
-included either.
+EMOPIA 2.2 (Hung et al., ISMIR 2021) is not included. Download it from its official page and unpack it
+so that `data/EMOPIA_2.2/EMOPIA_2.2/` exists. Result files (`runs/`) and rendered videos are not included
+either.
+
+## Author
+
+**David Gadiaga** · MSc student, Politecnico di Milano · [github.com/DavidGadiaga](https://github.com/DavidGadiaga)
+
+No licence yet: all rights reserved. Please get in touch before reusing code or media.
