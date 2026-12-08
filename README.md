@@ -121,6 +121,22 @@ crescents, spirals, vortices) rather than settle into one.
 - **Frame-exact rendering.** The controls are written as one row per frame; TouchDesigner computes every
   frame offline and ffmpeg adds the piano rendered from the MIDI.
 
+## Fields and skills behind the project
+
+The thesis is an artwork, but most of the work is general engineering and research that transfers to
+other fields.
+
+| Field | What the thesis does | Where else it applies |
+|---|---|---|
+| **Real-time media systems** | TouchDesigner particle pipeline, GLSL shaders, OSC networking, frame-exact offline rendering, ffmpeg automation | live events, installations, VFX, game and XR pipelines |
+| **Signal processing and control** | noisy estimates turned into smooth but responsive control: filters, state machines with confirmation, step-response metrics (delay, rise, settling, overshoot) | robotics, IoT and sensor data, UX of adaptive interfaces |
+| **AI agents and planning** | goal-driven agents with plans, a world model, a critic and episodic memory; a team of specialist agents coordinating through a shared state | agentic AI products, game AI, decision support |
+| **Music and affective computing** | valence / arousal model, features from piano MIDI (loudness, note onsets), online beat prediction, emotion decoded from visual parameters | music tech, recommendation, emotion-aware interfaces |
+| **Experimental design and statistics** | pre-registration, training vs held-out splits, ablations, paired bootstrap confidence intervals, non-inferiority margins, sensitivity analysis and Pareto fronts | data science, A/B testing, ML evaluation, applied research |
+| **Perception and user research** | blind visibility tests with catch trials and false-alarm control, perceptual thresholds, artistic evaluation criteria, study design | UX research, HCI, product and design validation |
+| **Software engineering** | modular Python architecture, reproducible runs with fixed seeds, frozen baselines, frame-by-frame regression checks, parallel evaluation | any data-heavy or research codebase |
+| **Debugging complex systems** | a visual regression traced by dumping and diffing two TouchDesigner networks parameter by parameter | QA, technical art, production support |
+
 ## Quick start
 
 ```bash
