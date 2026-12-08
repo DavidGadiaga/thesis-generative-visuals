@@ -1,0 +1,46 @@
+python stats_holdout.py   (David, 2 Nov 2026) -> runs/holdout_perseed_20261102_0203.csv
+
+PRIMARY: B v1 vs B draft   (difference = B_v1 - B_draft, per seed; 95% bootstrap CI, 10000 resamples)
+metric                                B_draft       B_v1     diff              95% CI   change   verdict
+false alarms / min, valence             1.800      1.180   -0.620   [-0.980, -0.280]     -34%   better (down)
+false alarms / min, arousal             1.620      0.840   -0.780   [-1.080, -0.480]     -48%   better (down)
+time in TRACK, valence                  0.106      0.068   -0.039   [-0.062, -0.016]     -36%   better (down)
+time in TRACK, arousal                  0.107      0.045   -0.063   [-0.085, -0.041]     -58%   better (down)
+fluctuation, palette                    0.009      0.009   +0.000   [-0.001, +0.002]      +3%   no clear difference
+fluctuation, speed                      0.006      0.004   -0.002   [-0.003, -0.000]     -26%   better (down)
+hold bias, palette                      0.014      0.015   +0.001   [-0.001, +0.003]      +7%   no clear difference
+hold bias, speed                        0.009      0.010   +0.001   [-0.000, +0.003]     +14%   no clear difference
+build-up CCC, palette                   0.973      0.974   +0.001   [-0.003, +0.007]      +0%   no clear difference
+build-up CCC, speed                     0.964      0.961   -0.003   [-0.006, +0.000]      -0%   no clear difference
+small changes followed, palette         0.907      0.880   -0.027   [-0.087, +0.033]      -3%   no clear difference
+small changes followed, speed           0.967      0.987   +0.020   [-0.007, +0.053]      +2%   no clear difference
+small-steps CCC, palette                0.843      0.810   -0.033   [-0.056, -0.012]      -4%   WORSE (down)
+small-steps CCC, speed                  0.896      0.890   -0.006   [-0.015, +0.003]      -1%   no clear difference
+spike leakage, palette                  0.121      0.123   +0.003   [-0.069, +0.075]      +2%   no clear difference
+spike leakage, speed                    0.157      0.111   -0.046   [-0.150, +0.060]     -29%   no clear difference
+
+SECONDARY: B v1 vs A_strong@50 (same delay time)   (difference = B_v1 - A_strong50, per seed; 95% bootstrap CI, 10000 resamples)
+metric                             A_strong50       B_v1     diff              95% CI   change   verdict
+fluctuation, palette                    0.015      0.009   -0.006   [-0.008, -0.005]     -41%   better (down)
+fluctuation, speed                      0.011      0.004   -0.006   [-0.007, -0.006]     -60%   better (down)
+hold bias, palette                      0.008      0.015   +0.007   [+0.005, +0.010]     +94%   WORSE (up)
+hold bias, speed                        0.007      0.010   +0.003   [+0.002, +0.005]     +50%   WORSE (up)
+build-up CCC, palette                   0.953      0.974   +0.021   [+0.018, +0.024]      +2%   better (up)
+build-up CCC, speed                     0.952      0.961   +0.009   [+0.006, +0.013]      +1%   better (up)
+small changes followed, palette         1.000      0.880   -0.120   [-0.173, -0.067]     -12%   WORSE (down)
+small changes followed, speed           1.000      0.987   -0.013   [-0.033, +0.000]      -1%   no clear difference
+small-steps CCC, palette                0.909      0.810   -0.099   [-0.125, -0.075]     -11%   WORSE (down)
+small-steps CCC, speed                  0.922      0.890   -0.032   [-0.042, -0.023]      -3%   WORSE (down)
+spike leakage, palette                  0.330      0.123   -0.206   [-0.271, -0.132]     -63%   better (down)
+spike leakage, speed                    0.351      0.111   -0.240   [-0.311, -0.159]     -68%   better (down)
+
+SPIKES: failure = paired leakage > 0.33 (out of 50 seeds per channel)
+condition     channel  failures  median    mean   worst
+B_draft       palette      8/50   0.000   0.121   0.791
+B_draft         speed      9/50   0.000   0.157   0.969
+B_v1          palette      8/50   0.000   0.123   0.765
+B_v1            speed      7/50   0.000   0.111   0.946
+A_strong50    palette      0/50   0.330   0.330   0.330
+A_strong50      speed     50/50   0.352   0.351   0.352
+failure rate B_v1 - B_draft, palette: +0.000  95% CI [-0.100, +0.100]   no clear difference
+failure rate B_v1 - B_draft, speed: -0.040  95% CI [-0.160, +0.080]   no clear difference

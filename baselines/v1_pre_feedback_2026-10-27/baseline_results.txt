@@ -1,0 +1,11 @@
+condition                 jitter pal  jitter spd delay pal s delay spd s   spike pal   spike spd   track pal   track spd
+A                              0.029       0.025       1.027       0.543       0.918       0.993       0.026       0.020
+B (draft)                      0.010       0.014       2.107       1.883       0.068       0.174       0.025       0.021
+A_strong (x2 / x3)             0.021       0.018       1.763       1.473       0.720       0.785       0.024       0.016
+
+Averages over 10 noise seeds. Lower is better in every column (spike: share of the spike that reaches the screen).
+A_strong (xV / xA): A with its valence glides (palette, deformation) and arousal glides (speed, density) slowed by those factors, so its delay matches B's.
+
+real	0m21.815s
+user	0m21.374s
+sys	0m0.031s
