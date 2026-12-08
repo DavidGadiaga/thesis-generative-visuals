@@ -1,0 +1,297 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.4cm,top=2.3cm,bottom=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\usepackage[parfill]{parskip}
+\setlength{\parskip}{0.55em}
+\linespread{1.07}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{fancyhdr}
+\usepackage[font={small,sf},labelfont={bf,color=accent},skip=6pt]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{616E7C}
+\definecolor{rule}{HTML}{CBD2D9}
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{accentBg}{HTML}{F0F6FC}
+\definecolor{key}{HTML}{C05621}
+\definecolor{keyBg}{HTML}{FFF8F1}
+\definecolor{good}{HTML}{2F855A}
+\definecolor{goodBg}{HTML}{F0FAF4}
+\definecolor{bad}{HTML}{C53030}
+\color{ink}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{accent}\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.6em}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\color{accent}\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.35em}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\color{accent}\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{0.9em}{0.2em}
+
+\setlist{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{label={\color{accent}\textbullet}}
+
+\newtcolorbox{infobox}[1]{enhanced, breakable, colback=accentBg, colframe=accentBg,
+  borderline west={2.5pt}{0pt}{accent}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{accent}, coltitle=accent, colbacktitle=accentBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+\newtcolorbox{keybox}[1]{enhanced, breakable, colback=keyBg, colframe=keyBg,
+  borderline west={2.5pt}{0pt}{key}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{key}, coltitle=key, colbacktitle=keyBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+\newtcolorbox{goodbox}[1]{enhanced, breakable, colback=goodBg, colframe=goodBg,
+  borderline west={2.5pt}{0pt}{good}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{good}, coltitle=good, colbacktitle=goodBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+
+\newcommand{\tablestyle}{\small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{5pt}}
+\newcommand{\colhead}[1]{\textsf{\bfseries\footnotesize\color{muted}\MakeUppercase{#1}}}
+\newcommand{\breakus}{\textunderscore\allowbreak}
+\newcommand{\code}[1]{{\small\ttfamily\let\_\breakus #1}}
+\newcommand{\yes}[1]{\textcolor{good}{\textbf{#1}}}
+\newcommand{\no}[1]{\textcolor{bad}{\textbf{#1}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\pp}{\,pp}
+\newcommand{\ci}[2]{[$#1$, $#2$]}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Part II \textperiodcentered\ summary \textperiodcentered\ 11 November 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted}\thepage}
+
+\begin{document}
+\begin{flushleft}
+{\sffamily\footnotesize\color{accent}\MakeUppercase{Master thesis \,\textperiodcentered\, Politecnico di Milano \,\textperiodcentered\, Part II}}\par\vspace{6pt}
+{\sffamily\huge\bfseries Part II: summary of the work to date}\par\vspace{4pt}
+{\sffamily\Large\color{muted} Questions, method, results and limits, October -- 11 November 2026}\par\vspace{8pt}
+{\sffamily\small\color{muted}David Gadiaga}\par\vspace{6pt}
+{\color{rule}\rule{\linewidth}{0.6pt}}
+\end{flushleft}
+
+\begin{keybox}{In one paragraph}
+Part~II controls a live generative artwork in TouchDesigner from a performer's emotion (valence, arousal) and the music
+(loudness, note onsets), through six calibrated controls. It compares three controllers that receive the same input and
+drive the same renderer: \textbf{A} maps the current input reactively; \textbf{B} interprets the recent history of the emotion
+before mapping it; \textbf{C} is an agent that, on top of B, decides what the artwork should do next, as one agent (C v1) and as
+a team of three specialists (C-multi). With Part~I simulated (true emotion plus realistic noise) and real piano music from the
+EMOPIA dataset, every claim below was tested with hypotheses fixed in advance, paired statistics, and confirmation on data
+never used for a choice. B is calm and musical where smoothing cannot be both; C v1 develops the visuals (+61\% diversity)
+with musically timed changes and gives each emotion a compositional identity, without losing readability, music following or
+calm; the team develops them a further 69\% with every guard rail intact, at the price of a weaker identity and an intensity
+less tied to the music, the latter removed by a follow-up on training songs.
+\end{keybox}
+
+\section{The setting}
+
+The thesis has two parts. Part~I estimates the performer's emotion from face, body, playing and physiology; Part~II, developed
+first as the professor asked, decides how that emotion and the music should drive the evolution of an abstract artwork. Until
+Part~I exists, its output is simulated: on EMOPIA, each clip's quadrant gives a true emotion of $\pm 0.5$ in valence and arousal,
+to which Gaussian noise (sd 0.1) is added twice per second. The music features come from the MIDI: loudness (mean note velocity of
+the last second, normalised on the training songs) and an onset envelope (a 0.3-second pulse at each note attack). The artwork is
+driven through six controls in $[0,1]$, each calibrated in TouchDesigner to one perceptual meaning: speed, turbulence, density,
+palette (colour temperature, with valence shown mainly as lightness, as the colour--emotion literature indicates), deformation and
+feedback (trails, fixed at the same value in every condition so that no controller gets an extra control). Every controller is
+followed by the same light smoother. The controller never draws pixels: the artist designs the generative space and its meaningful
+dimensions, and the controller decides how they evolve in time, so the object of study is a temporal decision-making system that
+navigates an artist-authored space. Part~II also comes first because the in-house multimodal dataset currently holds only about four to
+five performances, too few to develop a temporal controller and train an estimator at the same time.
+
+\section{How the question took shape}
+
+The starting idea was ``an agent that turns a live performance into generative visuals''. A literature review showed that agents
+already control generators in many ways, so using an agent is not, by itself, a contribution; and because the intended artwork is
+one continuous evolving image, the real problem is temporal: one emotional state allows many visuals, and the system must decide
+where the artwork goes \emph{next}. This led to the comparison of three ways of using time, analogous to reflex, state-informed and
+goal-directed agents: reactive (A), stateful (B) and agentic (C). Each adds one capability to the previous: B uses A's mapping and
+differs only in how it treats time; C with every ability switched off reproduces B exactly. After the professor's feedback of
+26~October (an engineering thesis needs measurable, objective evidence), an evaluation framework was built from neighbouring fields,
+because the closest systems in live affective visualisation are evaluated only with questionnaires. From 2~November real music
+(EMOPIA) replaced scripted scenarios. The overarching question stayed the one of the October proposal: \emph{how can continuous
+affective and musical trajectories control the temporal evolution of an abstract generative visual system while keeping
+responsiveness, temporal appropriateness (the size of a visual change matching the size of the musical and affective change) and
+visual diversity?} Each later step answered a limitation measured in the previous one, and several candidate improvements were not
+built because the evidence did not require them.
+
+\section{Method: the rules behind every number}
+
+\begin{itemize}
+\item \textbf{Grounded choices.} Each design choice is labelled as supported by an original paper (LIT), adapted from one (ADAPT), an
+artistic choice (ARTIST) or an engineering starting value studied later by sensitivity analysis (ENGINEERING). Claims are checked in the
+original sources; several secondary claims were found to be wrong and corrected.
+\item \textbf{Fair comparison.} Same input (same music, same noise seed per run), same renderer, same smoother, same metrics; control
+conditions where a claim needs one (smoothing matched to B's delay).
+\item \textbf{Pre-registration and separation of data.} Hypotheses, metrics and margins are written down before the run that tests them;
+choices are made on tuning data (tuning seeds, EMOPIA training songs, 323 songs); confirmation uses data never used for a choice
+(fresh seeds; EMOPIA validation and test songs, 64 songs), run once per version.
+\item \textbf{Statistics.} Paired per-run differences with 10,000-resample bootstrap 95\% intervals. Properties a new condition must not
+lose are tested as non-inferiority against B, with fixed margins: emotional readability 1 percentage point, readability after a change
+2 points, music following 0.02, palette jitter 0.001.
+\item \textbf{Measures the agent does not optimise.} The agent's critic is never the evaluation: C is judged by guard rails (readability,
+music following, calm), by measures the critic never computes (diversity as the Vendi score, compositional identity), by ablations and,
+later, by a human study.
+\item \textbf{Reproducibility.} Every step is built and checked on a copy, then reproduced on the reference machine; check scripts verify
+each component; frozen versions are recorded with file checksums.
+\end{itemize}
+
+\section{Results}
+
+\subsection{Condition A: a competent reactive baseline}
+
+Each control has its own main driver (speed: arousal; turbulence: onsets; density: loudness; palette: valence; deformation: negative
+valence), with emotion setting the slow baseline and music adding fast modulation. A was checked on screen with scripted emotion and
+music and frozen on 22~October. Its weakness is by design: it passes every wobble of the noisy emotion estimate to the screen.
+
+\subsection{Condition B: interpreting time is not smoothing}
+
+B remembers the last seconds of emotion, describes level, trend, noise and persistence, and decides between HOLD (keep the believed
+emotion) and TRACK (follow a change once confirmed). Its key property, seen in noise-free step responses, is that it \emph{waits, then
+moves as fast as A}, whereas smoothing is slow all the way. Its failure mode was false changes on noise; a sensitivity analysis of its
+twelve parameters (51 one-at-a-time settings, a 54-setting grid) found the trade-offs, and the selection was written down before a fresh
+holdout: the minimal change (trend window 4 $\rightarrow$ 6\,s). On 50 fresh seeds it cut false state changes by 34--48\% and time spent
+tracking falsely by 36--58\% with unchanged response and tracking, at a small cost on small valence changes; a spike that arrives while B
+is already tracking still passes (a structural limit stated in advance). On real piano music (E1, 1,019 clips) B is the only controller
+that is calm \emph{and} follows the music: palette fluctuation 0.006 against 0.029 (A) and 0.014 (smoothing with B's delay), correlation
+with the music 0.80 for speed against 0.65 and 0.39. Smoothing removes the emotion's noise only by slowing the music too; B removes it from
+the emotion path alone. B's costs: about 1.5\,s of delay on real changes, a small hold bias, about 1.3 false changes per minute.
+
+\subsection{Condition C v1: a planning agent with memory}
+
+A check on real music showed what is left to an agent: with B the emotion-driven controls change during a stable emotion only through
+errors, never deliberately. C therefore takes B's accepted emotion as fixed input and, once per second, chooses a goal (TRANSITION, HOLD,
+DEVELOP, CONTRAST, BUILD, RELEASE, RESOLVE, RETURN), generates alternative plans, predicts their consequences with a world model, has a
+critic judge the predictions, commits to one and re-plans. Its components, each built and checked separately:
+\begin{itemize}
+\item \textbf{A beat predictor from the past only}, a causal adaptation of a classic beat tracker: its predicted beat falls on a real note in
+72\% of cases (chance 50\%). After a first failure (it lost track exactly when the music changed) and a fix chosen on training songs, emotion
+changes starting on a note rise from 55\% to 66\% for about 0.2\,s of delay.
+\item \textbf{A decoder} that reads the emotion back from the controls (the inverse of A's mapping). Five controls carry two emotion numbers,
+so there is a three-dimensional space of changes that leave the emotion unchanged; the agent develops the visuals along these directions.
+\item \textbf{A world model} that predicts 5\,s of control values and \textbf{a critic} that judges predictions against hard rules (emotion,
+limits, speed) and a score.
+\end{itemize}
+\textbf{E3 and its diagnosis.} The first planning agent raised diversity by 79\% but lost 2.5 points of readability, beyond the margin.
+The diagnosis on training songs located the cause exactly: BUILD's intensity stayed on screen, and its budget ignored how far B's own output
+already is from the true emotion. \textbf{The fix} separated two layers: a neutral creative layer (the composition, which may stay) and a
+temporary intensity layer that rises and falls with the music's energy and is removed when the trend ends, with a budget derived as the
+readability radius minus B's own error (0.25 $-$ 0.15 = 0.10). \textbf{On held-out songs (E3b)} diversity rose by 61\% over the same agent
+without planning, readability changed by $-0.53$ points (interval $-0.75$ to $-0.35$, inside the margin), music following and calm were
+unchanged, and plans started on a note 69\% of the time against a chance of 49\%.
+
+\textbf{Memory (E4).} Without memory a returning emotion looked less like itself than like a different emotion. Episodic memory stores, for
+each emotion section, the composition that stayed longest on screen; RETURN brings it back when the emotion returns, and IDENTITY rewards
+compositions far from the other emotions'. On held-out A--B--A playlists identity changed from $-0.007$ to $+0.053$, an improvement of
+$+0.060$ (interval $+0.047$ to $+0.074$); the same emotion is closer to itself than to the others in 79\% of the playlists (40\% without
+memory). The effect comes mainly from contrast; neither mechanism works alone. \textbf{Robustness:} moving each of 21 engineering numbers
+to a low and a high value, all claims held in 39 of 43 settings; every failure came from more or longer intensity, which defines the working
+range. C v1 was frozen on 6~November.
+
+\subsection{C-multi: a team of specialist agents}
+
+The decoder showed that cooperation is necessary: alone, only the motion specialist can develop without changing the emotion; a colour or
+form move needs a \emph{complement} from another specialist to keep the emotion in place. In C-multi three specialists (COLOUR, FORM, MOTION)
+propose moves in their own controls, request the smallest complement from a partner, accept or decline requests from their own state, and a
+weak conductor awards one agreed proposal per second without ever designing a plan. \textbf{On held-out songs (E5)} the team raised diversity
+by 69\% over the single agent (interval $+10.7$ to $+12.5$ Vendi), every guard rail stayed non-inferior to B, and the negotiation was what
+produced the gain (without complements the same agents gain only $+1.9$). The costs were reported with the result: a weaker, still positive,
+compositional identity ($-0.021$ against the single agent) and an intensity layer less tied to the music. C-multi v1 was frozen on 10~November.
+
+\textbf{Follow-up v1.1 (training songs only).} The music-coupling cost had a clear cause: the motion specialist had one plan slot for two
+jobs and was usually busy when the music asked for a change. Moving BUILD / RELEASE / RESOLVE to one shared intensity layer that adds to the
+negotiated creative layer restored the response (55\% of the music's requests answered instead of 23\%) and the energy coupling (back to the
+single agent's level), kept the variety and every guard rail (readability narrowly). A first test could not show that identity was kept, but
+it had too few playlists; a larger pre-registered test on 1,200 new training playlists, with a confidence interval that accounts for shared
+songs and was validated by simulation, gave a difference of $-0.003$ (interval $-0.007$ to $+0.001$): identity is kept within the practical
+margin of 0.01. Because the held-out songs had already been used to confirm v1, v1.1 is a documented follow-up; v1 remains the confirmed team.
+
+\section{Key numbers}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{4.4cm}LP{2.4cm}@{}}
+\toprule
+\colhead{Claim} & \colhead{Evidence (95\% interval)} & \colhead{Data} \\
+\midrule
+B reduces false state changes & $-34\%$ / $-48\%$ (valence / arousal), response unchanged & 50 fresh seeds \\
+B is calm and musical & palette fluctuation 0.006 (A 0.029); speed--music correlation 0.80 (A 0.65, smoothing 0.39) & EMOPIA, 1,019 clips \\
+Beat timing & changes on a note 55\% $\rightarrow$ 66\%, $+10.7$\pp\ [$+2.3$, $+19.1$] & EMOPIA \\
+C v1 develops & Vendi $+61\%$, $+6.34$ [$+5.84$, $+6.86$] & held-out songs \\
+C v1 keeps readability & $-0.53$\pp\ [$-0.75$, $-0.35$], margin 1\pp & held-out songs \\
+Memory gives identity & $+0.060$ [$+0.047$, $+0.074$]; 79\% vs 40\% of playlists & held-out playlists \\
+C v1 is robust & claims hold in 39 / 43 settings & training songs \\
+The team develops more & Vendi $+69\%$, $+11.58$ [$+10.65$, $+12.51$] & held-out songs \\
+Negotiation is necessary & $+9.64$ [$+8.73$, $+10.55$] over no negotiation & held-out songs \\
+Team costs & identity $-0.021$ [$-0.039$, $-0.004$]; energy coupling $-0.042$ & held-out songs \\
+v1.1 restores the music response & answered $+0.318$; energy coupling $+0.065$ [$+0.043$, $+0.088$] & training songs \\
+v1.1 keeps identity & $-0.0028$ [$-0.0070$, $+0.0014$] & 1,200 new training playlists \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{What is claimed, and what is not}
+
+\textbf{Claimed:} B produces a qualitatively different trade-off from smoothing (calm and musical, late but decisive); a goal-directed
+planning agent can develop the visuals and time its changes musically while staying within fixed margins of B on readability, music
+following and calm; episodic memory gives each emotion a compositional identity, mainly through contrast; a team of specialists that
+negotiates complements develops the visuals more than a central planner, with every guard rail intact, and the negotiation is necessary.
+
+\textbf{Not claimed:} that B beats smoothing on every measure (its worst-case spike behaviour is worse); that memory makes a returning emotion
+significantly more similar to itself; that the critic's safety rules matter for the single agent (its candidates are safe by construction) or
+that the hand-built world model changes any decision (its ablation is null); that ``neutral'' or ``readable'' are perceived as such by viewers
+(they are defined through the mapping); that v1.1 is confirmed on held-out songs; that the beat predictor has an ``accuracy'' (no
+annotated beats were used: 85.5\% is the share of confident predictions within 70\,ms of a real attack); that F61 overturns F60's
+registered verdict on identity (it is a separate, better-powered test); that more intensity made RETURN less precise (the causes of
+the small recall change were not isolated).
+
+\textbf{In one sentence each:} C-multi v1 is the held-out-confirmed multi-agent controller; C-multi v1.1 is a successful training-only
+refinement, showing that the response to the music's intensity can be decoupled from the specialists' creative occupancy without a
+practically important loss of compositional identity.
+
+\section{Limitations}
+
+Part~I is simulated, with independent noise; a real estimator will make errors that are delayed, correlated in time, dependent on the
+modality and possibly biased, and every result must be re-checked with it. The objective metrics do not say whether the artwork feels
+intentional or interesting: that needs viewers. The agent plans about five seconds ahead, much shorter than musical form. EMOPIA has one annotator per clip and one label per clip. All evaluations so far are on the control signals, not on the
+rendered video or on viewers. The intensity layer follows the music's energy weakly and late. The validation and test songs have served
+three confirmations, each run once and never used for a choice; no untouched songs remain in the official split.
+
+\section{Next steps and open questions}
+
+Next: (1) a TouchDesigner recording pipeline (MIDI playback with frame capture) for video-level metrics, human-study stimuli and training data;
+(2) C-neural, a learned model of what the viewer sees, to replace the hand-built world model (go / no-go in early December); (3) the human study,
+with its ethics approval started in parallel; (4) Part~I and end-to-end integration. Open questions for the professor: is the 1-point
+readability margin adequate; which team version should go into the recordings and the study; C-neural before or after the study; when should
+Part~I resume with its dataset.
+
+\begin{goodbox}{The lesson of the development}
+Each capability brought a benefit and a new constraint: temporal state improved robustness; planning improved diversity but first
+harmed readability; two layers restored readability; memory created identity; negotiation widened safe creative exploration but
+reduced the immediate response to the music; a concurrent intensity layer restored that response without a practically important
+identity cost. The contribution is the final architecture together with the method that established which of these steps the
+evidence justifies.
+\end{goodbox}
+
+\begin{infobox}{Documents}
+The full account, with every decision, implementation detail, number and finding, is in \emph{Part~II: the complete history}. The reports
+written for each meeting are collected in \emph{Part~II: all reports}, which also contains the report on the work after 9~November.
+\end{infobox}
+
+\end{document}

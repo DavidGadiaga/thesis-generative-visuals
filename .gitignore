@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+
+# Dataset and derived audio: not redistributed (EMOPIA 2.2 is downloaded separately, see README)
+data/
+
+# Results and run files. Includes the stage 2 answer key: it must stay out of the repository
+# (and unopened) until the blind test is finished.
+runs/
+
+# Working folders
+Backup/
+Claude outputs/
+
+# Third-party papers, meeting slides and meeting build files
+notes/*.pdf
+notes/*.pptx
+notes/sources_meeting_nov/
+*.zip
+
+# TouchDesigner incremental saves and copies (the current .toe files are kept)
+*.[0-9]*.toe
+* - Copy.toe

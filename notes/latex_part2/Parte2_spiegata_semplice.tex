@@ -1,0 +1,1015 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.4cm,top=2.3cm,bottom=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{icomma}
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\usepackage[parfill]{parskip}
+\setlength{\parskip}{0.55em}
+\linespread{1.07}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{fancyhdr}
+\usepackage[font={small,sf},labelfont={bf,color=accent},skip=6pt]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{616E7C}
+\definecolor{rule}{HTML}{CBD2D9}
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{accentBg}{HTML}{F0F6FC}
+\definecolor{key}{HTML}{C05621}
+\definecolor{keyBg}{HTML}{FFF8F1}
+\definecolor{good}{HTML}{2F855A}
+\definecolor{goodBg}{HTML}{F0FAF4}
+\definecolor{bad}{HTML}{C53030}
+\color{ink}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{accent}\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.6em}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\color{accent}\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.35em}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\color{accent}\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{0.9em}{0.2em}
+
+\setlist{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{label={\color{accent}\textbullet}}
+
+\newtcolorbox{infobox}[1]{enhanced, breakable, colback=accentBg, colframe=accentBg,
+  borderline west={2.5pt}{0pt}{accent}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{accent}, coltitle=accent, colbacktitle=accentBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+\newtcolorbox{keybox}[1]{enhanced, breakable, colback=keyBg, colframe=keyBg,
+  borderline west={2.5pt}{0pt}{key}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{key}, coltitle=key, colbacktitle=keyBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+\newtcolorbox{goodbox}[1]{enhanced, breakable, colback=goodBg, colframe=goodBg,
+  borderline west={2.5pt}{0pt}{good}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{good}, coltitle=good, colbacktitle=goodBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+
+\newcommand{\tablestyle}{\small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{5pt}}
+\newcommand{\colhead}[1]{\textsf{\bfseries\footnotesize\color{muted}\MakeUppercase{#1}}}
+\newcommand{\breakus}{\textunderscore\allowbreak}
+\newcommand{\code}[1]{{\small\ttfamily\let\_\breakus #1}}
+\newcommand{\yes}[1]{\textcolor{good}{\textbf{#1}}}
+\newcommand{\no}[1]{\textcolor{bad}{\textbf{#1}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\pp}{\,pp}
+\newcommand{\ci}[2]{[$#1$, $#2$]}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\setcounter{tocdepth}{1}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Parte II \textperiodcentered\ spiegata in modo semplice \textperiodcentered\ stato all'11 novembre 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted}\thepage}
+\newcommand{\paragone}[1]{\par\smallskip\noindent{\sffamily\small\bfseries\color{key}Paragone.}\ {\itshape #1}\par\smallskip}
+
+\begin{document}
+\begin{flushleft}
+{\sffamily\footnotesize\color{accent}\MakeUppercase{Tesi magistrale \,\textperiodcentered\, Politecnico di Milano \,\textperiodcentered\, Parte II}}\par\vspace{6pt}
+{\sffamily\huge\bfseries La Parte II spiegata in modo semplice}\par\vspace{4pt}
+{\sffamily\Large\color{muted} Che cosa è stato costruito, perché, come è stato verificato e che cosa si è scoperto,
+da ottobre all'11 novembre 2026}\par\vspace{8pt}
+{\sffamily\small\color{muted}David Gadiaga \quad\textperiodcentered\quad stato all'11 novembre 2026}\par\vspace{6pt}
+{\color{rule}\rule{\linewidth}{0.6pt}}
+\end{flushleft}
+
+\begin{infobox}{Come leggere questo documento}
+Questo documento racconta tutta la Parte~II della tesi con parole semplici. Non servono conoscenze di
+programmazione, di statistica o di intelligenza artificiale: ogni termine tecnico è spiegato la prima volta che
+compare, e alla fine c'è un piccolo glossario. I numeri sono pochi e sempre spiegati. Quando un'idea assomiglia a
+qualcosa della vita di tutti i giorni si usa un \emph{paragone}: i paragoni servono a capire, non sono definizioni
+precise. Le versioni tecniche complete, in inglese, sono \emph{Part~II: the complete history} (ogni decisione,
+numero e dettaglio) e \emph{Part~II: summary of the work to date}.
+\end{infobox}
+
+{\sffamily\bfseries\large Indice}\par
+\begingroup\renewcommand{\contentsname}{}\vspace{-2.5em}\tableofcontents\endgroup
+\clearpage
+
+% =====================================================================================
+\section{L'idea in breve}\label{it:idea}
+
+Immaginiamo un pianista che suona su un palco. Dietro di lui, su uno schermo, c'è un'opera visiva astratta: una
+sfera di luce che cambia colore, si muove, si deforma e lascia delle scie. L'obiettivo della tesi è che quest'opera
+``ascolti'' sia la musica sia l'emozione del pianista, e che cambi nel tempo in modo sensato, come farebbe un
+artista che improvvisa le immagini accanto al musicista.
+
+La tesi ha due parti.
+\begin{itemize}
+\item La \textbf{Parte~I} deve capire l'emozione del pianista osservando il volto, il corpo, il modo di suonare e
+alcuni segnali del corpo (per esempio l'attività dei muscoli). Il risultato sono due numeri: la \textbf{valenza},
+cioè quanto l'emozione è positiva o negativa, e l'\textbf{arousal} (attivazione), cioè quanto è calma o agitata.
+\item La \textbf{Parte~II}, quella raccontata qui, decide come l'opera deve cambiare, momento per momento, in base a
+quei due numeri e alla musica.
+\end{itemize}
+
+\paragone{valenza e arousal sono come latitudine e longitudine su una mappa delle emozioni. Le quattro zone della
+mappa (i \emph{quadranti}) sono: positivo e agitato (gioia, euforia), negativo e agitato (tensione, rabbia), negativo
+e calmo (tristezza), positivo e calmo (serenità).}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=accent, fill=accentBg, rounded corners=2pt, align=center, font=\sffamily\footnotesize,
+              minimum height=1.0cm, inner sep=3pt, text width=2.4cm},
+  ctl/.style={draw=key, fill=keyBg, rounded corners=2pt, align=center, font=\sffamily\footnotesize,
+              minimum height=1.0cm, inner sep=3pt, text width=2.6cm},
+  arr/.style={-{Stealth[length=2mm]}, draw=muted, line width=0.6pt}]
+\node[box] (pia) {Pianista\\{\color{muted}suona}};
+\node[box, right=0.5cm of pia] (p1) {Parte I\\{\color{muted}stima l'emozione (per ora simulata)}};
+\node[box, below=0.45cm of p1] (mus) {Musica\\{\color{muted}volume e note\\(file MIDI)}};
+\node[ctl, right=0.5cm of p1] (c) {Controllore\\{\color{muted}A, B oppure C}};
+\node[box, right=0.5cm of c] (man) {Sei manopole\\{\color{muted}30 volte al secondo}};
+\node[box, below=0.45cm of man] (td) {TouchDesigner\\{\color{muted}disegna l'opera}};
+\draw[arr] (pia) -- (p1); \draw[arr] (p1) -- (c); \draw[arr] (mus.east) -| (c.south);
+\draw[arr] (c) -- (man); \draw[arr] (man) -- (td);
+\draw[arr] (pia.south) |- (mus.west);
+\end{tikzpicture}
+\caption{Il percorso dell'informazione. La Parte~II è il riquadro arancione: il controllore.}
+\end{figure}
+
+L'opera è guidata da sei ``manopole'', ognuna con un solo significato visivo:
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}L@{}}
+\toprule
+\colhead{Manopola} & \colhead{Che cosa cambia sullo schermo} \\
+\midrule
+velocità & quanto in fretta si muove la luce \\
+turbolenza & quanto la superficie è liscia o increspata \\
+densità & quanti punti di luce ci sono: da sottile e fantasmatica a piena e solida \\
+palette & i colori, dal lato freddo e scuro al lato caldo e chiaro \\
+deformazione & quanto la sfera resta compatta oppure si apre e si rompe \\
+feedback & la lunghezza delle scie; è tenuta fissa, uguale per tutti (si vedrà perché) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Il \textbf{controllore} è il programma che, trenta volte al secondo, decide dove mettere le sei manopole. È l'oggetto
+di studio della Parte~II. Un punto importante: il controllore \emph{non disegna} l'immagine. L'immagine è disegnata dal
+motore grafico costruito dall'artista in TouchDesigner; il controllore decide soltanto come muovere le manopole nel
+tempo.
+
+\paragone{a un concerto il light designer progetta l'impianto delle luci e decide quali effetti sono possibili;
+durante lo spettacolo un tecnico muove i cursori della console. Il controllore è quel tecnico: non inventa le luci,
+decide quando e quanto muoverle.}
+
+\textbf{Perché si comincia dalla Parte~II.} Lo ha chiesto il professore, e c'è anche un motivo pratico: le
+registrazioni reali di pianisti con volto, corpo e segnali fisiologici sono per ora pochissime (circa quattro o cinque
+esecuzioni), troppo poche per costruire contemporaneamente il riconoscimento delle emozioni e il controllore. Per
+questo, per ora, la Parte~I è \textbf{simulata}: si prende l'emozione ``vera'' di un brano e le si aggiunge un errore
+casuale, come farebbe un sensore imperfetto. Quando la Parte~I esisterà davvero, tutti i risultati andranno
+ricontrollati con i suoi errori reali.
+
+% =====================================================================================
+\section{La domanda: non che cosa mostrare, ma come cambiare nel tempo}\label{it:domanda}
+
+\subsection{Da ``un agente che crea immagini'' a un problema di tempo}
+
+L'idea di partenza era ``un agente intelligente che trasforma l'esecuzione dal vivo in immagini''. Uno studio di circa
+44 articoli scientifici ha mostrato che agenti che guidano generatori di immagini esistono già in molte forme: quindi
+``usare un agente'', da solo, non è una novità. La vera domanda è diventata un'altra.
+
+Una stessa emozione può corrispondere a moltissime immagini diverse: un'emozione tesa e agitata può essere una luce
+velocissima, un vortice turbolento, una forma spezzata o una trama densa e contrastata. E l'opera non è una serie di
+quadri separati, ma \emph{una sola} immagine che si trasforma continuamente. Il problema quindi non è soltanto
+``quale immagine corrisponde a questa emozione?'', ma \textbf{``dato dove si trova l'opera adesso e che cosa ha appena
+fatto, dove deve andare dopo?''}. È un problema di decisioni nel tempo.
+
+\subsection{Tre controllori, tre modi di usare il tempo}
+
+Per rispondere sono stati costruiti tre controllori, che si comportano in modo analogo a tre tipi classici di agente
+descritti nei libri di intelligenza artificiale:
+\begin{itemize}
+\item \textbf{A, il riflesso.} Guarda solo il presente: ``che emozione e che musica ci sono adesso?'' e muove le
+manopole di conseguenza.
+\item \textbf{B, la memoria del recente passato.} Guarda gli ultimi secondi e si chiede: ``questo cambiamento è vero
+o è solo un'esitazione?''. Solo dopo muove le manopole, con le stesse regole di A.
+\item \textbf{C, l'agente con obiettivi.} Parte da ciò che B ha capito e si chiede: ``che cosa dovrei fare adesso
+perché l'opera si sviluppi bene?''. Ha obiettivi, piani, previsioni, un critico interno e una memoria.
+\end{itemize}
+
+\paragone{A è come uno specchio, che restituisce subito tutto, anche le smorfie involontarie. B è come un amico
+attento, che non si allarma alla prima smorfia ma capisce quando il tuo umore è cambiato davvero. C è come un regista,
+che sa che cosa sta succedendo e ha un piano per la scena successiva.}
+
+Ogni controllore aggiunge \emph{una sola} capacità al precedente: B usa le stesse identiche regole di A e cambia solo il
+modo di trattare il tempo; C, con tutte le sue capacità spente, si comporta esattamente come B. Così, se due controllori
+si comportano in modo diverso, si sa con certezza da dove viene la differenza.
+
+\textbf{Il confronto equo.} Tutti e tre ricevono lo stesso input (stessa musica, stesso errore simulato), comandano lo
+stesso motore grafico, passano attraverso lo stesso ``ammortizzatore'' finale e sono giudicati con le stesse misure.
+Cambia solo il controllore.
+
+\paragone{tre cuochi con gli stessi ingredienti, la stessa cucina e lo stesso giudice: cambia solo la ricetta. Se un
+piatto è migliore, il merito è della ricetta.}
+
+\begin{keybox}{La domanda di ricerca, in parole semplici}
+Come si può far evolvere nel tempo un'opera visiva astratta seguendo l'emozione e la musica, in modo che
+\begin{itemize}
+\item risponda in fretta quando qualcosa cambia davvero;
+\item cambi \emph{al momento giusto e della quantità giusta} (i ricercatori la chiamano \emph{appropriatezza
+temporale}: un grande cambiamento per un grande momento musicale, piccoli cambiamenti per piccoli momenti, e non
+``cambiare il meno possibile'');
+\item non diventi ripetitiva?
+\end{itemize}
+E, più nello specifico: avere memoria, obiettivi e piani aiuta davvero, rispetto al solo reagire?
+\end{keybox}
+
+\textbf{Che cosa manca nella letteratura, detto con prudenza.} Tra i lavori studiati non ne è stato trovato nessuno che
+metta insieme l'emozione continua, la musica e lo stato attuale e recente dell'immagine per guidare, passo dopo passo,
+l'evoluzione di un'opera astratta durante un'esecuzione dal vivo. È volutamente un'affermazione stretta: non si dice
+``non esiste niente di simile'', perché esistono lavori vicini per ognuno degli ingredienti. Un'affermazione più larga,
+fatta all'inizio, è stata ritirata proprio dopo aver letto gli articoli originali.
+
+% =====================================================================================
+\section{Come si fa a sapere se funziona}\label{it:metodo}
+
+Alla riunione del 26 ottobre il professore ha chiarito un punto: questa è una tesi di ingegneria, quindi ogni
+affermazione deve essere \emph{misurata} in modo oggettivo, e ogni numero deve essere giustificato. I sistemi più simili
+a questo, nella letteratura, vengono valutati solo con questionari, o per niente. Per questo è stato costruito un insieme
+di misure prese da campi vicini: il controllo automatico (come si misura la risposta di un sistema), il rilevamento dei
+cambiamenti, i filtri per segnali rumorosi, lo studio delle emozioni e la valutazione dei video generati.
+
+\subsection{Le misure principali}
+
+\begin{itemize}
+\item \textbf{Leggibilità.} Se qualcuno guardasse soltanto le manopole, capirebbe ancora l'emozione giusta? In pratica
+si ``rilegge'' l'emozione a partire dai valori delle manopole e si controlla che cada nel quadrante giusto e abbastanza
+vicino all'emozione vera (entro 0,25 sulla mappa). Il risultato è la percentuale del tempo in cui l'opera ``dice''
+l'emozione giusta.
+\item \textbf{Seguire la musica.} Quando la musica accelera o si fa più forte, le manopole veloci (velocità e densità)
+seguono davvero?
+\item \textbf{Calma.} Quando l'emozione è stabile, lo schermo non deve tremolare.
+\item \textbf{Ritardo.} Quanto tempo passa tra un cambiamento vero e la reazione dell'opera.
+\item \textbf{Varietà} (il \emph{Vendi score}). Quanti ``look'' davvero diversi mostra l'opera.
+\paragone{in un album di 100 foto, se 90 sono quasi uguali, le foto ``davvero diverse'' sono poche. Il Vendi score
+stima proprio quel numero: più è alto, più l'opera si sviluppa invece di ripetersi.}
+\item \textbf{Identità.} Quando un'emozione ritorna, l'opera assomiglia di più a com'era la volta prima con quella
+emozione che a come era con le altre emozioni? Se sì, ogni emozione ha il suo ``volto''.
+\end{itemize}
+
+\subsection{Le regole del metodo}
+
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Decidere prima.} Ipotesi, misure e soglie di successo vengono scritte \emph{prima} di fare la prova.
+\paragone{dichiarare il bersaglio prima di tirare la freccia, invece di disegnarlo intorno alla freccia dopo averla
+tirata.}
+\item \textbf{Dati per scegliere e dati per verificare.} Tutte le scelte si fanno su un gruppo di canzoni ``di
+allenamento''. La conferma si fa su canzoni mai usate per scegliere niente, una sola volta per ogni versione.
+\paragone{si studia sugli esercizi e si fa l'esame su domande mai viste. Se si sbirciano le domande d'esame mentre si
+studia, il voto non dice più niente.}
+\item \textbf{Confronti a coppie.} Due controllori ricevono la stessa canzone con lo stesso errore simulato, così la
+differenza dipende solo da loro.
+\item \textbf{La forbice di incertezza.} Ogni risultato è un numero accompagnato da una forbice (tecnicamente un
+\emph{intervallo di confidenza al 95\%}), calcolata ripetendo il conto 10.000 volte su ricampionamenti dei dati.
+\paragone{un sondaggio che dice ``52\%, più o meno 3 punti''. Se tutta la forbice sta da una parte dello zero, la
+differenza è affidabile; se la forbice tocca lo zero, potrebbe essere solo caso.}
+\item \textbf{``Non peggio di'' (non-inferiorità).} Alcune qualità un nuovo controllore non deve perderle rispetto a
+B: sono le \emph{barriere di sicurezza} (in inglese \emph{guard rails}). Leggibilità: al massimo 1 punto percentuale in
+meno; leggibilità subito dopo un cambio di emozione: al massimo 2 punti; seguire la musica e calma: margini piccoli
+fissati prima. Non basta che il risultato medio sia nel margine: deve esserci anche il caso peggiore della forbice.
+\item \textbf{Una cosa alla volta, e togliere i pezzi.} Ogni capacità è un interruttore; per sapere quale pezzo produce
+un effetto lo si spegne e si rifà la prova (si chiama \emph{ablazione}).
+\paragone{togliere un ingrediente alla volta per capire quale dà il sapore al piatto.}
+\item \textbf{Due computer e versioni congelate.} Ogni pezzo è costruito e controllato su una copia del progetto, poi
+rifatto sul computer di riferimento: i numeri devono coincidere. Una versione approvata viene ``congelata'' (non si
+tocca più) e ogni modifica successiva prende un nome nuovo.
+\end{enumerate}
+
+% =====================================================================================
+\section{I dati: musica vera, emozione simulata}\label{it:dati}
+
+Dal 2 novembre si usa \textbf{EMOPIA}, una raccolta pubblica di brani pop suonati al pianoforte, divisi in spezzoni di
+circa 37 secondi; ogni spezzone ha una delle quattro emozioni (un quadrante). Dopo un controllo accurato dei file sono
+stati tenuti \textbf{1019 spezzoni}, circa 10 ore di musica; 52 sono stati esclusi perché due file del dataset li
+classificano in modo diverso.
+
+\begin{itemize}
+\item \textbf{L'emozione ``vera''} di uno spezzone è il centro del suo quadrante (per esempio $+0,5$ di valenza e $+0,5$
+di arousal per ``positivo e agitato''). È una codifica pratica, non una misura continua dell'emozione; è stato
+verificato che usare 0,3 o 0,7 invece di 0,5 non cambia nessuna conclusione.
+\item \textbf{L'emozione stimata} (la Parte~I simulata) è quella vera più un errore casuale, aggiornata due volte al
+secondo.
+\item \textbf{La musica} viene dai file MIDI, che registrano le note suonate. Il ``volume'' è la forza media con cui
+sono stati premuti i tasti nell'ultimo secondo (attenzione: non è il volume acustico vero, perché pedale, registro e
+sala non ci sono); gli ``attacchi'' sono un piccolo impulso a ogni nuova nota.
+\item \textbf{La divisione}: 323 canzoni per l'allenamento, 64 per la verifica (mai usate per scegliere).
+\item Per studiare la memoria sono state costruite \textbf{playlist A--B--A} (per esempio sereno $\rightarrow$ triste
+$\rightarrow$ sereno) con spezzoni di tre canzoni diverse: sono costruzioni sperimentali, non concerti veri.
+\end{itemize}
+
+% =====================================================================================
+\section{Il motore visivo e le sei manopole}\label{it:visual}
+
+Prima di scrivere qualunque controllore, le sei manopole sono state provate e tarate in TouchDesigner, una alla volta.
+Un controllore si può confrontare con un altro solo se entrambi agiscono su comandi chiari e ben capiti. Alcune lezioni
+di questa fase:
+\begin{itemize}
+\item \textbf{I valori di mezzo vanno progettati.} Mescolare pixel per pixel un'immagine fredda e una calda produceva, a
+metà, colori strani (magenta, verde pallido) che non appartengono a nessuno dei due lati. Siccome un controllore passa
+continuamente per quei valori, la metà è stata definita apposta con tre tavolozze: fredda, media, calda.
+\item \textbf{Le manopole si influenzano a vicenda.} Più velocità con le scie accese sembra più densità; più densità
+sembra più velocità. Dove possibile gli effetti sono stati compensati; e il feedback (le scie), che non ha basi nella
+letteratura sulle emozioni e cambia la velocità percepita, è stato \emph{fissato uguale per tutti i controllori}, così
+nessuno ha una manopola in più.
+\item \textbf{Il colore: la positività si legge come luminosità.} L'idea iniziale era ``emozione positiva = colori caldi,
+negativa = colori freddi''. Gli articoli originali dicono altro: i colori caldi vengono letti soprattutto come
+\emph{agitazione}, mentre la positività si legge soprattutto come \emph{luminosità}. Quindi nella palette il lato
+negativo è più scuro e quello positivo più chiaro.
+\item \textbf{Il computer non deve rallentare.} Il movimento avanza di un passo a ogni fotogramma: se il computer
+rallenta, l'opera sembra cambiare da sola. Si è fissato un ritmo stabile di 30 fotogrammi al secondo sulla scheda
+grafica giusta.
+\item \textbf{Dalla nuvola alla sfera.} Una prima versione con un milione di particelle è stata abbandonata perché il suo
+aspetto non convinceva. L'opera scelta (\emph{Design~2}) è un unico corpo di luce dentro una sfera luminosa che col
+tempo diventa un'eclissi, un pennacchio di fumo, un vortice o un bagliore a mezzaluna.
+\item \textbf{L'opera ha una sua inerzia.} Il cambio di umore si legge in circa un secondo, ma la forma continua a
+evolvere dopo (aprirsi completamente richiede circa 21 secondi). È un motivo in più per controllori che tengano conto
+di come è l'opera in quel momento.
+\end{itemize}
+
+% =====================================================================================
+\section{Il controllore A: il riflesso}\label{it:a}
+
+A deve essere un punto di partenza serio, non un avversario facile: se fosse costruito a caso, qualunque miglioramento
+di B o di C non vorrebbe dire niente. Per questo la \emph{direzione} di ogni regola viene da un articolo scientifico
+(``più agitazione, più velocità'' è un risultato degli studi su emozioni e movimento), mentre i \emph{numeri} vengono
+dalla taratura in TouchDesigner.
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}P{4.2cm}L@{}}
+\toprule
+\colhead{Manopola} & \colhead{Guidata soprattutto da} & \colhead{L'idea} \\
+\midrule
+velocità & agitazione, più il volume & un'emozione agitata si muove in fretta \\
+turbolenza & gli attacchi delle note & ogni nota increspa la superficie \\
+densità & il volume & più suono, più luce \\
+palette & la valenza & positivo = più chiaro, negativo = più scuro \\
+deformazione & la valenza negativa & un'emozione negativa ``rompe'' la forma \\
+feedback & nessuno: fisso & uguale per tutti i controllori \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+L'emozione dà il \emph{carattere di fondo} di ogni manopola, che cambia lentamente; la musica aggiunge sopra un movimento
+\emph{rapido}. Ogni manopola ha un ``padrone'' principale, così i canali restano riconoscibili.
+
+Dopo ogni controllore c'è lo stesso \textbf{ammortizzatore} (in inglese \emph{smoother}): una piccola frizione che
+evita salti bruschi da un fotogramma all'altro. È identico per A, B e C. Volutamente \emph{non} toglie il rumore
+dell'emozione: quello è il compito di B. Se l'ammortizzatore fosse diverso per ognuno, un controllore potrebbe sembrare
+migliore solo perché filtrato di più.
+
+\textbf{Il limite di A} è voluto: passa allo schermo ogni tremolio della stima dell'emozione, e tratta un'esitazione di
+mezzo secondo come un vero cambiamento.
+
+\paragone{un'auto senza sospensioni sente ogni buca della strada.}
+
+% =====================================================================================
+\section{Il controllore B: interpretare il tempo}\label{it:b}
+
+\subsection{L'idea}
+
+Lo stesso valore di agitazione, per esempio 0,7, può essere la fine di una lunga crescita, un picco isolato o uno stato
+alto che sta lentamente calando. A li tratta tutti allo stesso modo; B no. B ricorda gli ultimi secondi, li descrive
+(livello, tendenza, quanto rumore c'è, da quanto dura uno scostamento) e decide tra due modalità:
+\begin{itemize}
+\item \textbf{TENGO} (in inglese HOLD): mantengo l'emozione in cui credo;
+\item \textbf{SEGUO} (TRACK): seguo un cambiamento che ho confermato.
+\end{itemize}
+Un cambiamento viene creduto se è più grande del rumore e dura almeno un secondo e mezzo, oppure se cresce in modo
+regolare (una crescita costante viene creduta prima, perché il rumore non cresce in modo regolare). Per tornare a TENGO
+serve che il cambiamento si sia davvero fermato: uscire è più difficile che entrare, così B non oscilla avanti e
+indietro. Poi B applica esattamente le regole di A, e la musica passa senza nessun ritardo.
+
+\subsection{Perché non basta ``ammorbidire''}
+
+La soluzione più ovvia al tremolio di A sarebbe ammorbidire di più il segnale. Ma ammorbidire vuol dire rallentare
+\emph{tutto, sempre}. B fa un'altra cosa: aspetta di essere sicuro, e poi si muove veloce quanto A.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=2.4cm]
+\draw[->,draw=muted] (0,0) -- (10.5,0) node[right,font=\sffamily\scriptsize,text=muted]{tempo (s)};
+\draw[->,draw=muted] (0,0) -- (0,1.22) node[above,font=\sffamily\scriptsize,text=muted]{valore della manopola};
+\foreach \t in {0,2,4,6,8,10} \draw[draw=muted] (\t,0) -- (\t,-0.03) node[below,font=\sffamily\scriptsize,text=muted]{\t};
+\draw[rule, line width=2.4pt] (0,0.15) -- (2,0.15) -- (2,1) -- (10,1);
+\draw[accent, line width=0.8pt, domain=0:2, samples=60] plot (\x,{0.15+0.035*sin(620*\x)});
+\draw[accent, line width=0.8pt, domain=2:10, samples=160] plot (\x,{0.15+0.85*(1-exp(-(\x-2)/0.25))+0.035*sin(620*\x)});
+\draw[key, line width=1pt, domain=0:2, samples=20] plot (\x,{0.15});
+\draw[key, line width=1pt, domain=2:10, samples=100] plot (\x,{0.15+0.85*(1-exp(-(\x-2)/1.7))});
+\draw[good, line width=1.3pt] (0,0.15) -- (3.6,0.15);
+\draw[good, line width=1.3pt, domain=3.6:10, samples=80] plot (\x,{0.15+0.85*(1-exp(-(\x-3.6)/0.25))});
+\node[font=\sffamily\scriptsize, text=muted, anchor=west] at (6.0,1.12) {cambiamento vero dell'emozione};
+\node[font=\sffamily\scriptsize, text=accent, anchor=north west, align=left] at (0.1,0.95) {A: subito,\\ma trema};
+\node[font=\sffamily\scriptsize, text=good, anchor=west] (bl) at (5.0,0.52) {B: aspetta, poi è rapido};
+\draw[-{Stealth[length=1.5mm]}, draw=good] (bl.west) -- (3.9,0.62);
+\node[font=\sffamily\scriptsize, text=key, anchor=west] (sl) at (5.0,0.3) {più ammorbidito: senza tremolio, ma sempre lento};
+\draw[-{Stealth[length=1.5mm]}, draw=key] (sl.west) -- (3.05,0.5);
+\end{tikzpicture}
+\caption{Schema (non dati reali) della risposta a un cambiamento vero dell'emozione al secondo 2.}
+\end{figure}
+
+\paragone{ammorbidire di più è come guidare sempre con il freno a mano un po' tirato: niente scossoni, ma ogni manovra
+è lenta. B è come un guidatore che, davanti a un'ombra sulla strada, aspetta un attimo per capire se è un ostacolo vero,
+e se lo è sterza deciso. In una frase: \emph{in ritardo, ma deciso}.}
+
+\subsection{Come sono stati scelti i numeri}
+
+B ha dodici numeri (quanto deve durare un cambiamento, quanto deve essere grande, quanto lunga è la finestra di memoria,
+e così via). Invece di aggiustarli a occhio è stata fatta un'\textbf{analisi di sensibilità}: si cambia un numero alla
+volta, poi alcune combinazioni, e si guarda che cosa succede. Questo ha mostrato i veri compromessi (per esempio, credere
+prima alle crescite regolari aiuta a seguirle ma causa anche la maggior parte dei falsi allarmi) e anche dei punti ciechi
+nelle misure, che sono state corrette. La scelta finale è stata scritta \emph{prima} del test finale: la modifica più
+piccola possibile, una finestra di memoria di 6 secondi invece di 4.
+
+\subsection{Che cosa ha mostrato}
+
+\begin{itemize}
+\item Su 50 prove nuove, mai usate per scegliere: i falsi cambiamenti di emozione sono scesi del 34\% (valenza) e del
+48\% (arousal), senza rallentare la risposta ai cambiamenti veri.
+\item Sulla musica vera (tutti i 1019 spezzoni) B è l'unico controllore che è \emph{insieme} calmo e musicale:
+\end{itemize}
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{7.4cm}CCC@{}}
+\toprule
+\colhead{Sulla musica vera} & \colhead{A} & \colhead{A più ammorbidito} & \colhead{B} \\
+\midrule
+tremolio dei colori quando l'emozione è stabile (più basso è meglio) & 0,029 & 0,014 & \textbf{0,006} \\
+quanto la velocità segue la musica (più alto è meglio, massimo 1) & 0,65 & 0,39 & \textbf{0,80} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Il motivo è semplice: ammorbidire toglie il rumore rallentando \emph{anche} la musica; B toglie il rumore solo dal
+percorso dell'emozione e lascia passare la musica intatta. È un risultato che con scenari inventati non si poteva vedere.
+
+\textbf{I costi, detti apertamente:} circa 1,5 secondi di ritardo sui cambiamenti veri; un piccolo errore di livello
+quando ``tiene''; circa 1,3 falsi cambiamenti al minuto; e un picco che arriva mentre B sta già seguendo un cambiamento
+passa sullo schermo (un limite della struttura, dichiarato prima del test). Per questo nella tesi non si scrive ``B batte
+l'ammorbidimento'', ma ``B offre un compromesso diverso, che l'ammorbidimento non può raggiungere''.
+
+% =====================================================================================
+\section{Che cosa resta da fare dopo B}\label{it:gap}
+
+Prima di progettare C è stato controllato, sulla musica vera, quale problema avrebbe davvero un agente. La risposta è
+stata chiara: con B, quando l'emozione resta stabile, le manopole legate all'emozione non si muovono, se non per errore.
+La musica continua a muovere le parti veloci, ma la composizione resta ferma. Un'opera d'arte che resta identica per un
+minuto intero mentre la musica va avanti non è viva. Serve uno \textbf{sviluppo voluto}, che non tradisca l'emozione: è
+qui che nasce C.
+
+% =====================================================================================
+\section{Il controllore C: un agente che fa piani}\label{it:c}
+
+\subsection{Che cosa vuol dire ``agente'' qui}
+
+C funziona come un ciclo che si ripete ogni secondo:
+\begin{center}
+{\sffamily\small osserva $\rightarrow$ sceglie un obiettivo $\rightarrow$ immagina alcune alternative $\rightarrow$
+prevede che cosa succederebbe $\rightarrow$ un critico giudica le previsioni $\rightarrow$ sceglie e si impegna
+$\rightarrow$ esegue l'inizio del piano $\rightarrow$ osserva di nuovo}
+\end{center}
+
+\paragone{un navigatore che ricalcola continuamente il percorso, o un giocatore di scacchi che pensa poche mosse avanti,
+gioca la prima e poi ripensa.}
+
+Alcune regole di fondo:
+\begin{itemize}
+\item C parte dall'emozione già accettata da B: non può ``vincere'' rifacendo il lavoro di B.
+\item C non vede mai le note future: lavora come farebbe dal vivo.
+\item C non usa modelli linguistici (come i chatbot): sarebbero lenti, non ripetibili e costosi, mentre servono circa 10
+ore di musica valutate sempre allo stesso modo. Ogni decisione è scritta in un registro leggibile.
+\item Il critico interno di C non è il giudice finale: se lo fosse, C vincerebbe per definizione. C viene giudicato con
+le barriere di sicurezza e con misure che non calcola mai (la varietà, l'identità).
+\end{itemize}
+
+\textbf{Due velocità.} La musica arriva allo schermo a ogni fotogramma, per una strada veloce che non aspetta nessuno. Le
+decisioni importanti si prendono invece circa una volta al secondo, per una strada lenta. Così pensare non rende mai
+l'opera lenta a rispondere alla musica.
+
+\subsection{Il vocabolario degli obiettivi}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}L@{}}
+\toprule
+\colhead{Obiettivo} & \colhead{Che cosa vuol dire} \\
+\midrule
+TRANSITION & accompagnare un cambio di emozione accettato da B, possibilmente sul battito \\
+HOLD & lasciare che la nuova emozione si assesti per qualche secondo \\
+DEVELOP & sviluppare la composizione \emph{senza} cambiare l'emozione che comunica \\
+CONTRAST & rispondere a una mossa con il suo contrario, come una domanda e una risposta \\
+BUILD / RELEASE & salire o scendere di energia insieme alla musica \\
+RESOLVE & quando la musica smette di salire o scendere, riportare a zero l'energia temporanea \\
+RETURN & riportare la composizione ``ricordata'' quando un'emozione ritorna \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{I pezzi, costruiti e controllati uno alla volta}
+
+\textbf{1. Il battito, solo dal passato.} Per far partire i cambiamenti a tempo con la musica serve sapere quando
+arriverà il prossimo battito, usando solo le note già suonate. Il battito previsto cade su una nota vera nel 72\% dei
+casi, contro il 50\% del caso (il caso è alto perché nel pianoforte le note sono fittissime). Attenzione a come lo si
+dice: non è una ``precisione del battito'', perché non esisteva un elenco ufficiale dei battiti da confrontare.
+
+\textbf{2. La prova del nove (C-null).} Con tutte le capacità spente, C dà esattamente gli stessi valori di B: differenza
+zero in ogni fotogramma di 55 prove. Da allora questa prova viene rifatta dopo ogni modifica, per essere sicuri di non
+aver rotto niente.
+
+\textbf{3. Cambiare sul battito.} Quando B accetta un cambio di emozione, C lo fa partire sul battito successivo, se il
+battito è affidabile e arriva entro 0,6 secondi. La prima versione \emph{non migliorava niente}. Il motivo è stato
+trovato: il predittore perde il ritmo proprio quando la musica cambia, cioè esattamente quando cambia anche l'emozione.
+La correzione (scelta sulle canzoni di allenamento) è stata una memoria più corta, che si accorge subito che il vecchio
+ritmo non vale più. Risultato: i cambiamenti che partono su una nota passano dal 55\% al 66\%, con circa due decimi di
+secondo di attesa in media.
+
+\textbf{4. Il ``decodificatore'' e le mosse neutre.} È l'idea chiave di tutto C. Le regole di A trasformano due numeri
+(valenza e arousal) in cinque manopole. Si può fare anche il conto al contrario: dalle manopole si ``rilegge'' quale
+emozione stanno comunicando. E siccome cinque manopole portano solo due numeri, esistono combinazioni di movimenti che
+\emph{cambiano l'immagine ma non l'emozione che l'immagine comunica}. Per esempio: più veloce ma meno denso. Con il
+calcolo (non a occhio) ne sono state trovate tre famiglie: più veloce ma meno denso; più increspato ma più lento; un
+cambio di colore compensato da forma e densità.
+
+\paragone{riarrangiare una canzone, cambiando gli strumenti, senza cambiarne lo stato d'animo.}
+
+``Neutro'' qui vuol dire neutro secondo le regole di A: se gli spettatori lo percepiscano davvero così lo dirà lo studio
+con le persone.
+
+\textbf{5. Il simulatore.} Per ogni piano possibile prevede che cosa faranno le manopole nei prossimi 5 secondi.
+
+\textbf{6. Il critico.} Giudica le \emph{previsioni}, non le intenzioni. Ha regole dure (un piano viene scartato se
+cambierebbe l'emozione oltre un piccolo limite, se spingerebbe una manopola fuori dai suoi limiti o se la muoverebbe
+troppo in fretta) e un punteggio per scegliere tra i piani validi (adatto all'obiettivo, parte sul battito, varia le
+direzioni, costa poco sforzo, non torna indietro su sé stesso). Le sue regole interne sono più severe della misura di
+leggibilità finale, per non lavorare sempre sul filo.
+
+\textbf{7. L'impegno.} Le prime versioni cambiavano idea ogni secondo, abbandonando un piano appena iniziato. Ora un
+piano iniziato si porta a termine (e poi si tiene per 3 secondi), a meno che diventi pericoloso o che la musica chieda
+chiaramente qualcos'altro.
+
+% =====================================================================================
+\section{Il primo fallimento e la sua correzione}\label{it:e3}
+
+\subsection{Più varietà, ma l'emozione si perdeva}
+
+La prima prova completa (chiamata E3, su tutti i 1019 spezzoni) ha dato un risultato a due facce. La varietà è
+aumentata del 79\%: l'opera finalmente si sviluppava. Ma la leggibilità è scesa di 2,5 punti percentuali, oltre il
+margine di 1 punto fissato prima. Il controllore è stato quindi \textbf{bocciato}, nonostante la varietà. È un principio
+importante della tesi: un'opera che diventa più varia allontanandosi dall'emozione che dovrebbe comunicare non è un
+successo.
+
+\subsection{La diagnosi}
+
+Guardando fotogramma per fotogramma (solo sulle canzoni di allenamento) si è trovata la causa esatta. Le mosse BUILD
+(salire di energia con la musica) lasciavano quell'energia sullo schermo anche dopo che la musica si era calmata. E lo
+spazio concesso era troppo: B, da solo, è già un po' lontano dall'emozione vera (in un momento su dieci almeno 0,15
+sulla mappa), e il limite di leggibilità è 0,25; quindi restava solo circa 0,10 di spazio, mentre il critico ne concedeva
+0,20.
+
+\subsection{La soluzione: due strati}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=0.55cm,y=1.0cm]
+\foreach \yy/\lab in {4.2/{strato creativo:\\la composizione\\(neutra, resta)}, 2.1/{strato di intensità:\\l'energia\\(temporanea)}, 0/{sullo schermo:\\la somma\\dei due}} {
+  \draw[draw=muted] (0,\yy) -- (21,\yy);
+  \node[font=\sffamily\scriptsize, text=muted, anchor=east, align=right, text width=2.9cm] at (-0.3,\yy+0.35) {\lab};
+}
+\draw[accent, line width=1.1pt] plot[smooth, tension=0.4] coordinates {(0,4.2) (2,4.2) (3,4.35) (4,4.55) (5,4.6) (10,4.6) (11,4.5) (12,4.35) (13,4.3) (21,4.3)};
+\draw[key, line width=1.1pt] plot[smooth, tension=0.4] coordinates {(0,2.1) (6,2.1) (7,2.3) (8,2.65) (9,2.8) (13,2.8) (14,2.6) (15,2.25) (16,2.1) (21,2.1)};
+\draw[good, line width=1.1pt] plot[smooth, tension=0.4] coordinates {(0,0) (2,0) (3,0.15) (4,0.35) (5,0.4) (6,0.4) (7,0.6) (8,0.95) (9,1.1) (10,1.1) (11,1.0) (12,0.85) (13,0.8) (14,0.6) (15,0.25) (16,0.1) (21,0.1)};
+\node[font=\sffamily\scriptsize, text=accent, anchor=south] at (3.6,4.62) {DEVELOP};
+\node[font=\sffamily\scriptsize, text=key, anchor=south] at (11,2.82) {BUILD: la musica sale};
+\node[font=\sffamily\scriptsize, text=key, anchor=west] at (16.3,2.3) {RESOLVE: torna a zero};
+\draw[->,draw=muted] (0,-0.35) -- (21,-0.35) node[right,font=\sffamily\scriptsize,text=muted]{tempo};
+\end{tikzpicture}
+\caption{Schema dei due strati: la composizione resta, l'energia sale con la musica e poi torna a zero.}
+\end{figure}
+
+La correzione ha diviso le aggiunte dell'agente in due strati con significati diversi:
+\begin{itemize}
+\item uno \textbf{strato creativo}, la composizione, che è neutro per l'emozione e può restare (DEVELOP, CONTRAST);
+\item uno \textbf{strato di intensità}, temporaneo, che sale con l'energia della musica (BUILD), scende (RELEASE) e
+viene riportato a zero quando la musica smette di salire o scendere (il nuovo obiettivo RESOLVE).
+\end{itemize}
+Il decodificatore separa i due strati in modo esatto. E lo spazio concesso all'intensità non è stato indovinato, ma
+ricavato: 0,25 (il limite di leggibilità) meno 0,15 (l'errore che B fa già da solo) $= 0,10$.
+
+\paragone{in uno spettacolo la scenografia resta sul palco per tutta la scena; le luci invece si alzano nel ritornello e
+poi tornano normali. Lo strato creativo è la scenografia, lo strato di intensità sono le luci.}
+
+\subsection{La verifica su canzoni mai viste (E3b)}
+
+Sulle 64 canzoni di verifica, usate una sola volta: la varietà è aumentata del 61\% rispetto allo stesso agente senza
+piani; la leggibilità è cambiata di $-0,53$ punti, con una forbice da $-0,75$ a $-0,35$, quindi tutta dentro il margine di
+1 punto; seguire la musica e la calma sono rimasti uguali a B; i piani partono su una nota nel 69\% dei casi (il caso è
+49\%).
+
+\subsection{Due risultati ``nulli'', ma utili}
+
+\begin{itemize}
+\item \textbf{Il critico non si è dimostrato necessario per la sicurezza}: scegliere a caso tra gli stessi piani non
+peggiorava le barriere di sicurezza, perché i piani proposti erano già sicuri per come sono costruiti. Il critico conta
+per altro (il tempo giusto, la varietà delle direzioni, poi l'identità), ma non si scrive che ``serve per la sicurezza''.
+\item \textbf{Il simulatore fatto a mano non cambiava le decisioni}: prevede con esattezza cose che si sapevano già. Da
+qui l'idea di un simulatore futuro che preveda ciò che lo spettatore \emph{vede} davvero (C-neural, sezione~\ref{it:next}).
+\end{itemize}
+
+% =====================================================================================
+\section{La memoria: dare un volto a ogni emozione}\label{it:memoria}
+
+\textbf{Il problema.} Senza memoria, quando un'emozione tornava (sereno $\rightarrow$ triste $\rightarrow$ sereno),
+l'opera non assomigliava a com'era la prima volta: anzi, era più simile alla parte triste che a quella serena.
+Le emozioni non avevano un ``volto'' riconoscibile.
+
+\textbf{La soluzione.} Per ogni tratto di emozione abbastanza lungo (almeno 10 secondi), l'agente ricorda il suo
+\textbf{motivo}: la composizione rimasta più a lungo sullo schermo (solo lo strato creativo; l'energia temporanea non si
+ricorda mai). Poi due meccanismi:
+\begin{itemize}
+\item \textbf{RETURN}: quando un'emozione torna, l'agente riporta gradualmente la composizione al suo motivo, senza
+toccare l'energia del momento;
+\item \textbf{IDENTITY}: un piccolo premio, nel punteggio del critico, alle composizioni lontane dai motivi delle
+\emph{altre} emozioni.
+\end{itemize}
+
+\paragone{il \emph{leitmotiv} nell'opera lirica e nelle colonne sonore dei film: ogni personaggio ha il suo tema, e quando
+il personaggio ritorna ritorna anche il suo tema. RETURN fa tornare il tema; IDENTITY fa sì che i temi dei personaggi
+diversi non si assomiglino.}
+
+\textbf{Il risultato} su playlist mai viste: l'identità è passata da $-0,007$ a $+0,053$, un miglioramento di $+0,060$
+(forbice da $+0,047$ a $+0,074$). In pratica, l'emozione assomiglia più a sé stessa che alle altre nel 79\% delle
+playlist con la memoria, contro il 40\% senza. Le barriere di sicurezza sono rimaste rispettate.
+
+\textbf{Come funziona davvero} (ed è detto con precisione): l'effetto viene soprattutto dal \emph{contrasto} tra
+emozioni diverse. Nessuno dei due meccanismi funziona da solo: IDENTITY da sola allontana tutto da tutto, anche
+un'emozione da sé stessa; RETURN da solo non separa le emozioni. Insieme danno la struttura. Non si afferma quindi che
+``un'emozione che ritorna diventa molto più simile a sé stessa'', ma che ``ogni emozione acquista un'identità
+distinta''.
+
+\textbf{Quanto è robusto?} Ventuno numeri del controllore sono stati spostati, uno alla volta, a un valore più basso e a
+uno più alto (43 versioni in tutto), senza usarli per migliorare niente. Tutte le conclusioni valgono in 39 versioni su
+43. Le 4 eccezioni hanno una cosa in comune: \emph{più intensità, o intensità più lunga}. È lì il limite del sistema.
+A questo punto la versione a un solo agente, \textbf{C v1}, è stata congelata (6 novembre).
+
+% =====================================================================================
+\section{C-multi: una squadra di specialisti}\label{it:multi}
+
+\subsection{L'idea}
+
+Il passo successivo è stato chiedersi se una \emph{squadra} di agenti specializzati, che si coordinano, faccia meglio di
+un unico pianificatore centrale. Le manopole legate all'emozione sono state divise tra tre specialisti, ognuno
+compositore della propria parte dell'opera:
+\begin{itemize}
+\item \textbf{COLORE} (COLOUR): la palette;
+\item \textbf{FORMA} (FORM): deformazione e turbolenza;
+\item \textbf{MOVIMENTO} (MOTION): velocità e densità; nella prima versione anche l'energia temporanea (BUILD, RELEASE,
+RESOLVE).
+\end{itemize}
+C'è poi un \textbf{direttore} (conductor) volutamente debole: decide a chi tocca, ma non inventa mai una mossa. Se il
+direttore progettasse le mosse, la squadra tornerebbe a essere un pianificatore centrale travestito. Tutti leggono e
+scrivono su una ``lavagna'' comune con l'emozione accettata, la musica, le manopole e le intenzioni di ciascuno.
+
+\subsection{Perché devono collaborare per forza}
+
+Con il decodificatore si è scoperto un fatto esatto: \emph{da solo, solo MOVIMENTO può fare una mossa neutra} (più veloce
+e meno denso). Se COLORE schiarisce la palette, l'emozione ``letta'' sullo schermo diventa più positiva; se FORMA
+deforma la sfera, l'emozione cambia anch'essa. Perché l'emozione resti quella accettata da B, serve che un compagno
+compensi con un piccolo movimento delle sue manopole: un \textbf{complemento}. L'emozione diventa così una
+\emph{risorsa condivisa}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=accent, fill=accentBg, rounded corners=2pt, align=center, font=\sffamily\scriptsize,
+             minimum height=1.25cm, inner sep=3pt, text width=3.1cm},
+  ok/.style={draw=good, fill=goodBg, rounded corners=2pt, align=center, font=\sffamily\scriptsize,
+             minimum height=1.25cm, inner sep=3pt, text width=3.9cm},
+  arr/.style={-{Stealth[length=2mm]}, draw=muted, line width=0.6pt}]
+\node[st] (a) {\textbf{COLORE} propone\\palette $+0,06$\\{\color{muted}da sola: valenza $+0,097$}};
+\node[st, right=0.55cm of a] (b) {chiede a \textbf{FORMA}\\il complemento più piccolo};
+\node[st, right=0.55cm of b] (c) {\textbf{FORMA} accetta\\deformazione $+0,090$\\turbolenza $-0,135$};
+\node[ok, below=0.6cm of b] (d) {insieme: l'emozione\\resta identica\\{\color{muted}il direttore assegna la mossa}};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c.south) |- (d.east);
+\end{tikzpicture}
+\caption{Una negoziazione vera, presa dal registro della squadra.}
+\end{figure}
+
+\paragone{due persone che portano insieme un vassoio pieno di bicchieri. Se una alza il suo lato, l'altra deve aggiustare
+il proprio, altrimenti i bicchieri scivolano. Il vassoio è l'emozione: nessuno dei due può muoversi senza tenerne conto.}
+
+\subsection{Come negoziano, in quattro passi}
+
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Proposta.} Uno specialista libero propone una mossa nelle sue manopole.
+\item \textbf{Richiesta.} Se la mossa sposterebbe l'emozione, chiede a un compagno il complemento \emph{più piccolo}
+possibile che la riporti a posto (a entrambi i compagni solo se uno non basta).
+\item \textbf{Risposta.} Il compagno accetta o rifiuta guardando la propria situazione: rifiuta se è occupato con una sua
+mossa, se uscirebbe dai limiti delle sue manopole o se dovrebbe disfare la mossa che ha appena fatto.
+\item \textbf{Assegnazione.} Il direttore riceve le proposte già concordate e ne assegna una al secondo; le altre
+aspettano.
+\end{enumerate}
+Per sapere se è davvero la negoziazione a fare la differenza, è stata costruita anche una squadra \emph{senza
+negoziazione}: ognuno può muovere solo le sue manopole entro una piccola quota privata di emozione. In pratica, tre
+piccoli agenti uno accanto all'altro.
+
+\subsection{Il risultato (E5, su canzoni mai viste)}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{5.6cm}CCC@{}}
+\toprule
+\colhead{Canzoni di verifica} & \colhead{Varietà (Vendi)} & \colhead{Leggibilità} & \colhead{Identità} \\
+\midrule
+B & 10,5 & 98,2\% & 0 \\
+C v1 (un solo agente) & 16,8 & 97,7\% & $+0,053$ \\
+\textbf{C-multi (la squadra)} & \textbf{28,4} & 97,9\% & $+0,032$ \\
+squadra senza negoziazione & 18,7 & 98,0\% & $+0,044$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+\item La squadra ha aumentato la varietà del \textbf{69\%} rispetto all'agente singolo, con tutte le barriere di
+sicurezza rispettate.
+\item Senza negoziazione, gli stessi specialisti guadagnano solo $+1,9$ punti di varietà invece di $+11,6$: \textbf{è la
+negoziazione a produrre il guadagno}, non il semplice fatto di avere tre agenti.
+\item La lettura precisa non è ``più creatività'' in generale: la negoziazione permette \emph{mosse congiunte più grandi
+che restano neutre}, e così allarga la parte dello spazio dell'artista che si può esplorare in sicurezza. Le mosse sono
+circa due volte più grandi, senza costi di leggibilità.
+\end{itemize}
+\textbf{I costi, riportati insieme al risultato:} l'identità resta positiva ma è più debole di quella dell'agente
+singolo ($+0,032$ invece di $+0,053$), e l'energia temporanea segue meno la musica. La squadra, \textbf{C-multi v1}, è
+stata congelata il 10 novembre come modello confermato.
+
+% =====================================================================================
+\section{Il seguito v1.1: separare l'energia dalla composizione}\label{it:v11}
+
+\subsection{La diagnosi}
+
+Perché la squadra seguiva meno l'energia della musica? MOVIMENTO aveva un solo ``posto'' per due lavori: era
+compositore e compagno di squadra, \emph{e} responsabile dell'energia. Quando la musica chiedeva di salire o scendere,
+spesso era occupato con una mossa sua o come compagno di qualcun altro. Su un campione di canzoni di allenamento la
+squadra rispondeva al 19\% delle richieste della musica, contro il 33\% dell'agente singolo.
+
+\paragone{un batterista che è anche il tecnico delle luci: mentre suona un passaggio difficile non può alzare le luci
+nel ritornello.}
+
+\subsection{Le opzioni e la scelta}
+
+\begin{itemize}
+\item permettere a MOVIMENTO di interrompere le proprie mosse: copriva meno della metà dei casi;
+\item permettergli di interrompere anche le mosse concordate con gli altri: rompeva gli accordi della squadra;
+\item dare a ogni specialista un secondo pianificatore: sei processi da coordinare, eccessivo;
+\item \textbf{scelta}: un unico \textbf{strato di intensità condiviso}, che si somma alla composizione negoziata. È la
+stessa idea dei due strati di C v1, estesa alla squadra: la composizione resta negoziata tra gli specialisti, l'energia
+va per conto suo e nessuno deve più interrompere niente. Il critico giudica sempre la somma, con un unico limite per
+l'emozione.
+\end{itemize}
+
+\textbf{Perché solo sulle canzoni di allenamento.} Le canzoni di verifica erano già state usate per confermare la
+versione v1. Riusarle per v1.1 non sarebbe stata una verifica nuova, perché ormai erano ``conosciute''. Per questo v1.1
+è un seguito documentato, provato solo sull'allenamento, e la versione confermata resta v1. La regola è stata scritta
+prima di vedere i risultati.
+
+\subsection{I risultati (canzoni di allenamento)}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{4.6cm}CCC@{}}
+\toprule
+\colhead{Canzoni di allenamento} & \colhead{Richieste della musica a cui risponde} & \colhead{Varietà} & \colhead{Leggibilità} \\
+\midrule
+C v1 (un solo agente) & 41\% & 15,2 & 98,1\% \\
+C-multi v1 & 23\% & 25,5 & 98,2\% \\
+\textbf{C-multi v1.1} & \textbf{55\%} & \textbf{27,2} & 97,9\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+La squadra risponde di nuovo alla musica, anzi più spesso dell'agente singolo; il legame tra energia e musica torna al
+livello dell'agente singolo (non oltre); la varietà resta, anzi cresce un poco. Il prezzo: l'energia ora è sullo
+schermo circa un terzo del tempo, e la leggibilità resta dentro il margine ma vicina al limite. È lo stesso compromesso
+già visto nell'analisi di robustezza: l'intensità è la manopola che costa leggibilità.
+
+% =====================================================================================
+\section{L'identità cala davvero? Il test più grande}\label{it:f61}
+
+\subsection{Il primo test non poteva rispondere}
+
+Una delle domande fissate prima era: ``v1.1 mantiene l'identità di v1, entro 0,01?''. Il risultato è stato $-0,008$, con
+una forbice da $-0,027$ a $+0,011$: troppo larga per decidere. Con sole 120 playlist la forbice è larga circa $\pm 0,019$,
+quasi il doppio del margine: anche se non ci fosse stata nessuna differenza vera, il test avrebbe quasi sempre fallito.
+Il verdetto resta ``non dimostrato'', come registrato, ma sarebbe stato sbagliato sia dire ``l'identità è mantenuta'' sia
+dire ``l'identità è calata''.
+
+\paragone{misurare un millimetro con un righello che ha solo i centimetri: non si può dire né che c'è né che non c'è.}
+
+\subsection{Che cosa cambiava davvero dentro la squadra}
+
+Alcuni cambiamenti, misurati, erano reali: MOVIMENTO guidava più spesso le mosse creative (dal 28\% al 38\%), meno mosse
+usavano un complemento, e più proposte creative venivano bloccate dal limite comune dell'emozione (dal 19\% al 36\%),
+perché l'energia, ora più presente, occupava quello spazio. Ma nessuno di questi fatti, da solo, dimostra che l'identità
+cali; e l'energia non può abbassare l'identità direttamente, perché l'identità si misura solo sullo strato creativo.
+
+\subsection{Il test più grande, deciso prima}
+
+Prima di cambiare qualunque cosa nel controllore, è stato preparato un test molto più grande: 1200 playlist nuove (tutte
+di allenamento), con una regola scritta in anticipo:
+\begin{itemize}
+\item \textsc{calo reale} se tutta la forbice sta sotto lo zero: allora si cercano le cause, una alla volta;
+\item \textsc{nessun problema} se tutta la forbice sta dentro $\pm 0,01$: ci si ferma;
+\item \textsc{inconclusivo} altrimenti: ci si ferma lo stesso, senza ``aggiustare'' il controllore su indizi incerti.
+\end{itemize}
+
+\textbf{Un problema statistico, e come è stato risolto.} Le 1200 playlist riusano le stesse canzoni: ogni canzone compare
+in circa 12 playlist. Quindi le playlist non sono del tutto indipendenti, e il calcolo semplice della forbice potrebbe
+risultare troppo ottimista.
+
+\paragone{un sondaggio in cui alcune famiglie rispondono più volte: sembra di avere più opinioni diverse di quante ce ne
+siano davvero, e la forbice viene troppo stretta.}
+
+È stato quindi usato un metodo che tiene conto delle canzoni condivise. Siccome era un metodo costruito apposta, prima di
+usarlo è stato \emph{verificato con una simulazione}: si creano molti dati finti di cui si conosce la risposta vera e si
+controlla quante volte la forbice la ``cattura''. Una buona forbice al 95\% dovrebbe catturarla circa 95 volte su 100.
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{7.0cm}CCC@{}}
+\toprule
+\colhead{Quanto contano le canzoni condivise} & \colhead{niente} & \colhead{un po' (10\%)} & \colhead{molto (40\%)} \\
+\midrule
+metodo semplice: volte su 100 in cui cattura la verità & 95 & 76 & 56 \\
+metodo che tiene conto delle canzoni & 94 & 94 & 93 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Il metodo robusto funziona a ogni livello di dipendenza; quello semplice crolla appena le canzoni contano. Un terzo metodo
+provato prima era invece troppo prudente (forbici molto più larghe del necessario) ed è stato scartato prima del test vero.
+
+\subsection{Il risultato}
+
+Differenza di identità tra v1.1 e v1: $-0,0028$, con una forbice da $-0,0070$ a $+0,0014$. Tutta la forbice sta dentro
+$\pm 0,01$: \textbf{nessun problema}. Anche il metodo semplice dà lo stesso verdetto. L'emozione assomiglia più a sé
+stessa che alle altre nel 66\% delle playlist con v1 e nel 65\% con v1.1: praticamente uguale.
+
+Le due prove sulle possibili cause, preparate sulla carta, \textbf{non sono state costruite}. Fermarsi qui è una
+decisione scientifica, non pigrizia: la soglia di evidenza fissata prima per dire ``c'è un problema da correggere'' non è
+stata raggiunta. I cambiamenti osservati dentro la squadra restano reali, ma sono \emph{caratteristiche}
+dell'architettura, non difetti dimostrati.
+
+% =====================================================================================
+\section{Che cosa è stato dimostrato, e che cosa no}\label{it:risposte}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{5.6cm}L@{}}
+\toprule
+\colhead{Domanda} & \colhead{Risposta breve} \\
+\midrule
+Regole semplici e fondate sulla letteratura bastano a esprimere emozione e musica? & Sì, con l'emozione simulata: A è un
+punto di partenza serio, ma trema. \\
+Interpretare il passato recente è diverso, e meglio, che ammorbidire? & Sì: B è ``in ritardo ma deciso'' e, sulla musica
+vera, è l'unico calmo e musicale insieme. \\
+Un agente che fa piani può sviluppare l'opera senza perdere l'emozione, la musica e la calma? & Sì, dopo una correzione:
+$+61\%$ di varietà, leggibilità dentro il margine, cambi sul battito; con la memoria ogni emozione ha un suo volto. \\
+Una squadra di specialisti fa meglio di un pianificatore unico? & Sì, con dei costi: $+69\%$ di varietà, ed è la
+negoziazione a produrla; identità più debole e energia meno legata alla musica. \\
+Il costo sulla musica si può togliere? & Sì, sulle canzoni di allenamento: lo strato di intensità condiviso (v1.1), senza
+perdite importanti di identità. \\
+Un simulatore ``che vede'' aiuterebbe l'agente a scegliere? & Ancora aperta: serve prima registrare i video. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Risultati negativi, che sono stati utili.} La prima versione del cambio sul battito non funzionava; il primo
+agente con piani perdeva l'emozione; il critico non si è dimostrato necessario per la sicurezza; il simulatore fatto a
+mano non cambiava le decisioni; la memoria non rende un'emozione che ritorna significativamente più simile a sé stessa
+(l'identità viene dal contrasto); la robustezza ha un limite (troppa intensità); la squadra ha dei costi. Ognuno di
+questi risultati ha cambiato il progetto o il modo di descriverlo.
+
+\textbf{Frasi da non usare.} ``Precisione del battito dell'85\%'' (non c'era un elenco ufficiale dei battiti); ``B batte
+l'ammorbidimento'' (offre un compromesso diverso e perde nei casi peggiori dei picchi); ``più intensità ha reso RETURN
+meno preciso'' (le cause non sono state isolate); ``neutro'' e ``leggibile'' come fatti percepiti (sono definiti dalle
+regole di A); ``v1.1 è confermata sulle canzoni di verifica'' (è provata solo sull'allenamento).
+
+\begin{goodbox}{Lo stato attuale, in una frase per ciascuno}
+C-multi v1 è il controllore a squadra confermato su canzoni mai viste. C-multi v1.1 è un miglioramento riuscito,
+provato solo sulle canzoni di allenamento, che mostra come la risposta all'energia della musica si possa separare
+dall'``occupazione'' creativa degli specialisti senza perdite importanti di identità.
+\end{goodbox}
+
+% =====================================================================================
+\section{La lezione dell'intero percorso}\label{it:lezione}
+
+L'architettura finale non è complicata per gusto della complessità. Ogni pezzo è stato aggiunto per rispondere a un
+limite \emph{misurato} nel passo precedente, e ogni pezzo ha portato sia un beneficio sia un nuovo vincolo:
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}LL@{}}
+\toprule
+\colhead{Passo} & \colhead{Beneficio} & \colhead{Nuovo vincolo} \\
+\midrule
+B (memoria del passato) & meno falsi cambiamenti, calmo e musicale & circa 1,5 s di ritardo \\
+piani (C-4) & molta più varietà & all'inizio perdeva l'emozione \\
+due strati (C-4.1) & leggibilità recuperata & l'energia segue la musica con poca forza \\
+memoria (C-5) & ogni emozione ha un suo volto & funziona per contrasto, non per richiamo \\
+squadra (C-multi) & esplorazione più ampia e sicura & meno risposta immediata alla musica \\
+intensità condivisa (v1.1) & risposta alla musica recuperata & leggibilità vicina al limite \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Diverse idee, invece, \emph{non} sono state costruite perché le prove non le richiedevano: è parte del metodo quanto ciò
+che è stato costruito. Il contributo della tesi è quindi doppio: l'architettura finale e il modo in cui si è stabilito,
+passo per passo, che cosa serve davvero e che cosa costa.
+
+% =====================================================================================
+\section{I limiti}\label{it:limiti}
+
+\begin{itemize}
+\item \textbf{La Parte~I è simulata.} Gli errori simulati sono casuali e indipendenti; quelli di un vero sistema di
+riconoscimento delle emozioni saranno in ritardo, legati nel tempo, diversi da un sensore all'altro e forse sbilanciati.
+Tutto andrà ricontrollato.
+\item \textbf{Le etichette.} EMOPIA dà una sola emozione per spezzone, decisa da una sola persona.
+\item \textbf{Le definizioni.} ``Neutro'' e ``leggibile'' sono definiti tramite le regole di A: se gli spettatori li
+percepiscono così lo dirà lo studio con le persone.
+\item \textbf{Solo numeri, per ora.} Tutte le misure sono sui valori delle manopole, non ancora sul video disegnato né
+sugli spettatori. I numeri non dicono se l'opera sembra intenzionale, coerente o interessante.
+\item \textbf{Orizzonte corto.} L'agente guarda circa 5 secondi avanti, mentre la forma di un brano si sviluppa in
+decine di secondi o minuti.
+\item \textbf{Le canzoni di verifica sono state usate tre volte} (per tre versioni diverse, una volta ciascuna, mai per
+scegliere): per v1.1 non ne restano di nuove.
+\end{itemize}
+
+% =====================================================================================
+\section{I prossimi passi}\label{it:next}
+
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Registrare i video.} Far suonare la musica a TouchDesigner e salvare i fotogrammi: servirà per misurare il
+video vero, per preparare lo studio con le persone e per allenare C-neural.
+\item \textbf{C-neural.} Un simulatore che impara a prevedere ciò che lo spettatore \emph{vede} (luminosità, colori,
+quantità di movimento, quanto la luce è sparsa, complessità), al posto di quello fatto a mano. Tutto il resto
+dell'agente resta uguale, così si misura il contributo del solo simulatore. Decisione se proseguire a inizio dicembre.
+\item \textbf{Lo studio con le persone}, con l'approvazione etica da avviare in parallelo: corrispondenza con
+l'emozione, coerenza con la musica, interesse, intenzionalità percepita.
+\item \textbf{La Parte~I} (il riconoscimento vero delle emozioni), poi l'\textbf{integrazione} di tutto e la verifica
+finale con gli errori reali.
+\end{enumerate}
+
+\textbf{Domande aperte per il professore:} il margine di 1 punto di leggibilità è adeguato? Quale versione della squadra
+usare nelle registrazioni e nello studio (v1, confermata, o v1.1, più musicale)? C-neural prima o dopo lo studio? Quando
+riprendere la Parte~I?
+
+\textbf{Due direzioni di ricerca più lontane:} pianificare sulla \emph{forma} del brano (introduzione, sviluppo, culmine,
+distensione, finale), non solo sui prossimi secondi; e la \emph{riflessione}, cioè confrontare ciò che l'agente aveva
+previsto con ciò che si è visto davvero, e imparare dall'errore.
+
+% =====================================================================================
+\appendix
+\section{Piccolo glossario}\label{it:glossario}
+
+\begin{center}\tablestyle
+\begin{longtable}{@{}P{3.8cm}P{11.1cm}@{}}
+\toprule
+\colhead{Termine} & \colhead{Significato} \\
+\midrule
+\endhead
+valenza & quanto un'emozione è positiva o negativa \\
+arousal (attivazione) & quanto un'emozione è calma o agitata \\
+quadrante & una delle quattro zone della mappa valenza--arousal \\
+controllore & il programma che decide i valori delle sei manopole, 30 volte al secondo \\
+TouchDesigner & il programma in cui l'artista ha costruito l'opera visiva \\
+MIDI & un file che registra le note suonate (quando, quale, con che forza) \\
+emozione accettata & l'emozione in cui B crede in quel momento, e che C usa come punto di partenza \\
+TENGO / SEGUO (HOLD / TRACK) & le due modalità di B: mantenere l'emozione creduta, oppure seguire un cambiamento confermato \\
+ammortizzatore (smoother) & un piccolo filtro uguale per tutti, dopo ogni controllore, contro i salti bruschi \\
+agente & un programma che osserva, sceglie un obiettivo, fa un piano, prevede, giudica e ripete \\
+decodificatore & il conto al contrario delle regole di A: dalle manopole rilegge l'emozione comunicata \\
+mossa neutra & un movimento che cambia l'immagine ma non l'emozione che comunica \\
+strato creativo / strato di intensità & la composizione (neutra, resta) / l'energia temporanea che segue la musica \\
+critico & la parte dell'agente che giudica i piani in base alle loro conseguenze previste \\
+complemento & il piccolo movimento di un compagno che compensa l'effetto sull'emozione della mossa di un altro \\
+motivo & la composizione che un'emozione ha avuto più a lungo, ricordata dalla memoria \\
+leggibilità & la percentuale del tempo in cui le manopole ``dicono'' l'emozione giusta \\
+Vendi score & una stima di quanti ``look'' davvero diversi mostra l'opera \\
+identità & quanto un'emozione assomiglia più a sé stessa che alle altre quando ritorna \\
+forbice (intervallo di confidenza) & l'intervallo entro cui, con il 95\% di fiducia, sta il valore vero \\
+non-inferiorità & la regola ``non peggio di'': anche il caso peggiore della forbice deve restare dentro un margine \\
+barriere di sicurezza & le qualità che un nuovo controllore non deve perdere rispetto a B \\
+allenamento / verifica & le canzoni su cui si fanno le scelte / quelle, mai viste, su cui si conferma una sola volta \\
+ablazione & spegnere una parte del sistema per vedere quanto conta \\
+pre-registrazione & scrivere ipotesi e soglie prima di fare la prova \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\end{document}

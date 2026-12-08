@@ -1,0 +1,607 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.4cm,top=2.3cm,bottom=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\usepackage[parfill]{parskip}
+\setlength{\parskip}{0.55em}
+\linespread{1.07}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{fancyhdr}
+\usepackage[font={small,sf},labelfont={bf,color=accent},skip=6pt]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{616E7C}
+\definecolor{rule}{HTML}{CBD2D9}
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{accentBg}{HTML}{F0F6FC}
+\definecolor{key}{HTML}{C05621}
+\definecolor{keyBg}{HTML}{FFF8F1}
+\definecolor{good}{HTML}{2F855A}
+\definecolor{goodBg}{HTML}{F0FAF4}
+\definecolor{bad}{HTML}{C53030}
+\color{ink}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{accent}\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.6em}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\color{accent}\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.35em}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\color{accent}\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{0.9em}{0.2em}
+
+\setlist{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{label={\color{accent}\textbullet}}
+
+\newtcolorbox{infobox}[1]{enhanced, breakable, colback=accentBg, colframe=accentBg,
+  borderline west={2.5pt}{0pt}{accent}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{accent}, coltitle=accent, colbacktitle=accentBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+\newtcolorbox{keybox}[1]{enhanced, breakable, colback=keyBg, colframe=keyBg,
+  borderline west={2.5pt}{0pt}{key}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{key}, coltitle=key, colbacktitle=keyBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+\newtcolorbox{goodbox}[1]{enhanced, breakable, colback=goodBg, colframe=goodBg,
+  borderline west={2.5pt}{0pt}{good}, sharp corners, boxrule=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=0.8em, after skip=0.8em,
+  fonttitle=\sffamily\bfseries\small\color{good}, coltitle=good, colbacktitle=goodBg,
+  title={\MakeUppercase{#1}}, attach title to upper={\par\smallskip}}
+
+\newcommand{\tablestyle}{\small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{5pt}}
+\newcommand{\colhead}[1]{\textsf{\bfseries\footnotesize\color{muted}\MakeUppercase{#1}}}
+\newcommand{\breakus}{\textunderscore\allowbreak}
+\newcommand{\code}[1]{{\small\ttfamily\let\_\breakus #1}}
+\newcommand{\yes}[1]{\textcolor{good}{\textbf{#1}}}
+\newcommand{\no}[1]{\textcolor{bad}{\textbf{#1}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\pp}{\,pp}
+\newcommand{\ci}[2]{[$#1$, $#2$]}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Part II \textperiodcentered\ report 9--11 November 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted}\thepage}
+
+\begin{document}
+\begin{flushleft}
+{\sffamily\footnotesize\color{accent}\MakeUppercase{Master thesis \,\textperiodcentered\, Part II \,\textperiodcentered\, report on the work after the meeting of 9 November 2026}}\par\vspace{4pt}
+{\sffamily\huge\bfseries The team of agents, tested:\\[2pt] Evaluation E5, C-multi v1.1 and the identity test}\par\vspace{6pt}
+{\sffamily\small\color{muted}David Gadiaga \quad\textperiodcentered\quad 9--11 November 2026 \quad\textperiodcentered\quad findings F58--F61}\par\vspace{6pt}
+{\color{rule}\rule{\linewidth}{0.6pt}}
+\end{flushleft}
+
+\begin{keybox}{The three results of these three days}
+\textbf{1.\ The team works, and it is now confirmed on songs it was never tuned on.} C-multi v1, three
+specialist agents (COLOUR, FORM, MOTION) that negotiate \emph{complements} around one shared emotion budget,
+develops the visuals 69\% more than the single agent C v1 (Vendi $+11.6$ \ci{+10.7}{+12.5}), keeps every
+guard rail within its pre-registered margin against B, and the negotiation itself is what produces the gain
+(the same three agents without negotiation gain only $+1.9$). It also has two costs, reported next to the
+result: its compositional identity is weaker than the single agent's, and its intensity layer follows the
+music's energy less.
+
+\textbf{2.\ The music-response cost has a clear architectural cause, and a fix that works (training songs
+only).} MOTION had one plan slot for two jobs; when the music asked for BUILD or RELEASE it was usually busy.
+C-multi v1.1 moves BUILD / RELEASE / RESOLVE to one shared intensity layer that adds to the negotiated
+creative layer. The team answers the music again (55\% of the requests instead of 23\%) and its energy
+coupling returns to the single agent's level, with variety kept and every guard rail non-inferior.
+
+\textbf{3.\ v1.1 keeps compositional identity.} A first test could not show it (too few playlists). A larger,
+pre-registered test on 1,200 new training playlists, with a confidence interval validated by simulation for the
+fact that playlists share songs, gives an identity difference of $-0.0028$ \ci{-0.0070}{+0.0014}: inside the
+practical margin of $\pm 0.01$.
+\end{keybox}
+
+\begin{infobox}{How to read this report}
+Section~\ref{r9:where} recalls where the work stood on 9 November. Section~\ref{r9:e5} is the main result:
+Evaluation E5 (C-multi v1 against the single agent), with the pre-registration, the training run, one
+reproducibility incident and the held-out confirmation. Section~\ref{r9:v11} is the follow-up C-multi v1.1:
+diagnosis, design choice, implementation, checks and the training-only test. Section~\ref{r9:id} answers whether
+v1.1 really lowers identity. Section~\ref{r9:next} gives the status and the next steps. Every number comes
+from the notes (\code{thesis\_findings.md}, F58--F61) and from the per-run CSV files named in the text; every
+hypothesis was written in the notes before the run that tested it. Confidence intervals are 95\%.
+\end{infobox}
+
+% ======================================================================
+\section{Where the work stood on 9 November}\label{r9:where}
+
+On 9 November the single agent, \textbf{C v1}, was finished and frozen: a planning agent with two layers
+(an emotion-neutral creative layer and a temporary music-driven intensity layer, C-4.1) and episodic memory
+(RETURN and IDENTITY, C-5), confirmed on held-out songs in E3b and E4 and robust in 39 of 43 settings of its
+engineering numbers (F57). Its file checksums were recorded on 6 November.
+
+The multi-agent version, \textbf{C-multi v1}, had been built and checked but not yet evaluated. Its design
+follows from one exact fact of the decoder (the inverse of A's mapping): alone, only MOTION can develop the
+visuals without changing the emotion they express (speed up while density goes down). A colour move always
+shifts the decoded valence; a form move shifts valence and arousal. The decoded emotion is therefore a
+\emph{shared resource}: a creative move of one agent needs a \emph{complement} from another agent to keep the
+emotion where B has accepted it. In C-multi each agent proposes moves in its own controls; when a move would
+shift the emotion, the agent requests the smallest complement that cancels the shift (one partner first, both
+partners only if no single one can); partners accept or decline from their own state (busy with their own
+move, would leave their range, would undo their own last move); a weak conductor awards one fully agreed
+proposal per second and broadcasts emotion transitions, but never designs a plan. Perception, beat timing,
+world model, critic and memory are C v1's, unchanged. A first look on a training sample (not a test) had shown
+Vendi 15.6 (C v1) $\rightarrow$ 26.3 (C-multi) and 15.7 for the ablation without negotiation.
+
+The plan agreed after the meeting was: evaluate C-multi with the same discipline as every previous step
+(hypotheses written first, training songs first, held-out songs once), then move to the TouchDesigner recording
+pipeline.
+
+% ======================================================================
+\section{Evaluation E5: the team against the single agent}\label{r9:e5}
+
+\subsection{Question and pre-registered hypotheses (F58)}
+
+The research question is \textbf{RQ-C2}: \emph{does a team of specialist agents, coordinating through a shared
+state, produce more varied yet coherent development than one central planner?} ``More varied'' is measured by
+diversity over time (Vendi score); ``coherent'' by the guard rails that every condition of the thesis must keep
+against the stateful controller B (emotion readability, music following, calm) and by the compositional
+structure measured on A--B--A playlists (identity). Four hypotheses were written in the notes before any
+held-out run:
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{1.2cm}LP{5.2cm}@{}}
+\toprule
+\colhead{ID} & \colhead{Hypothesis} & \colhead{Test} \\
+\midrule
+H7 & \textbf{(primary)} the team is more varied than the single agent & steady Vendi C-multi $-$ C v1: lower end of the CI $> 0$ \\
+H8 & the team keeps every guard rail against B (non-inferiority) & steady readable 1\pp, music $r$ speed / density 0.02, palette jitter $+0.001$; A--B--A readable 1\pp, readable 4--10\,s after a change 2\pp \\
+H9 & the negotiation, not the split into three agents, produces the gain & steady Vendi C-multi $-$ C-multi-noneg: lower end $> 0$ \\
+H10 & the composition still carries emotional identity & A--B--A identity of C-multi: lower end $> 0$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Reported but not tested: the differences C-multi $-$ C v1 on identity, recall, distinctness, offset size and
+path, control effort, energy coupling and starts on a note; and the negotiation itself (requests, accepts,
+declines and their reasons, complements with one or two partners, awards by lead agent, defers). One caveat was
+fixed in advance: because a complement spreads the emotional cost of a move over two agents, the team can make
+\emph{larger} joint moves inside the \emph{same} emotion budget; part of a diversity gain may therefore be a
+size gain, and offset size and effort are reported next to Vendi.
+
+\subsection{Inputs, conditions and metrics}
+
+E5 uses exactly the inputs and seeds of the previous evaluations, so every comparison is paired (same music,
+same simulated Part~I noise): every clean steady clip of the split (seeds 2000+), and the 120 constructed
+A1\,$\rightarrow$\,B\,$\rightarrow$\,A2 playlists of the split (three clean clips from three different songs, ten per
+ordered quadrant pair, seeds 4000+). Conditions: B v1, C-beat, C v1, C-multi and the ablation C-multi-noneg
+(no complements: each specialist moves alone inside a private share of the emotion budget, one third each).
+Metric code is the code of E3 and E4, unchanged; the new script \code{evaluate\_c\_multi.py} only keeps the
+controller of each run (a thin wrapper around the run function) so that the team's messages can be counted.
+Rows are sorted before the bootstrap, so the confidence intervals are identical on every machine.
+
+\subsection{A reproducibility check that found a real difference}
+
+The quick run (every tenth input) on the reference machine reproduced the test copy in every printed number
+except one column, ``starts on a note''. The cause was traced exactly: when the evaluation script had been edited
+on 9 November to build the team's controllers, an older version of one line had come back, and RESOLVE moves
+were no longer counted among the moves whose start is checked against a note (a fix made on 5 November). The
+explanation was verified on three clips $\times$ three conditions: leaving RESOLVE out reproduces the reference
+values to the last digit. E3b, E4 and the sensitivity study were run before that edit and are not affected. The
+line was restored, after which the two machines agree in every printed number. One C-multi clip also differs
+by one frame in a diagnostic column (a decoded size exactly at its 0.05 threshold, a last-bit floating-point
+difference between Windows and Linux); that column is not used in E5.
+
+\subsection{Training songs: results and the decision before the held-out run}
+
+\begin{table}[h]\centering\tablestyle
+\caption{E5 on training songs (827 steady clips, 120 A--B--A playlists).}
+\begin{tabularx}{\linewidth}{@{}lLLLLLL@{}}
+\toprule
+\colhead{Condition} & \colhead{Vendi} & \colhead{Readable} & \colhead{Offset size} & \colhead{Energy $r$} & \colhead{A-B-A identity} & \colhead{A-B-A Vendi} \\
+\midrule
+B v1 & 9.78 & 98.69\% & 0 & -- & 0 & 28.6 \\
+C v1 & 15.15 & 98.09\% & 0.067 & 0.163 & $+0.040$ & 57.1 \\
+C-multi & \textbf{25.47} & 98.21\% & 0.139 & 0.115 & $+0.039$ & 87.5 \\
+C-multi-noneg & 17.10 & 98.47\% & 0.065 & 0.101 & $+0.027$ & 57.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All four hypotheses held on training songs: H7 $+10.32$ \ci{+9.89}{+10.76}; H8 all six guard rails
+non-inferior (steady readability $-0.48$\pp, less than C v1's $-0.60$\pp); H9 $+8.37$ \ci{+7.97}{+8.77};
+H10 $+0.039$ \ci{+0.026}{+0.052}. Next to them, one weakness that had not been anticipated: the
+\textbf{energy coupling} (the correlation between the signed intensity layer and the loudness slope four
+seconds earlier, i.e.\ whether BUILD and RELEASE follow the music) fell from 0.163 to 0.115
+(\ci{-0.086}{-0.044}). BUILD, RELEASE and RESOLVE moves per minute fell from 1.27 / 1.11 / 1.05 to
+0.81 / 0.56 / 0.46. The code explained it: MOTION owns the intensity layer and is also a teammate, and it can
+start a BUILD only when it is neither moving (its own move or a complement it accepted) nor resting after its own
+move, whereas the single agent may interrupt a running move when the music asks.
+
+Before the held-out run there were three options: fix the weakness first and confirm the fixed version; confirm
+v1 as registered and fix afterwards; or confirm v1 and leave the weakness. The decision, written in the notes
+before the run, was the second: \textbf{C-multi v1 unchanged on the held-out songs}, H7--H10 reported exactly as
+registered, the weakness reported next to them; the fix (v1.1) developed afterwards on training songs only and
+labelled a follow-up. Changing the team after seeing its training result and then running the held-out songs
+would have answered a different question (``does the modified team work?'') instead of the registered one. One
+consequence was also written down: once v1's held-out results are seen, those songs are no longer untouched for
+v1.1, and no untouched songs remain in the official split (validation and test songs are the held-out set of E3b,
+E4 and E5). The rule that makes these successive held-out runs legitimate, and that the thesis must state, is
+that every version is run on the held-out songs once and no design choice is ever made from a held-out result.
+
+\subsection{Held-out songs: the result (F59)}
+
+\begin{table}[h]\centering\tablestyle
+\caption{E5 on held-out songs (val + test: 192 steady clips, 120 A--B--A playlists), run once.}
+\begin{tabularx}{\linewidth}{@{}lLLLLLL@{}}
+\toprule
+\colhead{Condition} & \colhead{Vendi} & \colhead{Readable} & \colhead{Offset size} & \colhead{Energy $r$} & \colhead{A-B-A identity} & \colhead{Same closer} \\
+\midrule
+B v1 & 10.52 & 98.18\% & 0 & -- & 0 & -- \\
+C-beat & 10.45 & 98.20\% & 0 & -- & -- & -- \\
+C v1 & 16.79 & 97.66\% & 0.072 & 0.175 & $+0.053$ & 79\% \\
+C-multi & \textbf{28.37} & 97.86\% & 0.143 & 0.139 & $+0.032$ & 58\% \\
+C-multi-noneg & 18.72 & 97.98\% & 0.065 & 0.098 & $+0.044$ & 72\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{1.2cm}LP{4.6cm}l@{}}
+\toprule
+\colhead{ID} & \colhead{Measure} & \colhead{Difference [95\% CI]} & \colhead{Verdict} \\
+\midrule
+H7 & Vendi C-multi $-$ C v1 (steady) & $+11.58$ \ci{+10.65}{+12.51} & \yes{supported} \\
+H8 & readable vs B (steady) & $-0.32$\pp\ \ci{-0.50}{-0.16} & \yes{non-inferior} \\
+   & music $r$ speed / density vs B & $-0.0006$ / $-0.0013$ & \yes{non-inferior} \\
+   & palette jitter vs B & $+0.0001$ \ci{+0.0001}{+0.0001} & \yes{non-inferior} \\
+   & readable vs B (A--B--A) & $-0.32$\pp\ \ci{-0.50}{-0.16} & \yes{non-inferior} \\
+   & readable 4--10\,s after a change & $-0.03$\pp\ \ci{-0.09}{+0.02} & \yes{non-inferior} \\
+H9 & Vendi C-multi $-$ C-multi-noneg & $+9.64$ \ci{+8.73}{+10.55} & \yes{supported} \\
+H10 & identity of C-multi (A--B--A) & $+0.032$ \ci{+0.018}{+0.046} & \yes{supported} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+(The steady and the A--B--A readability differences print the same interval by coincidence; the CSV was checked:
+means $-0.00321$ and $-0.00318$, standard errors 0.00086 and 0.00087.)
+
+\textbf{The costs, reported with the result.}
+\begin{itemize}
+\item \textbf{Identity is weaker than the single agent's}: C-multi $-$ C v1 $-0.021$ \ci{-0.039}{-0.004}.
+The composition still carries identity (H10), but the same emotion looks closer to itself than to the other
+emotions in 58\% of the playlists instead of 79\%. Recall rises by $+0.046$ (sections of the same emotion
+farther apart) more than distinctness ($+0.025$): the team's larger joint moves spread the sections of one emotion
+more than they separate different emotions. Training songs had pointed the same way, less strongly.
+\item \textbf{The intensity layer follows the music less}: energy coupling $-0.042$ \ci{-0.083}{-0.004}
+(0.175 $\rightarrow$ 0.139); same cause as on training songs.
+\item \textbf{Larger moves}: offset size $\times 2.0$, offset path $\times 2.8$, control effort $+1.8\%$. As
+anticipated in the caveat, the variety comes with larger joint moves; they cost no readability (C-multi $-$ C v1
+$+0.21$\pp\ \ci{-0.01}{+0.46}). The ablation, whose moves are as small as C v1's, gains only $+1.93$
+\ci{+1.48}{+2.38}: complements are what make the larger, emotion-neutral moves affordable.
+\end{itemize}
+
+\textbf{The negotiation} behaves the same on training and held-out songs: about 78 requests per minute, 21 accepts
+(27\%), 48 declines because the partner was busy, 8 because the complement would undo the partner's own last
+move, 1 because it would leave its range; 13 awards and 9 defers per minute; 71\% of the creative moves carry a
+complement (9\% with both partners); COLOUR leads 39\%, FORM 32\%, MOTION 29\% of them.
+
+\begin{goodbox}{Conclusion for RQ-C2}
+A team of specialists that coordinates through complements develops the visuals much more than a single
+planner (+69\% on held-out songs) while every guard rail stays within its pre-registered margin, and the
+negotiation, not the division into agents, is what produces the gain. The price of specialisation is a weaker
+(still positive) compositional identity and an intensity layer that follows the music's energy less, because the
+agent that owns intensity is also busy as a teammate. This is more credible as a trade-off than an improvement on
+every axis would have been. C-multi v1 is frozen (file checksums in F59) and is the held-out-confirmed team model.
+\end{goodbox}
+
+% ======================================================================
+\section{Follow-up: C-multi v1.1 (training songs only)}\label{r9:v11}
+
+\subsection{Diagnosis: why the team misses the music}
+
+The cause suggested by the code was measured directly on 104 training clips (every eighth). Both agents see the
+same musical requests (702 seconds in 446 episodes in which the loudness trend asks for BUILD or RELEASE, outside
+emotion transitions and the settling time). An episode is answered if a matching move starts during it; most
+episodes last one or two seconds, so the answer has to come on the same tick.
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}LP{2.6cm}P{2.6cm}@{}}
+\toprule
+\colhead{What happened at a request (share of request seconds)} & \colhead{C v1} & \colhead{C-multi v1} \\
+\midrule
+\textbf{episodes answered} & \textbf{32.7\%} & \textbf{19.1\%} \\
+started a matching move & 13.2\% + 7.7\% by interrupting & 12.1\% (no interruption rule) \\
+already doing it & 18.5\% & 11.3\% \\
+MOTION busy with its own creative move & -- & 30.9\% \\
+MOTION busy as a partner in a complement & -- & 24.2\% \\
+MOTION resting after its own move & -- & 12.4\% \\
+kept its move (new plan not clearly better) & 60.5\% & -- \\
+partners declined / critic rejected & -- & 4.7\% / 4.4\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Two thirds of the missed requests come from MOTION being occupied; a quarter while it is helping a teammate.
+More than a third of C v1's answers come from its ``the music asks and the new plan is clearly better'' switch,
+which the team does not have.
+
+\subsection{Three options and the choice}
+
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Intensity as its own layer.} BUILD / RELEASE / RESOLVE move to a separate plan that adds to the
+agents' plans, so the music can be answered whatever the agents are doing. Nothing is interrupted.
+\item \textbf{Interrupt like C v1.} MOTION may skip its rest or cut its \emph{own} creative move short (its
+partners stop at the same point, so the joint move stays neutral); as a partner in someone else's move it waits.
+This covers about 43\% of the busy seconds and not the partner case.
+\item \textbf{Interrupt and freeze joint moves.} As (2), but MOTION may also stop a joint move it is a partner
+in. This covers every case but breaks moves the team agreed, undermining the multi-agent contribution.
+\end{enumerate}
+
+Option 1 was chosen, implemented as \textbf{one shared intensity state} rather than a second planner per agent
+(which would mean six concurrent planning processes and a new level of arbitration between them). It removes the
+cause instead of a symptom, it interrupts nothing the team agreed, and it extends to the team the principle already
+established by C-4.1 for the single agent: a persistent, emotion-neutral creative layer plus a temporary,
+music-driven intensity layer. Control \emph{ownership} and intensity \emph{modulation} stay distinct: COLOUR, FORM
+and MOTION still own the creative composition of their controls, while the shared intensity layer is a global
+expressive modulation that may touch controls owned by more than one specialist.
+
+\subsection{Design as built}
+
+\begin{itemize}
+\item The agents keep only creative goals (DEVELOP, CONTRAST, RETURN), negotiated exactly as in v1.
+\item One intensity plan is managed by MOTION, the intensity specialist, with C v1's rules: the goal comes from
+the music (BUILD if the four-second loudness slope is above $+0.045$/s, RELEASE if below $-0.045$/s, RESOLVE when the
+trend is flat and the layer still shows more than 0.02); the moves are C v1's pure-arousal moves over all controls
+(steps 0.05 and 0.10); a running or resting intensity move is kept unless the music asks for the other direction
+and the new plan beats it by the commitment margin.
+\item The two layers \emph{add}. The critic judges the sum: one emotion budget, the same hard rules, ranges
+checked on the total (creative proposals against the end of the intensity move, intensity proposals against the
+ends of the creative moves).
+\item An emotion transition keeps the composition and brings the intensity layer to 0, as before.
+\item With the new switch off (the default) the code reproduces v1 bit for bit.
+\end{itemize}
+
+\subsection{Checks}
+
+With the switch off, C-multi v1 and its ablation give identical offsets, decisions and messages on 14 training
+inputs, and the four earlier check scripts print exactly what they printed before. The new check
+(\code{checks/check\_multi\_v11.py}, 11 training inputs, four samples per second) shows that the creative layer is
+emotion-neutral to $10^{-16}$, the intensity layer moves only along the pure-arousal direction ($10^{-17}$), the
+memory's ``neutral part'' of what is on screen equals the creative layer ($6\cdot10^{-17}$), and offsets stay
+below 0.196 (limit 0.20; 0.202 before the range check included the intensity layer's end). In 55 intensity moves
+no agent's plan was changed: 39 of them (71\%) happened during a joint move (a lead with a partner in a complement
+or a RETURN), when v1 could not have answered, 13 while nobody was moving and 3 during a solo move. The layer works
+concurrently with the team rather than waiting for gaps. Every transition brought the intensity layer to 0 with the
+composition still.
+
+\subsection{The pre-specified test and its result (F60)}
+
+The test compares B v1, C v1, C-multi v1 and C-multi v1.1 on all training inputs. A new reported metric,
+\textbf{answered}, is the share of the music's request episodes in which a matching move starts. Five questions
+were written before the run: Q1 (primary) energy coupling v1.1 $>$ v1; Q2 answered v1.1 $>$ v1; Q3 variety kept,
+Vendi v1.1 $-$ v1 $> -1.0$; Q4 every guard rail non-inferior to B with E5's margins; Q5 identity kept,
+v1.1 $-$ v1 $> -0.01$ and identity of v1.1 $> 0$.
+
+\begin{table}[h]\centering\tablestyle
+\caption{C-multi v1.1 on training songs (827 steady clips, 120 A--B--A playlists).}
+\begin{tabularx}{\linewidth}{@{}lLLLLLL@{}}
+\toprule
+\colhead{Condition} & \colhead{Vendi} & \colhead{Readable} & \colhead{Energy $r$} & \colhead{Answered} & \colhead{Intensity on screen} & \colhead{A-B-A identity} \\
+\midrule
+B v1 & 9.78 & 98.69\% & -- & -- & 0 & 0 \\
+C v1 & 15.15 & 98.09\% & 0.163 & 41.3\% & 23\% & $+0.040$ \\
+C-multi v1 & 25.47 & 98.21\% & 0.115 & 23.0\% & 19\% & $+0.039$ \\
+C-multi v1.1 & \textbf{27.24} & 97.87\% & \textbf{0.174} & \textbf{54.8\%} & 33\% & $+0.031$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{0.9cm}LP{4.4cm}l@{}}
+\toprule
+\colhead{Q} & \colhead{Measure (v1.1 against v1 unless stated)} & \colhead{Difference [95\% CI]} & \colhead{Verdict} \\
+\midrule
+Q1 & energy coupling & $+0.065$ \ci{+0.043}{+0.088} & \yes{supported} \\
+Q2 & requests answered & $+0.318$ \ci{+0.295}{+0.342} & \yes{supported} \\
+Q3 & Vendi (margin $-1.0$) & $+1.77$ \ci{+1.32}{+2.22} & \yes{supported} \\
+Q4 & readable vs B, steady (margin 1\pp) & $-0.82$\pp\ \ci{-0.96}{-0.68} & \yes{non-inferior}, narrowly \\
+   & readable vs B, A--B--A (margin 1\pp) & $-0.75$\pp\ \ci{-0.99}{-0.53} & \yes{non-inferior}, narrowly \\
+   & music $r$, jitter, readable after a change & within margins & \yes{non-inferior} \\
+Q5 & identity (margin $-0.01$) & $-0.008$ \ci{-0.027}{+0.011} & \no{not shown} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Reading.} Separating the intensity layer removes the cause found in the diagnosis: the team answers the
+music again, more often than even C v1, and its energy coupling returns to the single agent's level (v1.1 $-$ C v1
+$+0.012$ \ci{-0.002}{+0.025}, not different); variety is kept and even rises slightly. The price is that nothing
+slows the intensity layer down any more: it is on screen a third of the time, more than in C v1, so readability
+uses most of the 1-point margin (steady lower end $-0.96$\pp, A--B--A $-0.99$\pp). This is the same trade-off
+found in the sensitivity study of C v1: intensity is the knob that costs readability. The negotiation also
+changes: requests fall from 81 to 54 per minute and ``busy'' declines halve, because MOTION is no longer occupied
+by BUILD and RELEASE; MOTION now leads 38\% of the creative moves (28\% in v1), and fewer creative moves carry a
+complement (62\% instead of 72\%), because MOTION's own creative move needs none.
+
+% ======================================================================
+\section{Does v1.1 really lower identity?}\label{r9:id}
+
+\subsection{Why Q5 failed: the test was underpowered}
+
+Q5 failing does not mean that identity dropped. The per-playlist difference in identity varies by about 0.10
+from playlist to playlist, so with 120 playlists the 95\% interval is about $\pm 0.019$ wide, wider than the
+0.01 margin. Even with no true difference, Q5 would almost always fail; it could pass only if v1.1
+\emph{improved} identity by about 0.009. The difference itself ($-0.008$) has an interval that includes 0. This
+was a design error of the F60 test; the verdict stays ``not supported'' as registered, and the question was
+answered by a separate, adequately sized test.
+
+\subsection{What the architectural change does to the creative layer}
+
+Identity is computed from the creative layer only, and the checks show that the memory's decomposition of the
+screen into creative and intensity layers is exact. The added intensity therefore cannot lower identity
+\emph{directly}. Logging every critic verdict on creative proposals (20 training playlists) shows how the
+intensity layer acts on the composition indirectly:
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}LP{2.4cm}P{2.4cm}@{}}
+\toprule
+\colhead{Creative proposals} & \colhead{v1} & \colhead{v1.1} \\
+\midrule
+rejected by the shared emotion budget (``total shift'') & 18.9\% & \textbf{36.2\%} \\
+rejected by the control limits & 9.5\% & 9.9\% \\
+budget already full from ``everyone continues'' when rejected & 100\% & 99\% \\
+emotion added by the rejected creative move (median) & 0.002 & 0.0001 \\
+judged while the budget was full: COLOUR / FORM / MOTION & 33 / 21 / 0\% & 47 / 51 / 57\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+When the intensity layer has filled the 0.10 budget, almost every creative move is blocked, even one that adds
+essentially nothing; in v1.1 this happens twice as often because the intensity layer is active more often. The
+channel is the hard, shared safety rule, not the critic's score (the score compares each proposal with ``everyone
+continues'', which carries the same intensity). The architectural change thus altered the creative team's
+behaviour in three measured ways: more blocking by the shared budget, MOTION leading more often, fewer
+complements. These are plausible explanations for a change in recall distance, but their individual
+contributions were not isolated; the thesis must not write that ``more intensity made RETURN less precise''.
+
+\subsection{The larger test (F61): design}
+
+Before testing any mechanism, the question was whether there is a drop at all. The test was pre-registered:
+\begin{itemize}
+\item \textbf{Data}: 1,200 \emph{new} A--B--A playlists from clean training clips (100 per ordered quadrant pair,
+a new playlist seed; the 120 playlists of E4 / E5 / F60 left out), new simulated Part~I seeds; C-multi v1 against
+v1.1, no change to either controller.
+\item \textbf{Decision rule} for the identity difference v1.1 $-$ v1: \textsc{real drop} if the upper end of the
+interval is below 0 (then test the mechanisms one at a time); \textsc{no problem} if the whole interval lies inside
+$\pm 0.01$ (stop); \textsc{inconclusive} otherwise (stop and report the drop as not established).
+\item \textbf{Dependence}: the playlists reuse songs (310 training songs, each in about 11.6 playlists; 4.0\% of the
+playlist pairs share a song), so they are not independent. The interval uses a song-sharing robust variance:
+\[
+\widehat{\mathrm{Var}}(\bar d) \;=\; \frac{1}{n^{2}} \sum_{i=1}^{n}\sum_{j=1}^{n} S_{ij}\, e_i e_j ,
+\qquad e_i = d_i - \bar d,\qquad
+S_{ij} = \begin{cases} 1 & \text{if playlists } i, j \text{ share a song}\\ 0 & \text{otherwise,}\end{cases}
+\]
+i.e.\ any two playlists sharing a song may be correlated and their cross products are kept (as in cluster-robust
+variances for dyadic data), playlists sharing no song are treated as independent; normal 95\% interval.
+\end{itemize}
+
+A song-level ``pigeonhole'' bootstrap (resample songs, weight each playlist by the product of its three songs'
+counts) was planned first. On the quick run it gave an interval 2.7 times wider than the naive one: with three
+songs per playlist the product weights inflate the playlist-level noise about eightfold, a known over-correction.
+It was replaced before the full run.
+
+\subsection{Validating the interval before using it}
+
+Because the robust variance is a custom construction (its quadratic form is not guaranteed to be positive), its
+behaviour was checked by simulation on the \emph{exact} song structure of the 1,200 playlists, with fake
+differences of known mean ($0$ or $-0.008$): $d_p = \mu + u_{\text{A1}} + u_{\text{B}} + u_{\text{A2}} + e_p$,
+total standard deviation 0.096, with the share of the variance coming from songs between 0 and 40\%
+(\code{checks/check\_ci\_coverage.py}, 1,000 data sets per row).
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}LCCCCC@{}}
+\toprule
+\colhead{Share of variance from songs} & 0 & 0.05 & 0.10 & 0.20 & 0.40 \\
+\midrule
+naive interval covers the true mean & 95.5\% & 84.4\% & 75.8\% & 63.1\% & 55.6\% \\
+\textbf{song-sharing robust} & \textbf{94.1\%} & \textbf{92.6\%} & \textbf{93.9\%} & \textbf{91.9\%} & \textbf{93.3\%} \\
+pigeonhole bootstrap & 100\% & 100\% & 99.9\% & 99.4\% & 98.0\% \\
+robust half-width & 0.005 & 0.007 & 0.009 & 0.011 & 0.014 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The robust interval is close to its nominal 95\% at every level of dependence (about one to three points
+liberal), and its quadratic form was never negative in 10,000 data sets; the naive interval is right only if songs
+do not matter, and the pigeonhole bootstrap is far too wide. The simulation also gave the power of the rule: if
+songs barely matter, a true $-0.008$ is detected as \textsc{real drop} 82\% of the time and a true 0 comes out
+\textsc{no problem} 91\% of the time; with strong song dependence the test would most likely end
+\textsc{inconclusive}. The method was then frozen.
+
+\subsection{Result}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}LCCC@{}}
+\toprule
+\colhead{v1.1 $-$ v1 (1,200 new training playlists)} & \colhead{Mean} & \colhead{Robust 95\% CI} & \colhead{Naive 95\% CI} \\
+\midrule
+\textbf{identity} & $\mathbf{-0.0028}$ & \ci{-0.0070}{+0.0014} & \ci{-0.0084}{+0.0029} \\
+recall distance & $+0.0018$ & \ci{-0.0024}{+0.0060} & -- \\
+distinctness & $-0.0010$ & \ci{-0.0045}{+0.0026} & -- \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Means: identity 0.0430 (v1) and 0.0402 (v1.1); same emotion closer than different ones in 66.2\% and 65.4\% of
+the playlists. The whole identity interval lies inside $\pm 0.01$: \textbf{no problem, stop}; the mechanism arms
+were not built. The verdict does not depend on the interval method (the naive interval is also inside $\pm 0.01$).
+The robust standard error came out at 0.73 times the naive one, which needed checking: under no song dependence
+the simulation gives this ratio between 0.66 and 1.24 in 95\% of data sets (and at or below 0.73 in 5.7\%), while
+with a 5\% song share it never falls below 1.02. So the song dependence of the identity difference is small, and
+0.73 is sampling noise of the estimator, not a precision it earned.
+
+\textbf{Why the mechanism arms were not built.} The protocol allowed Arm~A (let an effectively neutral creative
+move proceed when the intensity layer has filled the shared budget) and Arm~B (bring MOTION's creative leadership
+back towards v1's) only after a \textsc{real drop}. The investigation stopped because the pre-specified evidence
+threshold for a problem needing correction was not met, not because further work was inconvenient. The changes in
+the creative layer found in F60 remain real effects of the architecture, but F61 shows that they cost
+compositional identity no more than the accepted practical bound: they are \emph{characteristics} of v1.1, not
+demonstrated defects.
+
+\begin{goodbox}{Conclusion of the follow-up}
+On training songs only, C-multi v1.1 restores the team's response to the music (requests answered
+$+0.318$, energy coupling $+0.065$, back to the single agent's level), keeps the variety ($+1.77$ Vendi) and every
+guard rail (readability narrowly), and keeps compositional identity within 0.01 of v1 (at most $-0.007$). F60's Q5
+stays ``not supported'' as registered; F61 shows that verdict came from too few playlists, not from a real loss.
+v1.1 is a documented follow-up; C-multi v1 remains the held-out-confirmed team model.
+\end{goodbox}
+
+% ======================================================================
+\section{Status and next steps}\label{r9:next}
+
+\begin{center}\tablestyle
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}LP{3.2cm}@{}}
+\toprule
+\colhead{Model} & \colhead{Status} & \colhead{Evidence} \\
+\midrule
+B v1 (stateful) & frozen, held-out confirmed (seeds 1000--1049, EMOPIA) & F37, F38, F41, F42 \\
+C v1 (single agent) & frozen 6 Nov; held-out confirmed (E3b, E4); robust 39/43 & F54, F56, F57 \\
+C-multi v1 (team) & frozen 10 Nov; held-out confirmed (E5) & F58, F59 \\
+C-multi v1.1 & follow-up on training songs only; not held-out confirmed & F60, F61 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+In one sentence each: C-multi v1 is the held-out-confirmed multi-agent controller; C-multi v1.1 is a successful
+training-only refinement, showing that the response to the music's intensity can be decoupled from the specialists'
+creative occupancy without a practically important loss of compositional identity.
+
+Next, in this order: (1) the TouchDesigner \textbf{recording pipeline} (MIDI playback with frame capture), needed
+both by C-neural (training data for a learned model of what the viewer sees) and by the Part~II evaluation
+(video-level metrics, human-study stimuli); (2) \textbf{C-neural}, with its go / no-go decision in early
+December; in parallel, (3) the \textbf{human study} design and its ethics approval; then (4) Part~I, the real
+multimodal estimator, and (5) end-to-end integration (the evaluation with the real estimator). Which team version
+(v1, held-out confirmed, or v1.1, better music response) goes into the recordings and the study is an open
+choice.
+
+\textbf{Files of these three days.}
+{\sloppy
+\begin{itemize}
+\item Scripts: \code{evaluate\_c\_multi.py} (E5), \code{evaluate\_c\_multi\_v11.py} (v1.1 test),
+\code{evaluate\_identity\_v11.py} (F61).
+\item Code: \code{controllers/agentic/team.py} (v1.1 switch; v1 unchanged by default).
+\item Checks: \code{checks/check\_multi\_v11.py}, \code{checks/check\_ci\_coverage.py}.
+\item Per-run results (E5 training / held-out): \code{runs/c6\_train\_20261110\_1340.csv},
+\code{runs/c6\_heldout\_20261110\_1353.csv}.
+\item Per-run results (v1.1 / F61): \code{runs/c6b\_train\_20261111\_1819.csv},
+\code{runs/c6c\_identity\_train\_20261111\_1943.csv}.
+\item Notes: \code{thesis\_findings.md} (F58--F61), \code{controller\_log.md}, \code{roadmap.md}.
+\end{itemize}\par}
+
+\end{document}

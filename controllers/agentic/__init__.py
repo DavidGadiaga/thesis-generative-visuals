@@ -1,0 +1,1 @@
+"""Condition C: the creative agent(s). See notes/conditionC_design.md."""

@@ -1,0 +1,55 @@
+python compare_conditions.py --seeds 50 --first-seed 1000   (run once by David, 2 Nov 2026; total 454 s)
+
+RESPONSE: noise-free step at 20 s in `sudden` (s; over = fraction beyond target)
+condition                     td pal      td spd      tr pal      tr spd     t90 pal     t90 spd      ts pal      ts spd    over pal    over spd
+A                              0.267       0.133       0.867       0.433       0.900       0.433       1.167       0.567       0.000       0.000
+B (draft)                      1.733       1.600       0.867       0.433       2.367       1.900       2.633       2.033       0.000       0.000
+B v1 (minimal)                 1.733       1.600       0.867       0.433       2.367       1.900       2.633       2.033       0.000       0.000
+B robust (alt)                 1.733       1.600       0.867       0.433       2.367       1.900       2.633       2.033       0.000       0.000
+A_strong@50 x6.3/11.5          1.733       1.600       5.500       5.067       5.733       5.300       7.467       6.900       0.000       0.000
+A_strong@90 x2.6/4.1           0.700       0.567       2.267       1.833       2.367       1.900       3.067       2.467       0.000       0.000
+
+STABILITY: `sudden`, noisy runs, average of 50 seeds
+condition                  fluct pal   fluct spd    bias pal    bias spd    exTV pal    exTV spd
+A                              0.029       0.023       0.007       0.005       3.672       3.560
+B (draft)                      0.009       0.006       0.014       0.009       0.542       0.585
+B v1 (minimal)                 0.009       0.004       0.015       0.010       0.568       0.557
+B robust (alt)                 0.007       0.004       0.016       0.010       0.520       0.534
+A_strong@50 x6.3/11.5          0.015       0.011       0.008       0.007       0.650       0.532
+A_strong@90 x2.6/4.1           0.019       0.014       0.007       0.005       1.672       1.438
+
+SPIKES (paired runs): share of a 1 s spike that reaches the screen, over seeds
+condition                   mean pal    mean spd  median pal  median spd     max pal     max spd
+A                              0.918       0.992       0.918       0.993       0.918       0.993
+B (draft)                      0.121       0.157       0.000       0.000       0.791       0.969
+B v1 (minimal)                 0.123       0.111       0.000       0.000       0.765       0.946
+B robust (alt)                 0.077       0.090       0.000       0.000       0.759       0.946
+A_strong@50 x6.3/11.5          0.330       0.351       0.330       0.352       0.330       0.352
+A_strong@90 x2.6/4.1           0.622       0.702       0.622       0.702       0.622       0.702
+
+TRACKING: `buildup` from 10 s (rise, hold, slow decline); CCC higher = better
+condition                    MAE pal     MAE spd    RMSE pal    RMSE spd     CCC pal     CCC spd
+A                              0.025       0.019       0.031       0.024       0.979       0.971
+B (draft)                      0.027       0.021       0.037       0.027       0.973       0.964
+B v1 (minimal)                 0.026       0.021       0.036       0.028       0.974       0.961
+B robust (alt)                 0.027       0.023       0.038       0.031       0.972       0.954
+A_strong@50 x6.3/11.5          0.036       0.025       0.050       0.032       0.953       0.952
+A_strong@90 x2.6/4.1           0.025       0.016       0.031       0.019       0.980       0.981
+
+SMALL CHANGES: `small_steps` (real steps of 0.25 V / 0.3 A); higher = better
+condition                 follow pal  follow spd     CCC pal     CCC spd
+A                              1.000       1.000       0.923       0.928
+B (draft)                      0.907       0.967       0.843       0.896
+B v1 (minimal)                 0.880       0.987       0.810       0.890
+B robust (alt)                 0.827       0.973       0.767       0.870
+A_strong@50 x6.3/11.5          1.000       1.000       0.909       0.922
+A_strong@90 x2.6/4.1           1.000       1.000       0.938       0.951
+
+CHANGE DETECTION (B only): `spike_none`, the true emotion never changes
+condition                false/min V false/min A  TRACK fr V  TRACK fr A
+A                                nan         nan         nan         nan
+B (draft)                      1.800       1.620       0.106       0.107
+B v1 (minimal)                 1.180       0.840       0.068       0.045
+B robust (alt)                 0.860       0.600       0.051       0.034
+A_strong@50 x6.3/11.5            nan         nan         nan         nan
+A_strong@90 x2.6/4.1             nan         nan         nan         nan
