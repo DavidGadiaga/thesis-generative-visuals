@@ -1,6 +1,6 @@
 <div align="center">
 
-# Music- and emotion-driven generative visuals
+# Music and emotion driven generative visuals
 
 **How should feelings and music shape a living image over time?**<br>
 Master's thesis · Politecnico di Milano · work in progress 
