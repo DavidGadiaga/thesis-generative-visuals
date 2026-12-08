@@ -38,6 +38,26 @@ flowchart LR
     S -- "OSC · 7 controls · 30 fps" --> TD["TouchDesigner<br/>particle sculpture"]
 ```
 
+## Artistic objective
+
+The sculpture is not a music visualiser that copies every note. The aim is closer to a second performer
+who listens: it should carry the feeling of the music, answer its large changes, develop when the music
+stays put, and recognise a mood it has already been through. Six criteria guide the artistic analysis:
+
+1. **Emotional expression.** The look conveys the intended emotion.
+2. **Coherence with the music.** Changes in the image follow changes in the music (energy, sections),
+   without copying every note.
+3. **Timing.** Changes arrive at the right moment, neither jittery nor late.
+4. **Development and intention.** Within a section the image keeps evolving, and its changes look meant
+   rather than random.
+5. **Identity and recurrence.** An emotion that returns looks like itself again.
+6. **Visual quality.** No artefacts or broken states; every operating point stays legible and beautiful.
+
+A few choices are the artist's own, not results of the measurements: only the halo carries colour while the
+points of light stay white; the piece keeps a slow life of its own (`drift`), so that even a held emotion
+keeps breathing; and the sphere should open and close and pass through many forms (rings, eclipses,
+crescents, spirals, vortices) rather than settle into one.
+
 ## Seven controls, one sculpture
 
 | Control | What you see |
@@ -152,6 +172,26 @@ python evaluate_c_multi.py --split train --quick   # C vs C-multi on training so
 EMOPIA 2.2 (Hung et al., ISMIR 2021) is not included. Download it from its official page and unpack it
 so that `data/EMOPIA_2.2/EMOPIA_2.2/` exists. Result files (`runs/`) and rendered videos are not included
 either.
+
+## Disclaimers
+
+- **Work in progress.** Code, numbers and notes change as the thesis develops. The notes are a working
+  research log, not the final text of the thesis.
+- **Simulated emotion.** The offline evaluations use an emotion estimate simulated from EMOPIA's labels
+  (updated twice a second, with noise), not a real emotion recogniser. The real estimator is a separate
+  part of the thesis and is not in this repository yet.
+- **Measured on the controls.** Readability, variety and identity are computed on the control values
+  sent to TouchDesigner, not on the image. "Readable" means that the emotion quadrant can be decoded
+  from the controls, not that a viewer feels it. The artistic analysis checks what actually reaches the
+  screen.
+- **One observer.** The blind visual tests so far were judged by one person, the author. They show what
+  is perceptible, not what an audience prefers; a study with viewers is planned.
+- **Timing depends on the machine.** The look relies on TouchDesigner's timing (cook rate 60, real time
+  off). Live on a slower computer the piece runs slower; the renders show it at its nominal speed.
+- **Not a measuring tool.** Nothing here diagnoses or measures anyone's emotions. Valence and arousal
+  quadrants are a deliberate simplification for an artwork.
+- **Third-party data.** EMOPIA belongs to its authors and is not redistributed here; the piano audio is
+  rendered from its MIDI files with a General MIDI soundfont.
 
 ## Author
 
