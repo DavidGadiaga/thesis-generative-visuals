@@ -453,3 +453,69 @@
 - 7 Dec, STAGE 2 (F65) PRE-REGISTERED (thesis_findings.md): rendered blind pairs on the final engine,
   render_stage2.py (all versions + pairs, about 2 h, resumable), stage2_test.py (3 blocks, then
   --summary). Then the Italian document and the final videos.
+- 9 Dec, STAGE 2 (F65) RESULT (thesis_findings.md): valid (catch 0.12). C v1 vs C-multi v1 VISIBLY
+  DIFFERENT (0.88), and C v1 preferred on every question in 4 / 4 pairs, order balanced: the team's
+  larger joint moves are seen and judged worse. A vs B v1, C-multi v1 vs v1.1 (0.50), B v1 vs C v1 and
+  memory (0.38) UNCERTAIN. A preferred over B v1 and C-multi v1 over v1.1 in 3 / 3 judged pairs; the
+  B v1 vs C v1 and memory preference counts are confounded with order. Recall: C v1 never chosen.
+  Next: the Italian document of the artistic analysis, then the final videos.
+- 9 Dec, after F65, observer (artistic judgement, not a test): (1) the colour should be clearly more
+  visible; (2) the calm extreme is never really slow: it should be able to almost stop when the music
+  is quiet; (3) the piece often looks more music-driven than emotion-driven. Diagnosis: (1) at the
+  emotion looks (palette 0.275 / 0.725, k = 0.45) shader v9 applies only half of the halo hue (kh 0.5)
+  and no saturation; (2) the flow never goes below 1/3 of neutral and drift 1.0 slides the field at a
+  constant rate whatever the speed (calm clips, B v1: speed median 0.29-0.31, p10 0.19-0.24, many
+  quiet passages at 0.225); (3) in A's mapping turbulence follows the note attacks (0.35 x onset vs
+  0.10 x arousal) and density the loudness, while the emotion travels through palette and deformation,
+  the least visible channels (F62-F66).
+- 9 Dec, ENGINE v2 PROPOSED (engine side only, same for every condition, controllers and control-space
+  results unchanged; F62-F66 and F65 stay results of engine v1, whose .toe is in the git history):
+  td/engine_v2.py. (1) palette shader v10 (palette_hue_v10.glsl): hue and saturation curve kh =
+  smoothstep(0, 0.6, k) (0.84 at the emotion looks), saturation x1.4 at full hue, lightness on the v9
+  curve, points still white. (2) Slow bottom: flow, sphere rotation and field slide x k_low(speed) =
+  0.03 + 0.97 smoothstep((speed - 0.18) / 0.22): 0.135 at 0.225, 0.26 at 0.25, 0.58 at 0.30, 1 from
+  0.40; the 3/4 top kept. (3) Turbulence through a Lag CHOP (0.5 s up, 1.5 s down) before the noise
+  harmonic gain: folds follow phrases rather than every attack. To be judged on renders
+  (checks/check_engine_v2.py: 3 look clips with the v1 versions to compare, 5 constant-speed clips to
+  measure the remaining motion), then repeatability on v2, then a declared visibility check of the
+  palette.
+- 9 Dec, ENGINE v2 first look (checks/check_engine_v2.py; motion = mean absolute change of the frame
+  over 0.5 s, colour = mean chroma of the lit pixels, same clips and seeds as the v1 looks): excited Q1
+  motion 0.042 -> 0.041 (unchanged), chroma 0.054 -> 0.094; calm Q3 motion 0.019 -> 0.008, chroma
+  0.031 -> 0.058; calm and quiet Q3 motion 0.017 -> 0.004, chroma 0.027 -> 0.057. Constant controls:
+  motion at speed 0.18 / 0.225 / 0.25 / 0.30 / 0.50 = 0.003 / 0.007 / 0.011 / 0.024 / 0.039.
+  Observer: the single-state clips do not show the transitions; side-by-side v1 | v2 renders of two
+  stage 2b A-B-A playlists made (checks/check_engine_compare.py: b02 Q1 -> Q3 -> Q1, b04 Q4 -> Q1 -> Q4,
+  C v1). On those: the v2 colour and the clearer split between music and emotion preferred; speed
+  "perhaps better before". Decision: halfway for the slow bottom, LOW_FLOOR 0.03 -> 0.50
+  (k_low 0.55 at speed 0.225, 0.62 at 0.25, 0.78 at 0.30, 1 from 0.40); colour and lag kept.
+- 9 Dec, ENGINE v2 CLOSED. Observer on the halfway compare renders (checks/check_engine_compare.py,
+  v1 | v2 side by side, b02 and b04, C v1): "perfect". Engine v2 for everything that follows: shader
+  v10 (halo hue and saturation), turbulence through turb_lag (0.5 s up, 1.5 s down), slow bottom
+  k_low = 0.50 + 0.50 smoothstep((speed - 0.18) / 0.22), speed top 3/4, cook rate 60, Realtime off,
+  nominal speed, drift 1.0, cache fix (td/engine_v2.py; the v1 .toe is in the git history). Control-
+  space results unchanged; F62-F66 and F65 describe engine v1. Next: repeatability on v2, then F67.
+- 9 Dec, repeatability on engine v2 (checks/check_repeat.py, as on 6 Dec): NOT identical: 0 of 1622
+  frames identical, mean difference 0.0025 (largest 0.0051 at 3.7 s; 0.0031 / 0.0019 / 0.0014 at
+  5 / 15 / 25 s) against 0.058 for 1 s of change. Cause: turb_lag keeps its state across runs and the
+  10 s settle does not erase it fully (1.5 s down lag: about e^-6.7 of the previous difference left);
+  the particle loop carries the small difference, which fades during the clip. Fix (td/engine_v2.py):
+  lag 0 while reset is on, so the lag state equals its input at the end of every reset. To re-check.
+- 9 Dec, repeatability on engine v2 after the lag fix: PASSED, 1622 of 1622 frames identical (mean
+  difference 0.00000, against 0.058 for 1 s of change). Engine v2 ready for F67.
+- 10 Dec, F67 phase 1 RESULT (thesis_findings.md): C v1 preferred (mean rank 1.38, Friedman p 0.041),
+  also first on development (p 0.009) and fluidity (p 0.024); emotion and music: C v1 first, not
+  established. A, B v1 and C-multi v1 not separated. Top-row tendency; C v1 placed in the top row 6 of
+  8 times, still first or second when in the bottom row. Next: phase 2 (reveal).
+- 10 Dec, ARTISTIC SYNTHESIS by the observer (the author, after F67 and the post-hoc turbulence check;
+  an artist's judgement with the names known, not a test):
+  A: the most turbulent and immediate, but does not respond well in time.
+  B v1: a middle way, often not interesting.
+  C v1: artistically good, with a lot of turbulence, but can become too full and complex.
+  C-multi v1: the most ordered and clean, with the best developments, visually less complex and so it
+  can look less interesting; excellent response in time and well linked to the emotions.
+  Proposal: the artistic analysis has reached its aim (the trade-offs between the controllers are
+  understood); close it with the Italian document and the final videos.
+- 10 Dec, ARTISTIC ANALYSIS CLOSED. F67 phase 2 not run (replaced by the synthesis above). Italian
+  document of the results written (Docs: "Analisi artistica di Design 2: risultati"). Next: final videos
+  on engine v2 (the F67 grids with the controllers' names are candidate material), then C-neural.

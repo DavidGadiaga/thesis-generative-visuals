@@ -1,0 +1,251 @@
+"""F67: the four controllers side by side on the same music, in a 2x2 grid (engine v2).
+
+    python f67.py --check      # which grid videos are done / missing
+    python f67.py --render     # 8 clips x 4 versions -> Videos/thesis_stage2/f67/g01-g08.mp4 (resumable)
+    python f67.py --blind      # PHASE 1, blind: rank the four quadrants of every grid
+    python f67.py --summary    # after phase 1 only: mean ranks, Friedman tests, position check
+    python f67.py --reveal     # PHASE 2, after phase 1: the names are shown, notes as the artist
+
+Each grid video is one training clip rendered with A, B v1, C v1 and C-multi v1, each cropped to the
+square around the sphere, placed in the quadrants W (top left), X (top right), Y (bottom left) and
+Z (bottom right), with the same piano, in sync. Which controller is where changes from clip to clip;
+the key is runs/f67_plan.csv: do not open it before the end of phase 1 (--summary reads it).
+"""
+
+import argparse
+import csv
+import glob
+import math
+import random
+from collections import defaultdict
+from datetime import datetime
+
+import stage2 as S
+from checks.check_visibility_render import player
+from sources.emopia import load_clips, official_split
+
+SEED = 67
+CONDS = ("A", "B v1", "C v1", "C-multi v1")
+POS = "WXYZ"
+WHERE = "W in alto a sinistra, X in alto a destra, Y in basso a sinistra, Z in basso a destra"
+LOOK_CLIPS = ("Q1_e8NQ2NH0nc8_0", "Q3_9Xg69XrVaYU_1", "Q3_JNzqL24ZcZ8_1")   # seen many times: songs excluded
+OUT = S.VIDEOS / "f67"
+RAW = OUT / "raw"
+PLAN = S.HERE / "runs" / "f67_plan.csv"
+CELL, LINE = 536, 8                                   # 2 x 536 + 8 = 1080: the grid fills a 1080p screen
+CRITERIA = (("emotion", "Quale esprime meglio l'EMOZIONE della musica?"),
+            ("music", "Quale segue meglio la MUSICA (energia, cambi)?"),
+            ("develop", "Quale si SVILUPPA meglio, con cambi che sembrano voluti?"),
+            ("fluid", "Quale e' piu' FLUIDA?"),
+            ("like", "Quale PREFERISCI come opera?"))
+
+
+# ---------------------------------------------------------------- plan
+def plan() -> list:
+    """8 steady training clips (2 per quadrant, 25-45 s), no song used in stage 2 or in the looks, no
+    song twice; random order; random place of the four controllers in every grid."""
+    clips, songs = load_clips(), official_split()
+    p2 = S.plan()
+    seen = [c for x in [p2["repeat"]] + p2["2a"] + p2["2b"] for c in x["clips"]] + list(LOOK_CLIPS)
+    used = {clips[c].song for c in seen}
+    rng = random.Random(SEED)
+    chosen = []
+    for q in "1234":
+        pool = sorted(c.id for c in clips.values() if not c.conflict and songs.get(c.song) == "train"
+                      and c.quadrant == q and 25 <= c.duration <= 45)
+        rng.shuffle(pool)
+        n = 0
+        for cid in pool:
+            if clips[cid].song not in used:
+                used.add(clips[cid].song)
+                chosen.append(cid)
+                n += 1
+                if n == 2:
+                    break
+    rng.shuffle(chosen)
+    grids = []
+    for i, cid in enumerate(chosen, 1):
+        conds = list(CONDS)
+        rng.shuffle(conds)
+        grids.append({"gid": f"g{i:02d}", "clip": cid, "seed": 6800 + i, **dict(zip(POS, conds))})
+    return grids
+
+
+def write_plan(grids) -> None:
+    PLAN.parent.mkdir(exist_ok=True)
+    with open(PLAN, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["gid", "clip", "seed", *POS])
+        w.writeheader()
+        w.writerows(grids)
+
+
+# ---------------------------------------------------------------- render
+def make_grid(movies, wav, seconds: float, out) -> None:
+    """Four renders (W, X, Y, Z) cropped to the central square, 2 x 2 with thin grey lines, same piano."""
+    fps = S.TD_FPS
+    w, h = S.video_size(movies[0])
+    side = min(w, h)
+    x0, y0 = (w - side) // 2, (h - side) // 2
+    g = [f"[{i}:v]setpts=N/({fps}*TB),crop={side}:{side}:{x0}:{y0},scale={CELL}:{CELL}:flags=lanczos,"
+         f"format=yuv420p[c{i}]" for i in range(4)]
+    g += [f"color=c=0x3a3a3a:s={LINE}x{CELL}:r={fps}:d={seconds:.4f},format=yuv420p[l{i}]" for i in (1, 2)]
+    g += [f"color=c=0x3a3a3a:s={2 * CELL + LINE}x{LINE}:r={fps}:d={seconds:.4f},format=yuv420p[hl]",
+          "[c0][l1][c1]hstack=inputs=3:shortest=1[top]",
+          "[c2][l2][c3]hstack=inputs=3:shortest=1[bot]",
+          "[top][hl][bot]vstack=inputs=3:shortest=1[v]",
+          f"[4:a]atrim=end={seconds:.4f},asetpts=N/SR/TB,aresample=44100[a]"]
+    args = [a for m in movies for a in ("-i", m)]
+    S.run_ffmpeg(*args, "-i", wav, "-filter_complex", ";".join(g), "-map", "[v]", "-map", "[a]",
+                 "-r", f"{fps}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                 "-c:a", "aac", "-b:a", "192k", "-ac", "1", out)
+
+
+def render(check_only: bool) -> None:
+    grids = plan()
+    todo = [g for g in grids if not (OUT / f"{g['gid']}.mp4").exists()]
+    print(f"{len(grids)} griglie, {len(grids) - len(todo)} fatte, {len(todo)} da fare.")
+    if check_only or not todo:
+        return
+    no_audio = [g["clip"] for g in grids if not S.audio_path([g["clip"]]).exists()]
+    if no_audio:
+        raise SystemExit(f"Manca l'audio di {no_audio} in data/stage2_audio (render_audio.py)")
+    write_plan(grids)
+    stage = S.Stage(S.OSCOut())
+    for n, g in enumerate(todo, 1):
+        raws = []
+        for k, p in enumerate(POS):
+            _, stream = S.make_stream([g["clip"]], g["seed"], g[p])
+            raw = RAW / f"{g['gid']}_{p}.mov"
+            stage.render(stream, raw, run=4000 + 10 * int(g["gid"][1:]) + k)
+            raws.append(raw)
+        seconds = len(stream) / S.FPS
+        make_grid(raws, S.audio_path([g["clip"]]), seconds, OUT / f"{g['gid']}.mp4")
+        for raw in raws:
+            raw.unlink()
+        print(f"  {g['gid']} ({seconds:.0f} s di musica) - {n}/{len(todo)}", flush=True)
+    print(f"\nGriglie pronte in {OUT}. Chiave in {PLAN.name}: non aprirla prima della fine della fase 1.")
+
+
+# ---------------------------------------------------------------- phase 1 (blind) and phase 2 (reveal)
+def answered(kind: str) -> dict:
+    out = {}
+    for f in sorted(glob.glob(str(S.HERE / "runs" / f"f67_*_{kind}.csv"))):
+        for r in csv.DictReader(open(f, newline="", encoding="utf-8")):
+            out[r["gid"]] = r
+    return out
+
+
+def ask_rank(text: str) -> str:
+    while True:
+        a = input(f"  {text}\n    dalla migliore alla peggiore, es. XZWY   (r rivedi) > ").strip().upper()
+        if a == "R" or sorted(a) == list(POS):
+            return a
+        print("    scrivi le quattro lettere W X Y Z una volta ciascuna, oppure r")
+
+
+def blind() -> None:
+    grids = plan()
+    missing = [g["gid"] for g in grids if not (OUT / f"{g['gid']}.mp4").exists()]
+    if missing:
+        raise SystemExit(f"Mancano le griglie {missing}: prima  python f67.py --render")
+    done = answered("blind")
+    todo = [g for g in grids if g["gid"] not in done]
+    if not todo:
+        raise SystemExit("Fase 1 gia' completa: python f67.py --summary, poi --reveal")
+    play = player()
+    out = S.HERE / "runs" / f"f67_{datetime.now():%Y%m%d_%H%M%S}_blind.csv"
+    print(f"FASE 1, alla cieca. {len(todo)} griglie. {WHERE}.\nGuarda il comportamento d'insieme "
+          f"(forma, colore, movimento, come si sviluppa con la musica). Puoi rivedere quante volte vuoi.")
+    input("Premi Invio per la prima griglia... ")
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["time", "gid", *(k for k, _ in CRITERIA), "note"])
+        w.writeheader()
+        for i, g in enumerate(todo, 1):
+            print(f"\nGriglia {i}/{len(todo)} ({g['gid']})")
+            play(OUT / f"{g['gid']}.mp4")
+            row = {"time": datetime.now().isoformat(timespec="seconds"), "gid": g["gid"]}
+            for key, text in CRITERIA:
+                a = ask_rank(text)
+                while a == "R":
+                    play(OUT / f"{g['gid']}.mp4")
+                    a = ask_rank(text)
+                row[key] = a
+            row["note"] = input("  Nota (Invio per saltare) > ").strip()
+            w.writerow(row)
+            f.flush()
+    print(f"\nSalvato: {out}")
+
+
+def reveal() -> None:
+    grids, done = plan(), answered("blind")
+    if len(done) < len(grids):
+        raise SystemExit("Prima finisci la fase 1 (python f67.py --blind)")
+    play = player()
+    out = S.HERE / "runs" / f"f67_{datetime.now():%Y%m%d_%H%M%S}_reveal.csv"
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["time", "gid", "note"])
+        w.writeheader()
+        for g in grids:
+            print(f"\n{g['gid']}: " + ", ".join(f"{p} = {g[p]}" for p in POS) + f"   (alla cieca, preferenza: {done[g['gid']]['like']})")
+            play(OUT / f"{g['gid']}.mp4")
+            w.writerow({"time": datetime.now().isoformat(timespec="seconds"), "gid": g["gid"],
+                        "note": input("  Nota da artista, ora che sai chi e' chi (Invio per saltare) > ").strip()})
+            f.flush()
+    print(f"\nSalvato: {out}")
+
+
+# ---------------------------------------------------------------- summary
+def chi2_sf_df3(x: float) -> float:
+    return math.erfc(math.sqrt(x / 2)) + math.sqrt(2 * x / math.pi) * math.exp(-x / 2)
+
+
+def summary() -> None:
+    key = {r["gid"]: r for r in csv.DictReader(open(PLAN, newline="", encoding="utf-8"))}
+    ans = answered("blind")
+    n, k = len(ans), len(CONDS)
+    print(f"Griglie giudicate: {n} su {len(key)}")
+    for crit, _ in CRITERIA:
+        ranks, firsts, by_pos = defaultdict(list), defaultdict(int), defaultdict(list)
+        for gid, a in ans.items():
+            for r, p in enumerate(a[crit], 1):
+                ranks[key[gid][p]].append(r)
+                by_pos[p].append(r)
+            firsts[key[gid][a[crit][0]]] += 1
+        sums = {c: sum(ranks[c]) for c in CONDS}
+        chi2 = 12 / (n * k * (k + 1)) * sum(s * s for s in sums.values()) - 3 * n * (k + 1)
+        order = sorted(CONDS, key=lambda c: sums[c])
+        print(f"\n{crit}: Friedman chi2 {chi2:.2f}, p {chi2_sf_df3(chi2):.3f}, W {chi2 / (n * (k - 1)):.2f}")
+        for c in order:
+            print(f"  {c:12s} rango medio {sums[c] / n:.2f}  primo {firsts[c]}/{n}")
+        print("  posizione (rango medio): " + ", ".join(f"{p} {sum(by_pos[p]) / n:.2f}" for p in POS))
+    notes = [(g, a["note"]) for g, a in sorted(ans.items()) if a.get("note")]
+    if notes:
+        print("\nNote (fase 1):")
+        for g, t in notes:
+            print(f"  {g} ({', '.join(f'{p}={key[g][p]}' for p in POS)}): {t}")
+    rev = answered("reveal")
+    if rev:
+        print("\nNote da artista (fase 2):")
+        for g, a in sorted(rev.items()):
+            if a["note"]:
+                print(f"  {g}: {a['note']}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    g = ap.add_mutually_exclusive_group(required=True)
+    for a in ("check", "render", "blind", "summary", "reveal"):
+        g.add_argument(f"--{a}", action="store_true")
+    a = ap.parse_args()
+    if a.check or a.render:
+        render(a.check)
+    elif a.blind:
+        blind()
+    elif a.summary:
+        summary()
+    else:
+        reveal()
+
+
+if __name__ == "__main__":
+    main()
