@@ -99,10 +99,17 @@ crescents, spirals, vortices) rather than settle into one.
 - **Not everything reaches the eye.** Blind tests on the rendered artwork show that most of C's
   development moves and the team's joint moves are visible, but the intensity layer (build / release)
   is not, at the sizes the controllers use. It is reported as a limitation, not tuned away.
+- **Side by side, the single agent wins, and the viewer's taste shows.** With the four versions
+  playing in sync on the same music, C is ranked first as an artwork (mean rank 1.38 of 4, consistent
+  across 8 clips, Friedman p 0.04), and also on development and fluidity. Its moves also add the most
+  folds, and the ranking follows the amount of turbulence: the team, the most ordered and clean, first
+  reads as "empty". More variety in the controls is not automatically more artwork.
 - **The engine is part of the work.** A comparison of two TouchDesigner network dumps showed that one
   setting, the cook rate, had halved how often the particle loop runs per second and flattened the
   sculpture into a circle.
   Fixed, and the renders are now frame-exact: 1622 of 1622 frames identical between two renders.
+  After the blind tests a revised engine (v2) gives the colour more presence, lets the folds follow
+  phrases rather than single notes, and slows calm passages down.
 
 | Before: cook rate 30 and a broken colour cache | After: the final engine |
 |---|---|
@@ -166,20 +173,21 @@ python evaluate_c_multi.py --split train --quick   # C vs C-multi on training so
 | `renderers/` | OSC output to TouchDesigner |
 | `evaluate_*.py`, `compare_conditions.py`, `sensitivity_*.py`, `stats_holdout.py` | offline evaluations |
 | `checks/` | focused checks and the blind visibility tests |
-| `stage2.py`, `render_stage2.py`, `stage2_test.py` | frame-exact renders and the blind comparison on music |
+| `stage2.py`, `render_stage2.py`, `stage2_test.py`, `f67.py` | frame-exact renders and the blind comparisons on music (pairs, 2 × 2 grids) |
 | `render_audio.py` | piano audio from the MIDI clips (FluidSynth) |
-| `td/` | scripts run in the TouchDesigner Textport (playback, engine settings, network dump) |
+| `td/` | scripts run in the TouchDesigner Textport (playback, engine v1 / v2 settings, network dump) |
 | `*.toe`, `palette_hue*.glsl` | TouchDesigner projects and the palette shader |
 | `baselines/` | frozen snapshots of earlier evaluation states |
 | `notes/` | research log: findings, design notes, literature |
-| `docs/media/` | images and animation used in this page |
+| `docs/` | the artistic analysis results (Italian PDF) and the images of this page |
 
 ## Status
 
 - [x] Controllers A, B, C, C-multi and episodic memory; offline evaluations on EMOPIA
 - [x] Artistic analysis, phase 1: do single moves reach the screen?
 - [x] Final visual engine and frame-exact rendering
-- [ ] Blind comparison of the controllers on music (running)
+- [x] Blind comparisons of the controllers on music: one after the other, then side by side
+- [x] Artistic analysis closed: [results, in Italian](docs/analisi_artistica_design2.pdf)
 - [ ] Neural world model learned from rendered frames
 - [ ] Real emotion estimator and a study with viewers
 

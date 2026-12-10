@@ -1613,3 +1613,142 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
   2b memory: UNCERTAIN "different"; recall question: C v1 chosen in at least 3 of 4 pairs only if the
   RETURN survives the field's own evolution at drift 1.0, which may mask it.
 - Fixed: no change to Design 2, the engine or the controllers during the test.
+
+### F65 - Stage 2: do the controllers' differences reach the viewer on real music? - RESULT (9 Dec)
+- Run: 24 rendered pairs (render_stage2.py, 7-8 Dec, 2 h 09 min; every pair checked: duration = 2 x
+  clip + 2 s, audio present), blind test in 3 blocks (runs/stage2_20261208_163050_b1.csv,
+  runs/stage2_20261209_135410_b2.csv, runs/stage2_20261209_141438_b3.csv), same single observer.
+  Summary: python stage2_test.py --summary. The answer key (runs/stage2_plan.csv) was opened only
+  after the three blocks.
+- Session VALID: catch pairs (same render twice) mean "different" 0.12 (n, f, n, n; one "maybe" on
+  A | A).
+- Mean "different" per comparison (4 pairs each; >= 0.75 VISIBLY DIFFERENT, <= 0.25 NO RELIABLE
+  DIFFERENCE, otherwise UNCERTAIN):
+  C v1 vs C-multi v1: 0.88 VISIBLY DIFFERENT (s, s, s, f).
+  A vs B v1: 0.50 UNCERTAIN.  C-multi v1 vs v1.1: 0.50 UNCERTAIN.
+  B v1 vs C v1: 0.38 UNCERTAIN.  2b memory, C v1 vs C-layers: 0.38 UNCERTAIN.
+- Preferences (counts only, pairs judged different; the four questions were almost always answered
+  the same way within a pair, so they behave as one overall judgement, not four):
+  C v1 vs C-multi v1: C v1 preferred for music, development and as an artwork in 4 / 4 pairs, more
+  fluid in 3 / 4; C v1 was shown first in 2 pairs and second in 2, so order does not explain it.
+  A vs B v1: A preferred on every question in the 3 pairs judged different (A first once, second
+  twice).
+  C-multi v1 vs v1.1: v1 preferred on every question in the 3 pairs judged different (v1 first twice,
+  second once).
+  B v1 vs C v1: B v1 2, C v1 1 (development: B v1 3); C v1 was shown FIRST in all three judged pairs,
+  so this count is confounded with order.
+  2b memory: C-layers preferred in the 2 pairs judged different, C v1 in none; C-layers was second in
+  both (confounded with order). Recall ("in which does the last part resemble the first part more"):
+  C-layers 2, equal 2, C v1 0.
+- Order: over all preference answers, second version 41, first 23, equal 32: a recency tendency. The
+  randomised order left two comparisons unbalanced among the judged pairs (B v1 vs C v1, memory); their
+  preference counts are not interpretable.
+- Note field: three entries are single digits ("1", "1", "2"), matching the last answer of the pair:
+  typed at the note prompt by mistake, no content.
+- Against the expectations written before:
+  A vs B v1 UNCERTAIN: as expected; "if different, B more fluid": NOT met (A more fluid 3 / 3).
+  B v1 vs C v1 VISIBLY DIFFERENT: NOT met (0.38). On whole clips at drift 1.0, C v1's development
+  moves, visible one at a time in F63 at drift 0, do not reliably separate it from B v1.
+  C v1 vs C-multi v1 VISIBLY DIFFERENT: as expected; "C-multi judged to develop more": NOT met, the
+  opposite (C v1 4 / 4).
+  C-multi v1 vs v1.1 UNCERTAIN or VISIBLY DIFFERENT: as expected (0.50); "no systematic preference":
+  v1 3 / 3, a count on 3 pairs.
+  Catch NO RELIABLE DIFFERENCE: as expected. Memory UNCERTAIN: as expected; recall: C v1 never chosen,
+  so the RETURN is not perceived at drift 1.0 (the masking stated before).
+- Conclusion (scope: one observer, the author, 4 clips per comparison, training songs, final engine):
+  the only controller difference that reliably reaches the viewer on real music is C v1 vs C-multi v1,
+  and there the team's larger joint moves (offset size 0.143 vs 0.072, path 2.77 vs 0.99 in E5) are
+  judged worse, on every question, whatever the order. The higher control-space variety of C-multi
+  (Vendi +69%, F59) does not translate into a preferred artwork for this observer. B v1 vs C v1, A vs
+  B v1, the two team versions and memory are not reliably distinguishable on whole clips at drift 1.0.
+  Not established: preferences of other viewers (single observer), and the role of drift 1.0 in
+  masking C v1's development and the RETURN (drift was fixed for every condition and not varied).
+- Pre-registered: no change to Design 2, the engine or the controllers follows from this test.
+  Reported as it is; any follow-up (other observers, a lower drift, a smaller team amplitude) is a
+  new step, to be declared as such.
+
+### F67 - The four controllers side by side on music (engine v2) - PRE-REGISTRATION (9 Dec)
+- Why: F65 showed the two versions one after the other. With 25-45 s clips this loads memory, and the
+  observer chose the second version more often (41 vs 23 preference answers); only C v1 vs C-multi v1
+  separated. To judge which controller works best as an artwork, the four versions are shown at the
+  same time, in sync, on the same music. A new step, declared after F65; F65 stays as reported.
+- Engine: v2 (artistic_analysis.md, 9 Dec), closed. Repeatability checked again on v2 before the
+  renders (checks/check_repeat.py), because the turbulence lag keeps a state (it converges during the
+  10 s settle).
+- Stimuli: f67.py, seed 67. 8 steady TRAINING clips (2 per quadrant, 25-45 s), no song used in stage 2
+  or in the look clips, no song twice: g01-g08 = Q2_sEQf5lcnj_o_3, Q4_sA9ac1rod84_0, Q4_VCSDjQxAJzc_1,
+  Q3_qRceKZtwRWA_1, Q2_EtAbPc20mn8_0, Q3_qlbazHayULg_3, Q1_2Z9SjI131jA_2, Q1_wnB2cjd6zbE_0. Each clip
+  rendered with A, B v1, C v1 and C-multi v1 (same input and seed for the four: 6801-6808), cropped to
+  the square around the sphere, in a 2 x 2 grid (W top left, X top right, Y bottom left, Z bottom
+  right; 1080 x 1080, thin grey lines), same piano, in sync. The place of each controller is random
+  per clip; the key is runs/f67_plan.csv, not opened before the end of phase 1.
+- Phase 1, blind (python f67.py --blind): every grid can be replayed at will; five rankings of the four
+  quadrants, best to worst: (1) expresses the emotion of the music, (2) follows the music, (3) develops,
+  with changes that look intended, (4) fluid, (5) preferred as an artwork (PRIMARY). Optional note.
+- Phase 2, after phase 1 and the summary (python f67.py --reveal): the names are shown, the grids are
+  watched again, notes as the artist. Reported separately; not part of the analysis.
+- Analysis (python f67.py --summary): per criterion, mean rank per controller (1 = best), first places,
+  Friedman test over the 8 clips (k = 4, df 3) and Kendall's W; mean rank per quadrant (position check).
+  The ordering on the primary criterion is called CONSISTENT if Friedman p < 0.05; otherwise NOT
+  ESTABLISHED. Pairs are described by mean ranks only (no post-hoc tests with 8 clips).
+- Expectations (before any grid is seen): C v1 above C-multi v1 on "preferred" and on "develops"
+  (from F65); A, B v1 and C v1 close to each other (mean ranks within 0.5 of each other) on every
+  criterion; "expresses the emotion": no expected order (the four share A's emotion mapping). A
+  CONSISTENT ordering on "preferred" is uncertain with 8 clips.
+- Same single observer (the author), a limitation. Fixed: no change to Design 2, the engine or the
+  controllers during F67.
+
+### F67 - The four controllers side by side on music (engine v2) - RESULT, phase 1 (10 Dec)
+- Run: blind answers runs/f67_20261209_205509_blind.csv (g01) and runs/f67_20261210_125611_blind.csv
+  (g02-g08); two empty files from restarts (the video player did not open g02: a VLC instance left
+  open; no answer lost). Key runs/f67_plan.csv opened after phase 1. Summary: python f67.py --summary.
+- Mean rank (1 = best), first places, Friedman test (8 clips, 4 controllers, df 3):
+  PRIMARY, preferred as an artwork: C v1 1.38 (first 5 / 8), B v1 2.75, A 2.88, C-multi v1 3.00;
+    chi2 8.25, p 0.041, Kendall's W 0.34 -> CONSISTENT ordering.
+  develops: C v1 1.25 (6 / 8), B v1 2.62, A 2.75, C-multi v1 3.38; p 0.009, W 0.48.
+  fluid: C v1 1.38 (6 / 8), B v1 2.50, A 2.88, C-multi v1 3.25; p 0.024, W 0.39.
+  expresses the emotion: C v1 1.62 (4 / 8), A 2.62, B v1 2.75, C-multi v1 3.00; p 0.154 (not
+    established).
+  follows the music: C v1 1.75 (4 / 8), B v1 2.62, A 2.75, C-multi v1 2.88; p 0.290 (not established).
+- Position: the top row was ranked better. Among the three other controllers, mean rank top row
+  2.4-2.6 vs bottom row 2.9-3.3 depending on the criterion. The random placement was not balanced for
+  C v1: top row in 6 of 8 grids (X in 5). In the two grids with C v1 in the bottom row (g01 Z, g07 Y)
+  it ranked 1 and 2 as preferred, 1 and 1 on development. Its margin over the others (about 1.4 ranks
+  as preferred) is larger than the top-row tendency (about 0.6): position does not explain the
+  ordering, but may inflate the size of C v1's advantage.
+- Notes of the observer: g05 A and B v1 "practically the same"; g06 B v1 "looks like" C v1 "a little
+  late"; g08 C v1 and B v1 alike; g07 only A looked different; g03 "particularly clear". 2 of 8 grids
+  have the same ranking on all five criteria (F65: the four preference answers were nearly always the
+  same within a pair).
+- Against the expectations written before: C v1 above C-multi v1 as preferred and on development:
+  met. A, B v1 and C v1 close (within 0.5): NOT met, C v1 clearly first; A and B v1 are within 0.13 of
+  each other on every criterion except fluidity (0.38). Emotion: no order expected, C v1
+  first but not established. A CONSISTENT ordering on the primary criterion (stated as uncertain):
+  reached, p 0.041.
+- Conclusion (scope: one observer, the author, 8 training clips, engine v2, the four versions seen at
+  the same time): the single creative agent C v1 is preferred, judged to develop more and to be more
+  fluid, consistently across clips; A, B v1 and C-multi v1 are not separated from each other. With
+  F65 (engine v1, one version after the other: B v1 vs C v1 not reliably different, C v1 preferred
+  over C-multi v1 4 / 4): side by side, C v1's development becomes a visible and preferred difference,
+  and the team's larger moves again rank low. Not established: other viewers; how much of the change
+  from F65 is due to the presentation and how much to engine v2 (both changed).
+- F67, observer's own reading after phase 1 (stated before the reveal notes): C-multi v1 tends to be
+  "cleaner", with fewer folds and less turbulence, and the observer was drawn to fuller, more complex
+  developments. POST-HOC check (declared as such, not pre-registered), on the controls the four
+  versions sent in the 8 F67 clips (from 5 s): mean turbulence C v1 0.647, B v1 0.593, A 0.590,
+  C-multi v1 0.569 (density 0.429 / 0.438 / 0.434 / 0.385; deformation 0.507 / 0.505 / 0.499 / 0.554).
+  C v1 has the highest turbulence in all 8 clips. Rank correlation between the turbulence order of the
+  four versions and the observer's order, mean over the grids: preferred +0.47, develops +0.58, fluid
+  +0.55, emotion +0.38, music +0.35; the most turbulent version (always C v1) was ranked first as
+  preferred in 5 of 8 grids. So the observer's ordering follows the amount of folds: in F67 "C v1" and
+  "most turbulent" cannot be separated. C v1's moves raise turbulence on average (+0.055 over B v1);
+  the team spends its moves on deformation and palette and lowers density. Reading: the preference for
+  C v1 may be, in part or in full, a preference for a fuller, more folded image (the observer's taste),
+  rather than for its development as such. Not tested: a comparison at equal mean turbulence, and other
+  viewers' taste.
+- Observer, on the post-hoc check: the ordering given is exactly the ordering of the folds, a bias
+  towards fuller and more complicated images. C-multi v1 is more ordered, follows the music well and
+  often has less density; it was read as "empty" while it is cleaner. (Consistent with the counts:
+  C-multi v1 was ranked first on "follows the music" in 2 of 8 grids, as often as A.)
+- Phase 2 (reveal) NOT run: replaced by the observer's overall artistic synthesis with the names
+  known (artistic_analysis.md, 10 Dec), reported separately as an artist's judgement.
