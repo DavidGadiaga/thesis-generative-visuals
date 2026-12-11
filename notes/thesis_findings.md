@@ -1750,5 +1750,6 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
   towards fuller and more complicated images. C-multi v1 is more ordered, follows the music well and
   often has less density; it was read as "empty" while it is cleaner. (Consistent with the counts:
   C-multi v1 was ranked first on "follows the music" in 2 of 8 grids, as often as A.)
-- Phase 2 (reveal) NOT run: replaced by the observer's overall artistic synthesis with the names
-  known (artistic_analysis.md, 10 Dec), reported separately as an artist's judgement.
+- Phase 2 (reveal) NOT run: started once and stopped after g01 with no note
+  (runs/f67_20261210_133516_reveal.csv); replaced by the observer's overall artistic synthesis with the
+  names known (artistic_analysis.md, 10 Dec), reported separately as an artist's judgement.
