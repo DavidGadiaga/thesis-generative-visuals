@@ -436,3 +436,10 @@ controller side (scenarios + controller A).
   noise2 amplitude and math1 gain x k(speed) = 1 - 0.25 * smoothstep((speed - 0.4) / 0.3)
   (td/speed_top.py; unchanged up to speed 0.4, 3/4 from 0.7; 0.935 at the neutral 0.5). Save of the
   .toe required after each Textport script.
+- 11 Dec, folder clean-up: the TouchDesigner files not in use (dancing lights sphere.toe / .17, the
+  22 Oct reference; design2_controls_v1.toe; step2_controls.toe / .20 / .11 copy) moved to
+  `touchdesigner alternative designs/`; design2_thesis.21.toe (numbered copy) moved to Backup/. In use:
+  design2_thesis.toe (engine v2). Removed: the "Claude outputs" working copies, the __pycache__ folders,
+  data/EMOPIA_2.2.zip (the dataset stays unpacked), runs/snaps (4 Dec snapshots; the images used are in
+  docs/media), two empty F67 answer files from restarts; in Videos/thesis_stage2 the check, look, speed,
+  v2 and deck_frames renders (kept: stage2, f66, f67, the stimuli of the tests).

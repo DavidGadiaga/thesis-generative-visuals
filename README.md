@@ -176,7 +176,8 @@ python evaluate_c_multi.py --split train --quick   # C vs C-multi on training so
 | `stage2.py`, `render_stage2.py`, `stage2_test.py`, `f67.py` | frame-exact renders and the blind comparisons on music (pairs, 2 × 2 grids) |
 | `render_audio.py` | piano audio from the MIDI clips (FluidSynth) |
 | `td/` | scripts run in the TouchDesigner Textport (playback, engine v1 / v2 settings, network dump) |
-| `*.toe`, `palette_hue*.glsl` | TouchDesigner projects and the palette shader |
+| `design2_thesis.toe`, `palette_hue*.glsl` | the artwork in TouchDesigner and its palette shader |
+| `touchdesigner alternative designs/` | earlier TouchDesigner designs, not used now |
 | `baselines/` | frozen snapshots of earlier evaluation states |
 | `notes/` | research log: findings, design notes, literature |
 | `docs/` | the artistic analysis results (Italian PDF) and the images of this page |
