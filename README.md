@@ -217,6 +217,15 @@ either.
 - **Third-party data.** EMOPIA belongs to its authors and is not redistributed here; the piano audio is
   rendered from its MIDI files with a General MIDI soundfont.
 
+## Inspiration and credits
+
+The particle sculpture (Design 2) is inspired by the TouchDesigner work of **supermarket sallad (Simon
+David Ryden)**. The control mapping, the engine changes and the controllers studied here were built for
+this thesis.
+
+- Patreon: [patreon.com/supermarketsallad](https://www.patreon.com/supermarketsallad)
+- Instagram: [@simondavidryden](https://www.instagram.com/simondavidryden/)
+
 ## Author
 
 **David Gadiaga** · MSc student, Politecnico di Milano · [github.com/DavidGadiaga](https://github.com/DavidGadiaga)
