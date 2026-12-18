@@ -6,7 +6,7 @@ For each row (pseudocode: David):
     controller row                   -> stage2.make_stream(playlist, seed, controller)
     TouchDesigner plays the sequence and records the raw Motion JPEG movie (stage2.Stage.render, as F65/F67)
     the controls are saved           -> runs/neural_data/<id>_controls.npz (30 values a second)
-    the raw movie is compressed      -> Videos/thesis_stage2/neural/<id>.mp4 (central square, 540 px, H.264)
+    the raw movie is compressed      -> Videos/thesis_stage2/neural/<id>.mp4 (central square, 720 px, H.264, crf 18)
     the raw movie is deleted         (about 1 GB every 2 minutes)
 
 The recording starts with the first value of the sequence (reset and settle are not recorded), so the video
@@ -32,7 +32,7 @@ PLAN = S.HERE / "runs" / "neural_plan.json"
 DATA = S.HERE / "runs" / "neural_data"           # controls (small, in the project)
 OUT = S.VIDEOS / "neural"                         # videos (large, outside OneDrive)
 RAW = OUT / "raw"
-SIDE = 540                                        # pixels of the kept square video
+SIDE = 720                                        # pixels of the kept square video (the full central square)
 
 
 def final_video(row) -> object:
@@ -62,7 +62,7 @@ def compress(raw, out) -> None:
     part = out.with_suffix(".part.mp4")
     S.run_ffmpeg("-i", raw, "-vf", f"setpts=N/({S.TD_FPS}*TB),crop={side}:{side}:{x0}:{y0},"
                  f"scale={SIDE}:{SIDE}:flags=lanczos", "-r", S.TD_FPS, "-an", "-c:v", "libx264",
-                 "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", part)
+                 "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", part)
     part.replace(out)
 
 

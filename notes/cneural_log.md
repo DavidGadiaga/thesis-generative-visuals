@@ -84,8 +84,28 @@ a pre-registered evaluation.
   label conflict. Rows in a shuffled order, so a short night still holds every kind. Estimated 7.7 h.
 - Render night (neural/render_night.py): each row is played by TouchDesigner as in F65 / F67; the controls
   are saved (runs/neural_data/<id>_controls.npz, 30 values a second) and the raw Motion JPEG movie
-  (about 1 GB every 2 min) is compressed to the central square, 540 px, H.264 (Videos/thesis_stage2/
+  (about 1 GB every 2 min) is compressed to the full central square, 720 px, H.264 crf 18 as for F67 (540 px crf 20 looked grainy on the two test rows) (Videos/thesis_stage2/
   neural/<id>.mp4, written under a temporary name and renamed at the end) and deleted. The final video
   marks a row as done, so a stopped night resumes at the first missing row. The recording starts with the
   first value of the sequence, so video and controls are aligned. The nine qualities are measured in a
   separate pass, so they can be measured again if a measure changes.
+- First rows of the night (17 Dec): engine v2 confirmed in the running TouchDesigner (turb_lag present, amp
+  expression with the speed top and the slow bottom). Kept videos are about 300 MB each (about 35 GB for the
+  night). The remaining grain is the particles' own texture at TouchDesigner's 720-px render width, the same
+  in the F67 grids; it does not reach the measures (taken at 160 px). For the final videos a higher render
+  resolution can be tried separately, on the few clips shown.
+- Render night done (17-18 Dec, two runs: the computer switched off after 19 rows; the night resumed from
+  the first missing row as designed). 115 / 115 rows, every video as long as its row, 115 control files,
+  36 GB of video. TouchDesigner's speed varied between about 16 and 84 frames a second (steady at about
+  16-18 for most of the night), so the night took about 12 h instead of 4-8 h.
+- Measures (18 Dec, neural/measure_dataset.py): every video read at 10 frames a second and 160 px, the nine
+  qualities per frame (neural.descriptors.Meter), the controls taken one in three (30 -> 10 a second) at the
+  same instants; runs/neural_data/<id>_qualities.npz. 115 rows, 126,790 instants (about 3.5 h): random
+  60,000, A 17,150, B v1 16,640, C v1 16,470, C-multi v1 16,530. Missing values only at the start of each row
+  (motion 0.5 s, evolution 5 s).
+- First look (rank correlation of each control with each quality, same instant, all rows; not a test):
+  palette -> warmth +0.91 (the alignment holds), palette -> brightness +0.65 and density +0.62; density ->
+  motion +0.59, brightness +0.53; speed -> folds +0.52, motion +0.49; deformation -> folds +0.48, depth +0.47,
+  brightness -0.34; turbulence -> folds +0.36; opening at most +0.26 with any single control. Each quality
+  depends on several controls and on their history, which is what the model has to learn.
+- Step 3 closed.
