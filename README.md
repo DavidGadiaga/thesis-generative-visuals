@@ -8,6 +8,7 @@ Master's thesis · Politecnico di Milano · work in progress
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![TouchDesigner](https://img.shields.io/badge/TouchDesigner-particles-1f1f1f)
 ![OSC](https://img.shields.io/badge/protocol-OSC-e07a1f)
+![PyTorch](https://img.shields.io/badge/PyTorch-deep%20learning-EE4C2C?logo=pytorch&logoColor=white)
 ![Status](https://img.shields.io/badge/status-work%20in%20progress-c9a227)
 
 <img src="docs/media/hero.gif" width="650" alt="The particle artwork driven by an excited piano clip (left) and a calm one (right)">
@@ -111,6 +112,15 @@ crescents, spirals, vortices) rather than settle into one.
   After the blind tests a revised engine (v2) gives the colour more presence, lets the folds follow
   phrases rather than single notes, and slows calm passages down.
 
+- **A network learns what the viewer will see.** C-neural is a perceptual world model: from the last
+  5 s of controls it predicts nine qualities measured on the rendered frames (brightness, density,
+  warmth, folds, opening, depth, motion, jerk, evolution). The dataset is one night of renders (115
+  rows, about 3.5 hours: random sequences for coverage, the controllers' own playlists for realism).
+  Six architectures, each a different hypothesis on how the artwork works, are compared; a first
+  split already shows the gain over a linear model where history and thresholds matter (R² for jerk
+  0.07 → 0.48, evolution 0.28 → 0.69, mean 0.48 → 0.62), while opening and depth stay out of reach of
+  any network. The 5-fold cross-validation is running.
+
 | Before: cook rate 30 and a broken colour cache | After: the final engine |
 |---|---|
 | <img src="docs/media/engine_before.jpg" alt="Three moments of the same clip before the fix: always a circle with two bright points"> | <img src="docs/media/engine_after.jpg" alt="Three moments of the same clip after the fix: forms that open, fold and swirl"> |
@@ -137,6 +147,7 @@ other fields.
 |---|---|---|
 | **Real-time media systems** | TouchDesigner particle pipeline, GLSL shaders, OSC networking, frame-exact offline rendering, ffmpeg automation | live events, installations, VFX, game and XR pipelines |
 | **Signal processing and control** | noisy estimates turned into smooth but responsive control: filters, state machines with confirmation, step-response metrics (delay, rise, settling, overshoot) | robotics, IoT and sensor data, UX of adaptive interfaces |
+| **Deep learning for time series** | six architectures (MLP, temporal CNN, GRU / LSTM, Transformer, diagonal state space model) compared under grouped, stratified cross-validation with leakage control; a state space layer written both as a recurrence and as a convolution | forecasting, sensor and biosignal analytics, audio, surrogate models of simulators |
 | **AI agents and planning** | goal-driven agents with plans, a world model, a critic and episodic memory; a team of specialist agents coordinating through a shared state | agentic AI products, game AI, decision support |
 | **Music and affective computing** | valence / arousal model, features from piano MIDI (loudness, note onsets), online beat prediction, emotion decoded from visual parameters | music tech, recommendation, emotion-aware interfaces |
 | **Experimental design and statistics** | pre-registration, training vs held-out splits, ablations, paired bootstrap confidence intervals, non-inferiority margins, sensitivity analysis and Pareto fronts | data science, A/B testing, ML evaluation, applied research |
@@ -163,6 +174,17 @@ python -m evaluation.evaluate_emopia --quick                  # A vs B on real p
 python -m evaluation.evaluate_c_multi --split train --quick   # C vs C-multi on training songs
 ```
 
+C-neural (needs PyTorch and the rendered dataset in `runs/neural_data/`, not included):
+
+```bash
+python -m neural.dataset                      # rows, split and the five cross-validation folds
+python -m neural.baselines                    # mean and linear baselines
+python -m neural.model                        # the six networks: shapes, weights; SSM convolution = loop check
+python -m neural.train --model TemporalCNN    # one network on one split, with early stopping
+python -m neural.cv                           # 5-fold cross-validation of every network, 3 seeds
+python -m neural.cv --summary                 # R² per quality, spread over folds and seeds
+```
+
 ## Repository layout
 
 | Path | Content |
@@ -174,7 +196,7 @@ python -m evaluation.evaluate_c_multi --split train --quick   # C vs C-multi on 
 | `evaluation/` | offline evaluations on EMOPIA: `evaluate_*.py`, `compare_conditions.py`, `sensitivity_*.py`, `stats_holdout.py` |
 | `checks/` | focused checks and the blind visibility tests |
 | `blind_tests/` | frame-exact renders and the blind comparisons on music (`stage2.py`, `render_stage2.py`, `stage2_test.py`: pairs; `f67.py`: 2 × 2 grids); piano audio from the MIDI clips (`render_audio.py`, FluidSynth) |
-| `neural/` | C-neural: perceptual qualities measured on the renders, the render night, the dataset and the world model |
+| `neural/` | C-neural, the perceptual world model: the nine qualities measured on the frames (`descriptors.py`, eye-check strips in `strips.py`); the render night (`random_streams.py`, `dataset_plan.py`, `render_night.py`, `measure_dataset.py`); windows, split and folds (`dataset.py`); baselines (`baselines.py`); six networks (`model.py`); training (`train.py`) and cross-validation (`cv.py`) |
 | `tools/` | early manual tools: live runs, OSC control of single knobs, plots of clips and scenarios |
 | `touchdesigner/` | the artwork: `design2_thesis.toe`; `shaders/` (palette shader, v10 in use); `scripts/` run in the Textport (playback, engine v1 / v2 settings, network dump); `alternative designs/` (earlier designs, not used now); `touchdesigner_setup.md` |
 | `baselines/` | frozen snapshots of earlier evaluation states |
@@ -188,7 +210,9 @@ python -m evaluation.evaluate_c_multi --split train --quick   # C vs C-multi on 
 - [x] Final visual engine and frame-exact rendering
 - [x] Blind comparisons of the controllers on music: one after the other, then side by side
 - [x] Artistic analysis closed: [results, in Italian](docs/analisi_artistica_design2.pdf)
-- [ ] Neural world model learned from rendered frames
+- [x] C-neural: nine perceptual qualities, checked by eye; a night of renders (115 rows) measured
+- [x] C-neural: six networks and a first comparison; cross-validation in progress
+- [ ] C-neural: tuning, uncertainty (ensembles), interpretation, then integration into C
 - [ ] Real emotion estimator and a study with viewers
 
 ## Data
