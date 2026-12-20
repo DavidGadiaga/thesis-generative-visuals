@@ -109,3 +109,171 @@ a pre-registered evaluation.
   brightness -0.34; turbulence -> folds +0.36; opening at most +0.26 with any single control. Each quality
   depends on several controls and on their history, which is what the model has to learn.
 - Step 3 closed.
+
+## Planned after step 5: a learned taste (20 Dec)
+- C-neural predicts what is seen; the choice stays with C's critic, whose rules can now be written on the
+  predicted qualities (a development move must change folds or opening visibly; upper bounds on density
+  and folds against "too full"; a lower bound against "empty"), drawn from the artistic analysis.
+- Next step, decided: learn the observer's preferences instead of writing them as rules. Pairwise
+  comparisons of short clips ("which do you prefer?") -> a preference model on the predicted qualities
+  (Bradley-Terry / learning-to-rank) -> a term of the critic's score. The same session can carry the
+  pairwise judgments planned for the known limits of the measures (opening, folds, depth).
+
+## Step 4: the model
+- Data (neural/dataset.py): each instant is one example, the last W instants of the five moving controls
+  (oldest first) -> the nine qualities at that instant, normalized with the training mean and std. Split by
+  rows, 20% of each kind to validation (seed 4): 93 training rows (98,190 examples at W = 50), 22 validation
+  rows (22,850). The first 5 s of each row drop out anyway (evolution needs 5 s of past), so W = 20 and 50
+  give the same examples; W = 100 loses 5 s more per row.
+- Baselines (neural/baselines.py, W = 50, R2 on validation; brightness, density, warmth, folds, opening,
+  depth, motion, jerk, evolution; mean of the nine):
+    mean           ~0 everywhere (-0.02 to 0.00)
+    linear now     0.85 0.71 0.90 0.45 0.08 0.33 0.47 0.01 0.17   mean 0.44
+    linear window  0.87 0.73 0.91 0.48 0.08 0.37 0.49 0.07 0.28   mean 0.48
+  Colour, brightness and density are set mostly by the current controls (R2 0.71-0.91 with no memory). Memory
+  helps, linearly, mostly evolution (0.17 -> 0.28) and jerk. Opening, jerk, evolution and depth stay low:
+  where the model has to earn its place. Part of it may be out of reach from the controls alone (the particle
+  field has its own state), and per-frame jerk is noisy: a jerk target averaged over about 1 s is an option.
+- Experimental plan for the model (20 Dec; the task is time series extrinsic regression, TSER: a multivariate
+  series of controls -> continuous qualities). All of it is planned; scope is cut only if time runs short.
+  1. Evaluation: 5-fold cross-validation by rows, stratified by kind; several seeds per model; mean +- std,
+     confidence intervals and a paired test between models on the same folds; the F67 renders used once, at
+     the end, with the chosen model and rules written beforehand.
+  2. Models: baselines (mean, linear now, linear window); MLP; temporal CNN (dilated 1-D convolutions);
+     GRU and LSTM; a small Transformer (positional encoding); a diagonal state space model (S4D-like, written
+     in plain PyTorch, the family of S4 / Mamba); xLSTM if it installs on the training machine. Mamba itself is
+     left out (its CUDA kernels are hard to install on Windows); time series foundation models (Chronos,
+     TimesFM) are forecasting models of the same series, cited as related work only.
+  3. Training: AdamW with weight decay, cosine learning-rate schedule, early stopping, gradient clipping;
+     hyperparameters searched with Optuna inside the cross-validation; several horizons (now, +1 s, +2 s);
+     jerk averaged over about 1 s.
+  4. Uncertainty: deep ensembles (spread of five seeds) or a quantile loss, so that C knows when not to trust a
+     prediction.
+  5. Interpretation: saliency / integrated gradients over time (which seconds of the past matter for each
+     quality: the memory of the artwork), permutation importance of each control, attention maps.
+  6. Data: learning curves (R2 against the number of training rows), training without the random sequences,
+     training on random only and testing on controllers (and the reverse).
+- Literature review of the plan (20 Dec; dossier and paper list in Thesis/Ricerca C-neural). Changes it led to:
+  1. Two strong non-deep baselines: gradient-boosted trees on the window, and MiniRocket features + ridge
+     regression (in the TSER benchmark, ROCKET is best overall but not distinguishable from tree ensembles
+     that ignore time order).
+  2. Nested validation: early stopping and Optuna use an inner validation split of the training rows only;
+     the same tuning budget for every model family (otherwise the comparison measures tuning effort).
+  3. Statistics with the row as the unit: out-of-fold predictions, error per row, Wilcoxon on paired rows,
+     bootstrap over rows (instants inside a row are not independent).
+  4. Uncertainty: ensemble of five networks with a mean + variance head (Gaussian NLL), checked for calibration.
+  5. Interpretation as a check against the known engine: permutation importance computed on the random rows
+     (controls independent by design), a memory curve by occluding the older part of the window, comparison
+     with the Lag time constants (0.5 s up / 1.5 s down), learned time constants of the SSM.
+  6. Horizons +1 s / +2 s are not needed for planning: the model uses controls only, so a planned sequence is
+     evaluated by applying it to windows that contain the planned controls. Kept as an optional analysis.
+  7. Optional noise ceiling: render 3-5 sequences twice and take R2 between the two measurements.
+  8. Step 5: compare predicted and measured qualities on the plans the planner actually chooses (choosing the
+     maximum of noisy predictions is biased upward).
+- Network architectures (20 Dec, neural/model.py). Six networks with one interface: input batch x W x 5 (the
+  five moving controls, oldest instant first), output batch x 9 (the normalized qualities). No activation on the
+  output: normalized targets are signed, and a sigmoid would bound them to 0..1. Each network embodies a
+  different hypothesis (inductive bias) on how the controls become the image, so the comparison is a way of
+  questioning the artwork, not only a search for the highest score. Sizes are kept comparable so that the
+  comparison is about the architecture, not the size; sizes are then tuned with the same budget for all.
+      network       weights   hypothesis
+      MLP            49,801   no temporal structure
+      TemporalCNN    21,033   local patterns, the same at every moment (a learned filter bank)
+      GRU            14,217   a state carried from instant to instant
+      LSTM           18,761   same, with a separate memory cell
+      Transformer    21,257   specific events anywhere in the window matter
+      SSM            24,073   a bank of first-order lags with learned time constants (the Lag CHOP)
+  MLP. The window flattened to 250 numbers, two hidden layers of 128 (ReLU, dropout 0.2), 9 outputs. It has no
+  notion of order or adjacency: instant 30 and instant 31 are two unrelated inputs, and the same event at
+  different positions of the window has to be learned separately. It is the control for the question "does
+  temporal structure matter?".
+  TemporalCNN. Four 1-D convolutions along time, kernel 5, dilations 1, 2, 4, 8, 32 channels, ReLU; padding
+  2 x dilation keeps the length at W. Receptive field 1 + 4 x (1 + 2 + 4 + 8) = 61 instants, more than the window.
+  The same filter slides over the whole window (weight sharing), so a pattern such as "speed is rising" is
+  recognized wherever it happens. Summary before the head: the features of the last instant (the present)
+  next to their mean over the window (the last 5 s), then 64 -> 64 -> 9. The padding is symmetric, not
+  causal; there is no leakage from the future because the window ends at t: only a boundary effect (zeros).
+  Conv1d expects batch x channels x time, so the window is transposed; a reshape would give the right shape
+  with scrambled content, a silent error.
+  GRU / LSTM. One recurrent layer, hidden state of 64 numbers, read from the oldest instant to the newest;
+  gates are learned values between 0 and 1 that decide how much of the old state to keep and how much new
+  input to write (analogous to a lag that decides how fast to follow). The state after the last instant goes
+  to the head (dropout, linear). The batch-first layout must be declared: with the default (time first) the
+  windows of a batch would be read as successive instants, again with no error. Live, the state can be
+  updated one instant at a time without reading the whole window again (streaming).
+  Transformer. Every instant becomes a token (linear 5 -> 32) plus a learned positional vector (one per
+  position, shared by all windows, initialized at 0.02 x N(0,1)); two encoder layers (self-attention with 4
+  heads of 8 dimensions, feed-forward 64, dropout 0.1, residual connections and layer normalization inside);
+  summary last + mean (time is axis 1 here, axis 2 in the CNN); head 64 -> 32 -> 9. In self-attention each
+  instant compares its query with the keys of all instants, turns the scores into weights that sum to 1
+  (softmax) and averages the values: an instant can look directly at any other ("a jump of turbulence 3 s
+  ago"). Attention alone ignores order: without positional vectors, shuffling the 49 past instants (keeping
+  the last) changed the output by about 1e-7; with them it changes.
+  SSM. A diagonal state space model with real values (the S4D-Real variant of S4D). In each layer every
+  channel feeds 16 first-order lags in parallel:
+      x <- a * x + (1 - a) * B * u,   y = sum(C * x) + D * u,   a = exp(-dt / tau),  dt = 0.1 s
+  which is the Lag CHOP formula, and the exact (zero-order hold) discretization of tau * dx/dt = -x + B * u.
+  The time constants start log-spaced from 0.1 s to 10 s and are learned as log(tau): tau stays positive and
+  a stays between 0 and 1, so the layer is stable by construction. Comparing fast and slow lags of the same
+  signal tells its recent history (0.3 s after a jump a 0.15-s lag is at 0.88 and a 1-s lag at 0.27; 3 s
+  later both are near 1). The initial state is the steady state at the first value of the window
+  (x = B * u_0), because the window is cut from a longer video: starting from zero would make slow lags encode
+  the time since the start of the window (a 10-s lag reaches only 39% in 5 s). Block: SSM -> GELU -> linear
+  mixing of the channels (the lags work channel by channel) -> dropout -> residual -> layer normalization; two
+  blocks after a linear embedding 5 -> 64; summary last + mean; head 128 -> 64 -> 9. Check: with tau = 1.5 s
+  the step response reaches 0.632 after 1.5 s. The learned time constants can be read after training
+  (time_constants) and compared with the Lag CHOP of the artwork (0.5 s up, 1.5 s down). Computed here with a
+  plain loop over the 50 instants; S4 computes the same output as one long convolution, faster, if needed.
+  Diagonal versus general SSM: a general state matrix A (16 x 16 per channel) couples every state with every
+  other; a diagonal one leaves independent lags (16 numbers per channel), simple to keep stable and readable
+  in seconds. S4D and DSS show that diagonal models perform close to the full S4. Complex diagonal values (S4D)
+  allow oscillations; real ones only decays, coherent with an engine made of lags, not oscillators. In the
+  code, DiagonalSSM is one layer (one bank of lags) and SSM the whole network with two such layers.
+  Shared components: residual connections (a block learns a correction added to its input, so a useless block
+  can stay close to the identity and the training signal crosses the network more easily; He et al. 2016),
+  layer normalization (Ba et al. 2016), GELU (Hendrycks and Gimpel 2016), dropout.
+- First trained network (20 Dec, neural/train.py version 1: one split; rows fit 79 / stop 14 / test 22; the
+  normalization from the fit rows; AdamW 1e-3, cosine over at most 100 epochs, batch 512, patience 10, clipping
+  at 1.0; seed 0; GPU). TemporalCNN stopped at epoch 60 (best 50), 3.6 min. R2 on the 22 test rows:
+                    bright  density  warmth  folds  opening  depth  motion  jerk  evolution   mean
+    TemporalCNN      0.91    0.77     0.96   0.58    0.08    0.35   0.73   0.48    0.69      0.62
+    linear window    0.87    0.73     0.91   0.48    0.08    0.37   0.49   0.07    0.28      0.48
+  The gain is in the qualities of movement: jerk 0.07 -> 0.48, evolution 0.28 -> 0.69, motion 0.49 -> 0.73;
+  folds +0.10. Opening (0.08) and depth (about 0.36) do not move: either they are not set by the controls of the
+  last 5 s (state of the particle field, longer memory), or their measurement is noisy; the noise ceiling and
+  the window sweep (W = 100) can tell which. Training curve: the error on the fit rows kept falling, the error on
+  the stop rows flattened from about epoch 30 (mild overfitting, handled by early stopping). Clipping was active
+  in about a third of the batches: to check in version 2. One split and one seed: differences of a few
+  hundredths are within the noise until the cross-validation.
+- First comparison of the six networks (20 Dec, train.py version 1, same split, seed 0, default settings for all,
+  R2 on the 22 test rows; minutes on the GPU; best epoch):
+                    bright  density  warmth  folds  opening  depth  motion  jerk  evolution   mean   min  best
+    TemporalCNN      0.91    0.77     0.96   0.58    0.08    0.35   0.73   0.48    0.69      0.62   3.6   50
+    Transformer      0.91    0.78     0.97   0.59    0.10    0.36   0.72   0.44    0.71      0.62   1.8   21
+    SSM              0.92    0.78     0.97   0.58    0.06    0.38   0.70   0.42    0.71      0.61  27.9   22
+    MLP              0.91    0.77     0.96   0.57    0.08    0.37   0.73   0.24    0.69      0.59   1.1   89
+    GRU              0.91    0.78     0.96   0.57    0.09    0.37   0.67   0.08    0.66      0.56   0.5   19
+    LSTM             0.90    0.77     0.96   0.56    0.05    0.34   0.62   0.05    0.64      0.54   0.4   15
+    linear window    0.87    0.73     0.91   0.48    0.08    0.37   0.49   0.07    0.28      0.48
+  1. Every network beats the linear baseline. Most of the gain is the non-linearity itself: the MLP, with no
+     temporal structure, already reaches evolution 0.69 and motion 0.73.
+  2. The networks differ almost only in jerk: 0.42-0.48 for the three that can spot a short event at a precise
+     moment of the window (convolution, attention, fast lags), 0.24 for the MLP, 0.05-0.08 for GRU and LSTM. The
+     other qualities agree within a few hundredths, which one split cannot separate from chance.
+  3. GRU and LSTM stopped early (best epochs 15-19): the error on the stop rows rose while the fit error kept
+     falling. With default settings they may be poorly tuned rather than unable: the cross-validation and the
+     same hyperparameter budget for all will say.
+  4. Opening and depth stay where the linear baseline was for every architecture: the limit is the information
+     (the controls of the last 5 s, or the measurement), not the network.
+  5. The SSM written as a loop over the 50 instants takes 40-80 s per epoch (28 min in all), about 15 times the
+     others: it must be rewritten as a convolution (same output) before the cross-validation.
+  6. Clipping was active in a third of the batches for the TemporalCNN and the Transformer late in training,
+     almost never for the GRU and the SSM.
+- SSM as a convolution (20 Dec). The lag layer is linear, so its output is the input convolved with its impulse
+  response, K[l] = sum over the lags of C (1 - a) B a^l (how much an input l instants ago still counts), plus the
+  steady starting state fading away (sum of C B a^(t+1), times the first input) and the direct path D. The
+  convolution is written as a lower-triangular matrix T[t, s] = K[t - s] for s <= t (a lag cannot feel the
+  future) and applied with one einsum. Same output as the loop (largest difference about 2e-7, checked by
+  python -m neural.model); same training run to four decimals; 2-2.5 s per epoch instead of 40-80 s (1.3 min
+  instead of 28). Two faces of one model, as in S4: the convolution for training (all instants in parallel), the
+  loop for live use (one instant at a time, as the controls arrive).

@@ -22,10 +22,6 @@ KINDS = ("A", "B v1", "C v1", "C-multi v1", "random")
 VAL_SHARE, SPLIT_SEED = 0.2, 4
 
 
-def blank(name: str):
-    raise NotImplementedError(f"buco {name} da riempire")     # TEMPORANEO: sparisce quando riempi i buchi
-
-
 def load_rows() -> tuple:
     """([{'id', 'controller', 'x': T x 5 controls, 'q': T x 9 qualities}, ...], the 9 quality names)."""
     rows, names = [], None
@@ -51,8 +47,27 @@ def split_rows(rows: list, share: float = VAL_SHARE, seed: int = SPLIT_SEED) -> 
         #             train += group[n_val:]
         #     (b) dentro ogni riga:  l'80% iniziale degli istanti in training, il 20% finale in validazione
         #             (si spezza ogni riga in due pezzi e ogni pezzo va da una parte)
-        blank("A")
+        train += group[n_val:]
+        val += group[:n_val]
     return train, val
+
+
+def kfold_rows(rows: list, k: int = 5, seed: int = SPLIT_SEED) -> list:
+    """k folds of rows for the cross-validation: every kind is shuffled and dealt out like cards, so that every
+    fold gets its share of every kind (and the folds have about the same size)."""
+    rng = random.Random(seed)
+    folds = [[] for _ in range(k)]
+    n = 0                                           # one counter across the kinds: the leftovers do not pile up
+    for kind in KINDS:
+        group = [r for r in rows if r["controller"] == kind]
+        rng.shuffle(group)
+        for r in group:
+            # [D] In quale fold va questa riga?
+            #     (a) distribuite come carte, una per fold a turno:   folds[n % k].append(r)
+            #     (b) ogni tipo in un fold tutto suo:                  folds[KINDS.index(kind)].append(r)
+            folds[n % k].append(r)
+            n += 1
+    return folds
 
 
 def windows(rows: list, W: int) -> tuple:
@@ -66,7 +81,7 @@ def windows(rows: list, W: int) -> tuple:
             # [B] Quale finestra di controlli dà la previsione all'istante t?
             #     (a) il passato fino a t compreso:   x[t - W + 1 : t + 1]
             #     (b) da t in avanti:                 x[t : t + W]
-            window = blank("B")
+            window = x[t - W + 1 : t + 1]
             Xs.append(window)
             Ys.append(q[t])
     return np.stack(Xs), np.stack(Ys)
@@ -78,7 +93,7 @@ def norm_stats(Y_train: np.ndarray, *Y_others) -> tuple:
     #     (a) solo il training:      return Y_train.mean(0), Y_train.std(0)
     #     (b) tutti i dati insieme:  Y_all = np.concatenate([Y_train, *Y_others])
     #                                return Y_all.mean(0), Y_all.std(0)
-    return blank("C")
+    return Y_train.mean(0), Y_train.std(0)
 
 
 def get_data(W: int) -> dict:
@@ -101,6 +116,12 @@ def main() -> None:
         print(f"  {kind:11s} train {sum(r['controller'] == kind for r in train):2d}  "
               f"val {sum(r['controller'] == kind for r in val):2d}")
     print(f"qualities: {', '.join(names)}")
+    folds = kfold_rows(rows)
+    print("cross-validation folds:")
+    for f, fold in enumerate(folds):
+        print(f"  fold {f}: {len(fold):3d} rows  " + "  ".join(
+            f"{kind} {sum(r['controller'] == kind for r in fold)}" for kind in KINDS))
+    assert sorted(r["id"] for fold in folds for r in fold) == sorted(r["id"] for r in rows), "a row lost or doubled"
     for W in (20, 50, 100):
         Xtr, Ytr = windows(train, W)
         Xva, Yva = windows(val, W)
