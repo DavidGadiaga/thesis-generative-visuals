@@ -39,11 +39,11 @@ BATCH, MAX_EPOCHS, PATIENCE, CLIP = 512, 100, 10, 1.0
 MODELS = ("MLP", "TemporalCNN", "GRU", "LSTM", "Transformer", "SSM")
 
 
-def make_model(name: str, W: int) -> nn.Module:
-    """A new network with random weights, from its name."""
-    makers = {"MLP": lambda: M.MLP(W), "TemporalCNN": M.TemporalCNN,
-              "GRU": lambda: M.Recurrent("gru"), "LSTM": lambda: M.Recurrent("lstm"),
-              "Transformer": lambda: M.Transformer(W), "SSM": M.SSM}
+def make_model(name: str, W: int, **hp) -> nn.Module:
+    """A new network with random weights, from its name; hp: its sizes and dropout (the defaults if empty)."""
+    makers = {"MLP": lambda: M.MLP(W, **hp), "TemporalCNN": lambda: M.TemporalCNN(**hp),
+              "GRU": lambda: M.Recurrent("gru", **hp), "LSTM": lambda: M.Recurrent("lstm", **hp),
+              "Transformer": lambda: M.Transformer(W, **hp), "SSM": lambda: M.SSM(**hp)}
     return makers[name]()
 
 
@@ -58,20 +58,23 @@ def predict(model: nn.Module, X: np.ndarray, device: str, batch: int = 4096) -> 
 
 
 def train_model(model: nn.Module, Xfit, Yfit, Xstop, Ystop, device: str, lr: float = 1e-3,
-                weight_decay: float = 1e-4, seed: int = 0, verbose: bool = True) -> tuple:
-    """Trains the network on the fit windows, stops on the stop windows. (best model, history, best epoch)"""
+                weight_decay: float = 1e-4, seed: int = 0, verbose: bool = True,
+                max_epochs: int = MAX_EPOCHS, report=None) -> tuple:
+    """Trains the network on the fit windows, stops on the stop windows. (best model, history, best epoch)
+    report(epoch, fit_loss, stop_loss), if given, is called after every epoch (the tuning uses it to stop
+    hopeless trials early)."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(device)
     Xf = torch.from_numpy(Xfit).to(device)                  # all fit windows on the GPU at once (about 80 MB)
     Yf = torch.from_numpy(Yfit).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=MAX_EPOCHS)   # lr: from lr to 0 in MAX_EPOCHS
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max_epochs)   # lr: from lr to 0 in max_epochs
     loss_fn = nn.MSELoss()
     best = {"loss": float("inf"), "epoch": -1, "state": None}
     history = []
 
-    for epoch in range(MAX_EPOCHS):
+    for epoch in range(max_epochs):
         t0 = time.time()
         # [A] Il dropout deve essere acceso mentre la rete impara. Alla fine di ogni epoca predict() lo spegne
         #     (model.eval()). Cosa scrivi qui, all'inizio di ogni epoca?
@@ -116,6 +119,8 @@ def train_model(model: nn.Module, Xfit, Yfit, Xstop, Ystop, device: str, lr: flo
         if verbose:
             print(f"epoch {epoch:3d}  fit {h['fit']:.4f}  stop {stop_loss:.4f}  lr {h['lr']:.5f}  "
                   f"clipped {clipped:3d}  {h['seconds']:5.1f} s {'*' if improved else ''}", flush=True)
+        if report is not None:
+            report(epoch, h["fit"], stop_loss)
         # [E] Quando ti fermi? (l'errore sulle righe stop oscilla un po' per caso da un'epoca all'altra)
         #     (a) quando non migliora da PATIENCE epoche:   if epoch - best["epoch"] >= PATIENCE:
         #     (b) alla prima epoca che non migliora:        if not improved:

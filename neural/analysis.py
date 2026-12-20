@@ -14,6 +14,7 @@ Why rows and not instants, why paired: see the research dossier, section 4.5.
 
     python -m neural.analysis                  # tables
     python -m neural.analysis --plots          # and the figures
+    python -m neural.analysis --tuned          # the same for the tuned networks (neural.tune)
 Needs scipy (pip install scipy) for the Wilcoxon test.
 """
 
@@ -23,7 +24,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from neural.cv import CV
+from neural.cv import CV, CV_TUNED
 from neural.dataset import HERE, KINDS, load_rows
 
 FIGURES = HERE / "runs" / "neural_results" / "figures"
@@ -31,17 +32,17 @@ N_BOOT, BOOT_SEED = 10_000, 0
 SPAN = 1200                                                    # instants shown in a figure: the first 120 s of the row
 
 
-def load_oof() -> tuple:
+def load_oof(folder=CV) -> tuple:
     """{model: list of P per seed}, Y, ids (row of every instant), names. Same instants in the same order for all."""
     preds, Y, ids, names = defaultdict(list), None, None, None
-    for f in sorted(CV.glob("*.npz")):
+    for f in sorted(folder.glob("*.npz")):
         z = np.load(f)
         model = f.stem.split("_seed")[0]
         if Y is None:
             Y, ids = z["Y"], z["ids"]
         assert (z["ids"] == ids).all(), f"{f.name}: instants in a different order"
         preds[model].append(z["P"])
-    names = json.loads((CV / "linear_window.json").read_text())["names"]
+    names = json.loads((folder / "linear_window.json").read_text())["names"]
     return dict(preds), Y, ids, names
 
 
@@ -85,8 +86,9 @@ def compare(Ea: np.ndarray, Eb: np.ndarray, rng: np.random.Generator) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--plots", action="store_true")
+    ap.add_argument("--tuned", action="store_true", help="the results of neural.tune instead of neural.cv")
     args = ap.parse_args()
-    preds, Y, ids, names = load_oof()
+    preds, Y, ids, names = load_oof(CV_TUNED if args.tuned else CV)
     scale = Y.var(0)                                           # variance of each quality over all rows
     rng = np.random.default_rng(BOOT_SEED)
 
@@ -123,10 +125,11 @@ def main() -> None:
         print(f"{m:18s}" + "".join(f"{errors[m][kinds == k].mean():12.3f}" for k in KINDS))
 
     if args.plots:
-        plot_rows(preds, Y, ids, names, [best, "linear_window"], kind_of)
+        plot_rows(preds, Y, ids, names, [best, "linear_window"], kind_of, "_tuned" if args.tuned else "")
 
 
-def plot_rows(preds: dict, Y: np.ndarray, ids: np.ndarray, names: list, models: list, kind_of: dict) -> None:
+def plot_rows(preds: dict, Y: np.ndarray, ids: np.ndarray, names: list, models: list, kind_of: dict,
+              tag: str = "") -> None:
     """Measured and predicted qualities over time, on one row of every kind."""
     import matplotlib
     matplotlib.use("Agg")
@@ -149,7 +152,7 @@ def plot_rows(preds: dict, Y: np.ndarray, ids: np.ndarray, names: list, models: 
         axes[-1].set_xlabel("seconds")
         fig.suptitle(f"row {r} ({kind}): measured and predicted (out-of-fold)", fontsize=10)
         fig.tight_layout()
-        path = FIGURES / f"row_{r}.png"
+        path = FIGURES / f"row_{r}{tag}.png"
         fig.savefig(path, dpi=120)
         plt.close(fig)
         print(f"saved {path}")

@@ -50,14 +50,17 @@ def summary_features(X: np.ndarray) -> np.ndarray:
     return np.concatenate(feats, axis=1).astype(np.float32)
 
 
-def fit_lightgbm(d: dict, seed: int) -> tuple:
-    """(predictions on the test windows, mean number of trees)."""
+LGB_DEFAULT = {"n_estimators": 2000, "learning_rate": 0.05, "num_leaves": 31, "subsample": 0.8,
+               "subsample_freq": 1, "colsample_bytree": 0.8}
+
+
+def fit_lightgbm(d: dict, seed: int, predict_on: str = "Xte", **params) -> tuple:
+    """(predictions on the windows d[predict_on], mean number of trees); params replace LGB_DEFAULT values."""
     import lightgbm as lgb
-    Ffit, Fstop, Fte = (summary_features(d[k]) for k in ("Xfit", "Xstop", "Xte"))
-    P, trees = np.empty_like(d["Yte"]), []
+    Ffit, Fstop, Fte = (summary_features(d[k]) for k in ("Xfit", "Xstop", predict_on))
+    P, trees = np.empty((len(Fte), d["Yfit"].shape[1]), np.float32), []
     for q in range(d["Yfit"].shape[1]):                         # LightGBM predicts one number: one model per quality
-        model = lgb.LGBMRegressor(n_estimators=2000, learning_rate=0.05, num_leaves=31, subsample=0.8,
-                                  subsample_freq=1, colsample_bytree=0.8, random_state=seed, verbose=-1)
+        model = lgb.LGBMRegressor(**{**LGB_DEFAULT, **params}, random_state=seed, verbose=-1)
         yfit, ystop = np.ascontiguousarray(d["Yfit"][:, q]), np.ascontiguousarray(d["Ystop"][:, q])
         # [A] LightGBM aggiunge alberi finche' l'errore su un insieme di controllo migliora (early stopping).
         #     Quale insieme?

@@ -17,6 +17,7 @@ A network and seed already saved is skipped: the script can be stopped and start
     python -m neural.cv                          # all six networks, seeds 0 1 2 (about 2-3 hours on the GPU)
     python -m neural.cv --models SSM GRU --seeds 0
     python -m neural.cv --summary                # the table: mean over folds and seeds, spread over folds and seeds
+    python -m neural.cv --summary --tuned        # the same table for the tuned networks (neural.tune)
 """
 
 import argparse
@@ -31,6 +32,7 @@ from neural.dataset import HERE, kfold_rows, load_rows, norm_stats, split_rows, 
 from neural.train import MODELS, STOP_SEED, STOP_SHARE, make_model, predict, train_model
 
 CV = HERE / "runs" / "neural_results" / "cv"
+CV_TUNED = HERE / "runs" / "neural_results" / "cv_tuned"       # the same, with hyperparameters from neural.tune
 K, SEEDS, W = 5, (0, 1, 2), 50
 
 
@@ -111,10 +113,10 @@ def run_network(model_name: str, seed: int, folds: list, names: list, device: st
                                  "best_epochs": epochs, "minutes": minutes})
 
 
-def summary() -> None:
+def summary(folder=CV) -> None:
     """Mean R2 of every quality over folds and seeds; spread over folds (which rows) and over seeds (chance)."""
     rows = []
-    for f in sorted(CV.glob("*.json")):
+    for f in sorted(folder.glob("*.json")):
         info = json.loads(f.read_text())
         rows.append((info["model"], info.get("seed", 0), np.array(info["r2"]), info["names"]))
     if not rows:
@@ -140,10 +142,11 @@ def main() -> None:
     ap.add_argument("--models", nargs="+", default=list(MODELS), choices=MODELS)
     ap.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--tuned", action="store_true", help="with --summary: the results of neural.tune")
     args = ap.parse_args()
     CV.mkdir(parents=True, exist_ok=True)
     if args.summary:
-        summary()
+        summary(CV_TUNED if args.tuned else CV)
         return
     device = "cuda" if torch.cuda.is_available() else "cpu"
     rows, names = load_rows()
