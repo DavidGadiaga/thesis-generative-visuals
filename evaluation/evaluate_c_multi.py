@@ -1,8 +1,8 @@
 """Evaluation E5: C-multi (team of specialists with complement negotiation) vs C-single (C v1).
 
-    python evaluate_c_multi.py --split train          # training songs (first)
-    python evaluate_c_multi.py --split heldout        # confirmation, run ONCE (val + test songs)
-    python evaluate_c_multi.py --split train --quick  # every 10th input, to check that it works
+    python -m evaluation.evaluate_c_multi --split train          # training songs (first)
+    python -m evaluation.evaluate_c_multi --split heldout        # confirmation, run ONCE (val + test songs)
+    python -m evaluation.evaluate_c_multi --split train --quick  # every 10th input, to check that it works
 
 RQ-C2: does a team of specialist agents, coordinating through a shared state, produce more varied yet
 coherent development than one central planner?
@@ -39,8 +39,8 @@ from collections import Counter
 from datetime import datetime
 
 import numpy as np
-import evaluate_c as E
-import evaluate_c_memory as EM
+from evaluation import evaluate_c as E
+from evaluation import evaluate_c_memory as EM
 from controllers.agentic.agent import C_MEMORY
 from controllers.agentic.team import C_MULTI, C_MULTI_NO_NEGOTIATION
 from sources.emopia import load_clips, official_split

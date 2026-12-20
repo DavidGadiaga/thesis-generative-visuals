@@ -4,12 +4,12 @@ Instead of sweeping smoothly in 6 s, the control jumps to 0, 0.5 and 1
 and stays at each value for a while (default 10 s). The other controls
 stay at 0.5 unless you fix them with name=value.
 
-    python step_control.py density                 # 0 -> 0.5 -> 1, 10 s each
-    python step_control.py density 15              # 15 s each
-    python step_control.py density 10 0 1          # only the values 0 and 1
-    python step_control.py speed 10 feedback=0     # test speed with no trails
+    python -m tools.step_control density                 # 0 -> 0.5 -> 1, 10 s each
+    python -m tools.step_control density 15              # 15 s each
+    python -m tools.step_control density 10 0 1          # only the values 0 and 1
+    python -m tools.step_control speed 10 feedback=0     # test speed with no trails
 
-To set a control once and leave it there:  python set_control.py density 0.8
+To set a control once and leave it there:  python -m tools.set_control density 0.8
 """
 
 import sys
@@ -21,7 +21,7 @@ from renderers import OSCRenderer
 
 def main() -> None:
     if len(sys.argv) < 2 or sys.argv[1] not in ACTION_NAMES:
-        sys.exit(f"Usage: python step_control.py <control> [seconds] [values...] [other=value ...]\n"
+        sys.exit(f"Usage: python -m tools.step_control <control> [seconds] [values...] [other=value ...]\n"
                  f"Controls: {list(ACTION_NAMES)}")
     name = sys.argv[1]
     rest = sys.argv[2:]

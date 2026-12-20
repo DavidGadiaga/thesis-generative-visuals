@@ -5,7 +5,7 @@ throwaway stand-ins, only to see data flow end to end:
 
     RampSource  ->  DemoController  ->  ConsoleRenderer
 
-Run:  python run_step1.py
+Run:  python -m tools.run_step1
 """
 
 from core import PerformanceFrame, VisualAction, PerformanceSource, Controller, Renderer

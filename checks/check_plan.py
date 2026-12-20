@@ -29,7 +29,7 @@ from controllers import B_V1, StatefulController
 from controllers.agentic.agent import C_BEAT, C_PLAN, CreativeAgentController
 from controllers.agentic.decoder import CONTROLS, decode_action, readable
 from core import Smoother, VisualAction
-from evaluate_emopia import frames_of
+from evaluation.evaluate_emopia import frames_of
 from sources.emopia import EmopiaSource, load_clips
 
 FPS = 30

@@ -16,7 +16,7 @@ Renders in Videos/thesis_stage2/speed/:
 
 from dataclasses import replace
 
-import stage2 as S
+from blind_tests import stage2 as S
 
 OUT = S.VIDEOS / "speed"
 RUNS = ((["Q1_e8NQ2NH0nc8_0"], 0.75), (["Q1_e8NQ2NH0nc8_0"], 0.5),

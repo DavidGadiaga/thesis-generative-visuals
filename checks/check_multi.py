@@ -21,7 +21,7 @@ from controllers.agentic.decoder import CONTROLS, DECODER
 from controllers.agentic.team import (AGENTS, C_MULTI, C_MULTI_NO_NEGOTIATION, IDX, TeamController,
                                       complements, unit)
 from checks.check_plan import DIARY_CLIP, run
-from evaluate_emopia import frames_of
+from evaluation.evaluate_emopia import frames_of
 from sources.emopia import EmopiaSource
 
 

@@ -26,8 +26,8 @@ from controllers.agentic.planner import candidates, intensity_size, neutral_part
 from controllers.agentic.world_model import WorldModel
 from checks.check_plan import DIARY_CLIP, run
 from core import VisualAction
-from evaluate_c_memory import aba_playlists, recall_distinct, sections
-from evaluate_emopia import frames_of
+from evaluation.evaluate_c_memory import aba_playlists, recall_distinct, sections
+from evaluation.evaluate_emopia import frames_of
 from sources.emopia import EmopiaSource
 
 FPS = 30

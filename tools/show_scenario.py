@@ -1,7 +1,7 @@
 """Look at a scenario before using it: prints valence and arousal once per second.
 
-    python show_scenario.py sudden
-    python show_scenario.py gradual --clean      # without the estimator noise
+    python -m tools.show_scenario sudden
+    python -m tools.show_scenario gradual --clean      # without the estimator noise
 
 No TouchDesigner needed. Each line shows where the emotion is on a -1 ... +1 bar:
 

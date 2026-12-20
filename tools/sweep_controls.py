@@ -9,8 +9,8 @@ at 0.5. Watch the image and note for each control:
 
 Run (with TouchDesigner open and listening on port 7000):
 
-    python sweep_controls.py              # all six controls
-    python sweep_controls.py turbulence   # only one
+    python -m tools.sweep_controls              # all six controls
+    python -m tools.sweep_controls turbulence   # only one
 """
 
 import math

@@ -1,7 +1,7 @@
 """Offline comparison of A, B (draft) and two delay-matched A_strong versions (Evaluation v1).
 
-    python compare_conditions.py                                # seeds 0-9 (development)
-    python compare_conditions.py --seeds 50 --first-seed 1000   # FINAL holdout seeds 1000-1049
+    python -m evaluation.compare_conditions                                # seeds 0-9 (development)
+    python -m evaluation.compare_conditions --seeds 50 --first-seed 1000   # FINAL holdout seeds 1000-1049
 
 No TouchDesigner and no waiting: the 60 s scenarios are simulated frame by frame
 (30 fps). Every condition goes through the same shared smoother. "A_strong" is A

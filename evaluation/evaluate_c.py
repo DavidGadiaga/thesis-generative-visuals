@@ -1,7 +1,7 @@
 """Evaluation E3: Condition C-4 (planning agent) on EMOPIA, with its ablations.
 
-    python evaluate_c.py            # all 1,019 steady clips + 246 transitions (~3 min on 21 cores)
-    python evaluate_c.py --quick    # small subset, to check that it works
+    python -m evaluation.evaluate_c            # all 1,019 steady clips + 246 transitions (~3 min on 21 cores)
+    python -m evaluation.evaluate_c --quick    # small subset, to check that it works
 
 Same simulated Part I (2 Hz, noise sd 0.1), same music, same seeds as Evaluation E1 (2000+ steady,
 3000+ transitions), so every condition sees exactly the same input in each run.
@@ -68,10 +68,10 @@ from controllers.agentic.agent import (C_BEAT, C_LAYERS, C_PLAN, C_PLAN_NAIVE_WM
 from controllers.agentic.beat import TOLERANCE
 from controllers.agentic.decoder import CONTROLS, DECODER, decode_action, readable
 from core import Smoother, VisualAction
-from evaluate_emopia import cross_song_pairs, frames_of, transition_metrics
+from evaluation.evaluate_emopia import cross_song_pairs, frames_of, transition_metrics
 from sources.emopia import EmopiaSource, load_clips, transition_pairs
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent.parent
 FPS = 30
 BOOT = 10_000
 CONDITIONS = ("B v1", "C-beat", "C-plan", "C-no-critic", "C-naive-wm")

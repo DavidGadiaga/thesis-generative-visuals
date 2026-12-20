@@ -20,7 +20,7 @@ import time
 from dataclasses import replace
 from datetime import datetime
 
-import stage2 as S
+from blind_tests import stage2 as S
 from checks.check_visibility import ask
 from core import VisualAction
 

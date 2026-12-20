@@ -1,10 +1,10 @@
 """Play a scenario live into TouchDesigner through a controller.
 
-    python run_live.py sudden              # controller A, sends to TouchDesigner
-    python run_live.py music               # scripted music, emotion fixed at 0
-    python run_live.py gradual --fps 30
-    python run_live.py stable --dry        # no OSC, just print and log
-    python run_live.py sudden --no-smooth  # ablation: controller output sent raw
+    python -m tools.run_live sudden              # controller A, sends to TouchDesigner
+    python -m tools.run_live music               # scripted music, emotion fixed at 0
+    python -m tools.run_live gradual --fps 30
+    python -m tools.run_live stable --dry        # no OSC, just print and log
+    python -m tools.run_live sudden --no-smooth  # ablation: controller output sent raw
 
 Every frame (default 30 per second):
     source -> controller (target) -> shared smoother -> six controls -> TouchDesigner (OSC)
@@ -48,7 +48,7 @@ def main() -> None:
         from renderers import OSCRenderer
         renderer = OSCRenderer()
 
-    runs = Path(__file__).resolve().parent / "runs"
+    runs = Path(__file__).resolve().parent.parent / "runs"
     runs.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     suffix = "_nosmooth" if args.no_smooth else ""

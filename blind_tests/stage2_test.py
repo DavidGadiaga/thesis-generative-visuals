@@ -1,9 +1,9 @@
 """Stage 2 (F65): the blind test on the rendered pairs (render_stage2.py first).
 
-    python stage2_test.py --block 1     # pairs a01-a10 (about 17 min)
-    python stage2_test.py --block 2     # pairs a11-a20 (about 17 min)
-    python stage2_test.py --block 3     # A-B-A pairs b01-b04 (about 16 min)
-    python stage2_test.py --summary     # ONLY after all three blocks: joins answers and truth
+    python -m blind_tests.stage2_test --block 1     # pairs a01-a10 (about 17 min)
+    python -m blind_tests.stage2_test --block 2     # pairs a11-a20 (about 17 min)
+    python -m blind_tests.stage2_test --block 3     # A-B-A pairs b01-b04 (about 16 min)
+    python -m blind_tests.stage2_test --summary     # ONLY after all three blocks: joins answers and truth
 
 Each pair is one video: the first version, 2 s of black, the second version, same music. Answer
 about the WHOLE behaviour (shape, colour, motion, how it develops with the music), not about single
@@ -18,8 +18,8 @@ import random
 from collections import Counter, defaultdict
 from datetime import datetime
 
-import render_stage2 as R
-import stage2 as S
+from blind_tests import render_stage2 as R
+from blind_tests import stage2 as S
 from checks.check_visibility import SEEN, ask
 from checks.check_visibility_render import player
 
@@ -39,7 +39,7 @@ def run_block(block: int, auto: bool) -> None:
     ps = [x for x in R.pairs() if x["block"] == block]
     missing = [x["pid"] for x in ps if not (R.OUT / f"{x['pid']}.mp4").exists()]
     if missing and not auto:
-        raise SystemExit(f"Mancano le coppie {missing}: prima  python render_stage2.py")
+        raise SystemExit(f"Mancano le coppie {missing}: prima  python -m blind_tests.render_stage2")
     play = (lambda f: None) if auto else player()
     rng = random.Random(block) if auto else None
     out = S.HERE / "runs" / f"stage2_{datetime.now():%Y%m%d_%H%M%S}_b{block}.csv"

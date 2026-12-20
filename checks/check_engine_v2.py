@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import stage2 as S  # noqa: E402
+from blind_tests import stage2 as S  # noqa: E402
 
 OUT = S.VIDEOS / "v2"
 LOOK = ("Q1_e8NQ2NH0nc8_0", "Q3_9Xg69XrVaYU_1", "Q3_JNzqL24ZcZ8_1")

@@ -2,11 +2,11 @@
 
 S2, one-at-a-time (OAT) sweep: change ONE BConfig parameter, keep the others at default,
 and see how responsiveness, stability, spikes, tracking and false alarms change.
-    python sensitivity_analysis.py            -> runs/sensitivity_oat_<date>_<time>.csv
+    python -m evaluation.sensitivity_analysis            -> runs/sensitivity_oat_<date>_<time>.csv
 
 S5, interaction (grid) sweep: EVERY combination of the values in GRID (other parameters at
 default), with more tuning seeds, to see how the important parameters work TOGETHER.
-    python sensitivity_analysis.py --grid     -> runs/sensitivity_grid_<date>_<time>.csv
+    python -m evaluation.sensitivity_analysis --grid     -> runs/sensitivity_grid_<date>_<time>.csv
 
 Uses TUNING seeds (100, 101, ...), separate from the TEST seeds 0-9 of compare_conditions.py,
 so parameters are not chosen on the same noise they are evaluated on.
@@ -19,7 +19,7 @@ import time
 from dataclasses import fields, replace
 from pathlib import Path
 
-from compare_conditions import run_condition
+from evaluation.compare_conditions import run_condition
 from controllers import BConfig, StatefulController
 
 TUNING_SEEDS = 5          # how many noise seeds per setting

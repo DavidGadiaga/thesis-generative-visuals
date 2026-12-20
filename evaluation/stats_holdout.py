@@ -1,7 +1,7 @@
 """Paired statistics on the FINAL holdout (seeds 1000-1049). No tuning: B v1 is frozen (F36, F37).
 
-    python stats_holdout.py                                   # per-seed metrics (~4 min) + statistics
-    python stats_holdout.py runs/holdout_perseed_<date>.csv   # statistics only, from the saved CSV
+    python -m evaluation.stats_holdout                                   # per-seed metrics (~4 min) + statistics
+    python -m evaluation.stats_holdout runs/holdout_perseed_<date>.csv   # statistics only, from the saved CSV
 
 Why paired: seed 1000 gives EXACTLY the same noise to every condition, so for each seed we take the
 difference (B v1 - B draft) and ask "for the same noise, how much did B v1 change the result?".
@@ -22,7 +22,7 @@ import sys
 import time
 from pathlib import Path
 
-from compare_conditions import a_strong_factors, measure, simulate, tau_for
+from evaluation.compare_conditions import a_strong_factors, measure, simulate, tau_for
 from controllers import B_V1, ReactiveController, StatefulController
 
 SEEDS = range(1000, 1050)          # FINAL holdout

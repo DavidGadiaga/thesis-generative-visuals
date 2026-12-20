@@ -1,7 +1,7 @@
 """F61: does C-multi v1.1 really lower identity? A larger TRAINING-ONLY A-B-A test, v1 vs v1.1.
 
-    python evaluate_identity_v11.py           # 1,200 new training playlists (~15-20 min with 21 workers)
-    python evaluate_identity_v11.py --quick   # every 10th playlist, to check that it works
+    python -m evaluation.evaluate_identity_v11           # 1,200 new training playlists (~15-20 min with 21 workers)
+    python -m evaluation.evaluate_identity_v11 --quick   # every 10th playlist, to check that it works
 
 Why: F60's Q5 could not show non-inferiority (identity v1.1 - v1 -0.008 [-0.027, +0.011]) because 120
 playlists were too few (CI half-width ~0.019 > margin 0.01). Before any mechanism is tested, establish
@@ -34,7 +34,7 @@ from datetime import datetime
 
 import numpy as np
 
-from evaluate_c_multi import E, EM          # registers C-multi (and C v1)
+from evaluation.evaluate_c_multi import E, EM          # registers C-multi (and C v1)
 from controllers.agentic.team import C_MULTI_V11
 from sources.emopia import load_clips
 

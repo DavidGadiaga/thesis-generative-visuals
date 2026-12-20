@@ -1,7 +1,7 @@
 """Evaluation E3b: confirmation of C-4.1 (C_LAYERS) on HELD-OUT songs only.
 
-    python evaluate_c_heldout.py --e3 runs/c4_eval_20261105_1908.csv     # the real run (val + test songs)
-    python evaluate_c_heldout.py --split train --quick                    # mechanics check, training songs
+    python -m evaluation.evaluate_c_heldout --e3 runs/c4_eval_20261105_1908.csv     # the real run (val + test songs)
+    python -m evaluation.evaluate_c_heldout --split train --quick                    # mechanics check, training songs
 
 WHY. E3 (evaluate_c.py) found C-plan's readability loss; its fix (two layers + RESOLVE + intensity
 budget 0.10, symmetric RELEASE, thesis_findings F52-F53) was chosen on TRAINING songs. The confirmation must come from songs
@@ -36,8 +36,8 @@ from datetime import datetime
 
 import numpy as np
 
-from evaluate_c import HERE, boot_ci, run_one
-from evaluate_emopia import cross_song_pairs
+from evaluation.evaluate_c import HERE, boot_ci, run_one
+from evaluation.evaluate_emopia import cross_song_pairs
 from sources.emopia import load_clips, official_split, transition_pairs
 
 CONDITIONS = ("B v1", "C-beat", "C-plan", "C-layers")

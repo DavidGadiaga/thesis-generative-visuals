@@ -1,7 +1,7 @@
 """Follow-up (F60): C-multi v1.1 (shared intensity layer) vs C-multi v1, on TRAINING songs only.
 
-    python evaluate_c_multi_v11.py           # every training input (steady clips + A-B-A playlists)
-    python evaluate_c_multi_v11.py --quick   # every 10th input, to check that it works
+    python -m evaluation.evaluate_c_multi_v11           # every training input (steady clips + A-B-A playlists)
+    python -m evaluation.evaluate_c_multi_v11 --quick   # every 10th input, to check that it works
 
 A follow-up engineering improvement, not a confirmation: v1.1 was designed after E5 from training
 results, so it is evaluated on training songs only. The held-out songs confirmed C-multi v1 (F59) and
@@ -37,8 +37,8 @@ from datetime import datetime
 
 import numpy as np
 
-import evaluate_c_multi as M                 # registers C v1 / C-multi and keeps each run's controller
-from evaluate_c_multi import E, EM
+from evaluation import evaluate_c_multi as M                 # registers C v1 / C-multi and keeps each run's controller
+from evaluation.evaluate_c_multi import E, EM
 from controllers.agentic.agent import CreativeAgentController
 from controllers.agentic.team import C_MULTI_V11, TeamController
 from sources.emopia import load_clips, official_split

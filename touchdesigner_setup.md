@@ -28,7 +28,7 @@ turns light blue (expression mode), then type it.
 ## Part A: receive the numbers (CHOPs)
 
 1. Add an **OSC In CHOP**. Set **Network Port** = `7000`.
-2. In a terminal, from the `thesis_part2` folder, run `python send_neutral.py`.
+2. In a terminal, from the `thesis_part2` folder, run `python -m tools.send_neutral`.
    Six channels should appear in the OSC In CHOP viewer.
    - Check their names. If they read `density`, `speed`, ... go on.
    - If they read `/density`, add a **Rename CHOP** after it with
@@ -89,8 +89,8 @@ Save the file as `step2_controls.toe` in the `thesis_part2` folder.
 With TouchDesigner open:
 
 ```
-python sweep_controls.py              # all six, 6 s each
-python sweep_controls.py feedback     # just one
+python -m tools.sweep_controls              # all six, 6 s each
+python -m tools.sweep_controls feedback     # just one
 ```
 
 For each control, write one line of notes:

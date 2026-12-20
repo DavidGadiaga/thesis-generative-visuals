@@ -36,10 +36,10 @@ from controllers.agentic.agent import C_LAYERS, C_MEMORY, CreativeAgentControlle
 from controllers.agentic.team import C_MULTI, C_MULTI_V11
 from controllers.reactive import ReactiveController
 from core import Smoother, VisualAction
-from evaluate_emopia import frames_of
+from evaluation.evaluate_emopia import frames_of
 from sources.emopia import EmopiaSource, load_clips, official_split
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent
 AUDIO = HERE / "data" / "stage2_audio"
 PLAY_FILE = HERE / "runs" / "stage2_play.tsv"     # read by TouchDesigner (play_exec)
 PLAY_OUT = HERE / "runs" / "stage2_play_out.txt"  # the movie TouchDesigner writes

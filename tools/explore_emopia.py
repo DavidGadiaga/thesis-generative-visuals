@@ -9,7 +9,7 @@ Answers, with the standard library only:
 
 Writes one row per clip to runs/emopia_clips.csv for the next step.
 
-    python explore_emopia.py
+    python -m tools.explore_emopia
 """
 
 import argparse
@@ -19,7 +19,7 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent.parent
 DEFAULT_ROOT = HERE / "data" / "EMOPIA_2.2" / "EMOPIA_2.2"
 
 # Russell quadrants -> sign of (valence, arousal)

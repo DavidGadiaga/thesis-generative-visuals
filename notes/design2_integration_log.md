@@ -443,3 +443,9 @@ controller side (scenarios + controller A).
   data/EMOPIA_2.2.zip (the dataset stays unpacked), runs/snaps (4 Dec snapshots; the images used are in
   docs/media), two empty F67 answer files from restarts; in Videos/thesis_stage2 the check, look, speed,
   v2 and deck_frames renders (kept: stage2, f66, f67, the stimuli of the tests).
+
+- 19 Dec, repository layout: the 28 scripts at the top level moved into packages: evaluation/ (evaluate_*,
+  compare_conditions, sensitivity_*, stats_holdout, plot_sensitivity), blind_tests/ (stage2, render_stage2,
+  stage2_test, f67, render_audio), tools/ (early manual tools). Imports, path roots (HERE) and the commands
+  in docstrings and README updated (python -m <package>.<script>); every module checked to import; the
+  TouchDesigner files stay at the top level for now. baselines/ keeps its frozen copies as they were.

@@ -1,7 +1,7 @@
 """Plots of the one-at-a-time sensitivity analysis of Condition B (S3).
 
-    python plot_sensitivity.py                       # newest runs/sensitivity_oat_*.csv
-    python plot_sensitivity.py runs/sensitivity_oat_20261102_0045.csv
+    python -m evaluation.plot_sensitivity                       # newest runs/sensitivity_oat_*.csv
+    python -m evaluation.plot_sensitivity runs/sensitivity_oat_20261102_0045.csv
 
 Writes two PNG figures next to the CSV, in runs/figures/:
   <csv name>_grid_main.png   rows = metrics, columns = the 5 main parameters
@@ -9,7 +9,7 @@ Writes two PNG figures next to the CSV, in runs/figures/:
   <csv name>_tradeoff.png    false alarms vs small real changes followed, one panel per main parameter
 Each panel is ONE parameter changed, all others at default (dotted line / ringed point = default).
 
-    python plot_sensitivity.py runs/sensitivity_grid_20261102_0122.csv
+    python -m evaluation.plot_sensitivity runs/sensitivity_grid_20261102_0122.csv
 For a GRID csv (S5/S6): prints the Pareto front (fewest false alarms vs most small real changes
 followed) with the guard-rail metrics, marks the knee, and writes <csv name>_pareto.png.
 Each metric has the SAME y-range in both grids, so the size of an effect can be compared

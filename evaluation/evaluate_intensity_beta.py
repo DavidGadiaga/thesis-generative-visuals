@@ -1,7 +1,7 @@
 """F64: a visible intensity direction, PURE_AROUSAL + beta * texture_motion, on TRAINING songs only.
 
-    python evaluate_intensity_beta.py           # every training input (steady clips + A-B-A playlists)
-    python evaluate_intensity_beta.py --quick   # every 10th input, to check that it works
+    python -m evaluation.evaluate_intensity_beta           # every training input (steady clips + A-B-A playlists)
+    python -m evaluation.evaluate_intensity_beta --quick   # every 10th input, to check that it works
 
 An engineering follow-up after the visual analysis (F62, F63), not a confirmation: it is evaluated on
 training songs only. The held-out songs are not used.
@@ -58,8 +58,8 @@ from datetime import datetime
 
 import numpy as np
 
-import evaluate_c_multi_v11 as V             # C v1 / C-multi v1.1, answered, the team's negotiation
-from evaluate_c_multi_v11 import E, EM, M
+from evaluation import evaluate_c_multi_v11 as V             # C v1 / C-multi v1.1, answered, the team's negotiation
+from evaluation.evaluate_c_multi_v11 import E, EM, M
 from controllers.agentic.agent import C_MEMORY, CreativeAgentController
 from controllers.agentic.decoder import CONTROLS, DECODER
 from controllers.agentic.planner import intensity_part

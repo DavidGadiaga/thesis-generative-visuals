@@ -1,9 +1,9 @@
 """Evaluation E1: A, B v1, A_strong@50 and A_strong@90 on EMOPIA (real piano MIDI, real labels).
 
-    python evaluate_emopia.py                 # main run, level 0.5: 1,019 clips + 246 transitions
-    python evaluate_emopia.py --level 0.3     # same runs, quadrants encoded as (+-0.3, +-0.3)
-    python evaluate_emopia.py --level 0.7
-    python evaluate_emopia.py --quick         # small subset, to check that it works
+    python -m evaluation.evaluate_emopia                 # main run, level 0.5: 1,019 clips + 246 transitions
+    python -m evaluation.evaluate_emopia --level 0.3     # same runs, quadrants encoded as (+-0.3, +-0.3)
+    python -m evaluation.evaluate_emopia --level 0.7
+    python -m evaluation.evaluate_emopia --quick         # small subset, to check that it works
 
 Runs in parallel on all CPU cores but one (--workers to change); results are identical to a
 serial run because every run has its own fixed seed.
@@ -47,12 +47,12 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from compare_conditions import FPS, a_strong_factors, ccc, ideal, tau_for
+from evaluation.compare_conditions import FPS, a_strong_factors, ccc, ideal, tau_for
 from controllers import B_V1, ReactiveController, StatefulController
 from core import Smoother, VisualAction
 from sources.emopia import SIGNS, EmopiaSource, load_clips, transition_pairs
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent.parent
 WARMUP = 5.0          # s excluded at the start of every clip (all controls start at 0.5)
 WINDOW = 10.0         # s after a boundary used for t50 and IAE10
 FOLLOW = 5.0          # s, "followed" if 50% is reached within this time

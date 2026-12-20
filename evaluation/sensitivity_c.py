@@ -1,7 +1,7 @@
 """Sensitivity of C v1 (C_MEMORY) to its ENGINEERING numbers - one at a time, TRAINING songs only.
 
-    python sensitivity_c.py              # 42 variants + C v1 on training songs (~30-45 min)
-    python sensitivity_c.py --quick      # every 10th input, to check that it works
+    python -m evaluation.sensitivity_c              # 42 variants + C v1 on training songs (~30-45 min)
+    python -m evaluation.sensitivity_c --quick      # every 10th input, to check that it works
 
 WHY. Most of C's numbers are engineering choices (weights, durations, amplitudes, thresholds). An
 examiner may ask "why 0.5?". This screening answers: do the CONCLUSIONS depend on these choices?
@@ -34,8 +34,8 @@ from datetime import datetime
 import numpy as np
 
 from controllers.agentic.agent import C_MEMORY
-from evaluate_c import CONFIGS, HERE, boot_ci, run_one
-from evaluate_c_memory import aba_playlists, run_long
+from evaluation.evaluate_c import CONFIGS, HERE, boot_ci, run_one
+from evaluation.evaluate_c_memory import aba_playlists, run_long
 from sources.emopia import load_clips, official_split
 
 DEFAULT = "C v1 (default)"

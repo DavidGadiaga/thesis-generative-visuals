@@ -15,7 +15,7 @@ import sys
 
 import numpy as np
 
-import evaluate_c_memory as EM
+from evaluation import evaluate_c_memory as EM
 from sources.emopia import load_clips
 
 clips = load_clips()

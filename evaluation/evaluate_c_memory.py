@@ -1,7 +1,7 @@
 """Evaluation E4: C-5 (episodic memory: RETURN + IDENTITY) on performances where the emotion RETURNS.
 
-    python evaluate_c_memory.py --split train          # choosing / checking (training songs)
-    python evaluate_c_memory.py --split heldout        # confirmation, run ONCE (val + test songs)
+    python -m evaluation.evaluate_c_memory --split train          # choosing / checking (training songs)
+    python -m evaluation.evaluate_c_memory --split heldout        # confirmation, run ONCE (val + test songs)
 
 WHY A NEW TEST SET. Memory acts only when an emotion comes back after a different one. A steady clip
 has one emotion: there C-memory is identical to C-layers (checked on training clips), so its guard
@@ -55,8 +55,8 @@ import numpy as np
 from controllers.agentic.agent import (C_IDENTITY_ONLY, C_MEMORY, C_RESET, C_RETURN_ONLY)
 from controllers.agentic.decoder import CONTROLS, decode_action, readable
 from controllers.agentic.planner import neutral_part
-from evaluate_c import CONFIGS, FPS, HERE, boot_ci, fast, run, vendi
-from evaluate_emopia import frames_of
+from evaluation.evaluate_c import CONFIGS, FPS, HERE, boot_ci, fast, run, vendi
+from evaluation.evaluate_emopia import frames_of
 from sources.emopia import EmopiaSource, load_clips, official_split
 
 CONFIGS.update({"C-memory": C_MEMORY, "C-return-only": C_RETURN_ONLY,

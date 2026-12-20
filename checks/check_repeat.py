@@ -15,7 +15,7 @@ import argparse
 
 import numpy as np
 
-import stage2 as S
+from blind_tests import stage2 as S
 
 CONDITION = "C-multi v1.1"
 CHECK = S.VIDEOS / "check"

@@ -150,17 +150,17 @@ other fields.
 pip install numpy matplotlib pretty_midi python-osc imageio-ffmpeg
 
 # no TouchDesigner, no dataset: a scripted 60 s scenario through B, controls printed and logged
-python run_live.py sudden --controller B1 --dry
+python -m tools.run_live sudden --controller B1 --dry
 
 # live: open design2_thesis.toe in TouchDesigner, then
-python run_live.py sudden --controller B1
+python -m tools.run_live sudden --controller B1
 ```
 
 With EMOPIA in place (see [Data](#data)):
 
 ```bash
-python evaluate_emopia.py --quick                  # A vs B on real piano music (small subset)
-python evaluate_c_multi.py --split train --quick   # C vs C-multi on training songs
+python -m evaluation.evaluate_emopia --quick                  # A vs B on real piano music (small subset)
+python -m evaluation.evaluate_c_multi --split train --quick   # C vs C-multi on training songs
 ```
 
 ## Repository layout
@@ -171,10 +171,11 @@ python evaluate_c_multi.py --split train --quick   # C vs C-multi on training so
 | `controllers/` | A (`reactive.py`), B (`stateful.py`), C and C-multi (`agentic/`) |
 | `sources/` | input streams: EMOPIA clips and scripted scenarios |
 | `renderers/` | OSC output to TouchDesigner |
-| `evaluate_*.py`, `compare_conditions.py`, `sensitivity_*.py`, `stats_holdout.py` | offline evaluations |
+| `evaluation/` | offline evaluations on EMOPIA: `evaluate_*.py`, `compare_conditions.py`, `sensitivity_*.py`, `stats_holdout.py` |
 | `checks/` | focused checks and the blind visibility tests |
-| `stage2.py`, `render_stage2.py`, `stage2_test.py`, `f67.py` | frame-exact renders and the blind comparisons on music (pairs, 2 × 2 grids) |
-| `render_audio.py` | piano audio from the MIDI clips (FluidSynth) |
+| `blind_tests/` | frame-exact renders and the blind comparisons on music (`stage2.py`, `render_stage2.py`, `stage2_test.py`: pairs; `f67.py`: 2 × 2 grids); piano audio from the MIDI clips (`render_audio.py`, FluidSynth) |
+| `neural/` | C-neural: perceptual qualities measured on the renders, the render night, the dataset and the world model |
+| `tools/` | early manual tools: live runs, OSC control of single knobs, plots of clips and scenarios |
 | `td/` | scripts run in the TouchDesigner Textport (playback, engine v1 / v2 settings, network dump) |
 | `design2_thesis.toe`, `palette_hue*.glsl` | the artwork in TouchDesigner and its palette shader |
 | `touchdesigner alternative designs/` | earlier TouchDesigner designs, not used now |

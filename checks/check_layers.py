@@ -23,7 +23,7 @@ from controllers.agentic.decoder import DECODER, NEUTRAL, PURE_AROUSAL
 from controllers.agentic.planner import (PlannerConfig, candidates, choose_goal, intensity_part,
                                          intensity_size, neutral_part)
 from checks.check_plan import DIARY_CLIP, run
-from evaluate_emopia import frames_of
+from evaluation.evaluate_emopia import frames_of
 from sources.emopia import EmopiaSource
 
 FPS = 30

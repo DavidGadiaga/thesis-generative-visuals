@@ -1,7 +1,7 @@
 """Stage 2 (F65): render every version and assemble the blind pairs.
 
-    python render_stage2.py            # everything (about 2 h; resumes where it stopped)
-    python render_stage2.py --check    # list what is done / missing, render nothing
+    python -m blind_tests.render_stage2            # everything (about 2 h; resumes where it stopped)
+    python -m blind_tests.render_stage2 --check    # list what is done / missing, render nothing
 
 The plan is stage2.plan() (seed 65, training songs only, no song used twice). For every pair both
 versions are rendered by TouchDesigner on the final engine (td/setup_playback.py + td/speed_top.py:
@@ -21,7 +21,7 @@ import csv
 import time
 from datetime import timedelta
 
-import stage2 as S
+from blind_tests import stage2 as S
 
 OUT = S.VIDEOS / "stage2"
 RAW = OUT / "raw"

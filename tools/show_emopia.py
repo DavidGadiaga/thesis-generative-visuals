@@ -1,9 +1,9 @@
 """Look at an EMOPIA playlist before using it: what the controllers will receive.
 
-    python show_emopia.py                       # first natural (back-to-back) transition
-    python show_emopia.py --kind same_song --index 3
-    python show_emopia.py --clips Q4_1Qc15G0ZHIg_0 Q1_1Qc15G0ZHIg_1
-    python show_emopia.py --list                # how many pairs of each kind
+    python -m tools.show_emopia                       # first natural (back-to-back) transition
+    python -m tools.show_emopia --kind same_song --index 3
+    python -m tools.show_emopia --clips Q4_1Qc15G0ZHIg_0 Q1_1Qc15G0ZHIg_1
+    python -m tools.show_emopia --list                # how many pairs of each kind
 
 Four panels, dashed line = clip boundary (the labelled emotion may change there):
   valence, arousal   true emotion (our quadrant encoding) and the noisy 2 Hz "Part I" input
@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 from sources.emopia import EmopiaSource, transition_pairs
 
 FPS = 30
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent.parent
 QUADRANT_NAME = {"1": "Q1 happy/excited", "2": "Q2 tense/angry",
                  "3": "Q3 sad/calm", "4": "Q4 serene/relaxed"}
 

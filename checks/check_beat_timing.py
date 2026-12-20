@@ -29,7 +29,7 @@ from controllers import B_V1, StatefulController
 from controllers.agentic.agent import C_BEAT, CreativeAgentController
 from controllers.agentic.beat import TOLERANCE
 from core import Smoother, VisualAction
-from evaluate_emopia import cross_song_pairs, frames_of, steady_metrics, transition_metrics
+from evaluation.evaluate_emopia import cross_song_pairs, frames_of, steady_metrics, transition_metrics
 from sources.emopia import EmopiaSource, load_clips, official_split, transition_pairs
 
 

@@ -20,8 +20,8 @@ from controllers.agentic.decoder import DECODER
 from controllers.agentic.planner import intensity_part, neutral_part
 from controllers.agentic.team import C_MULTI_V11, TeamController
 from checks.check_plan import DIARY_CLIP, run
-from evaluate_c_memory import aba_playlists
-from evaluate_emopia import frames_of
+from evaluation.evaluate_c_memory import aba_playlists
+from evaluation.evaluate_emopia import frames_of
 from sources.emopia import EmopiaSource, load_clips, official_split
 
 seen = {"moves": 0, "changed": 0, "busy": Counter()}

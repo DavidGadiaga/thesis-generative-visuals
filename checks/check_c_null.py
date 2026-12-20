@@ -10,11 +10,11 @@ B's HOLD/TRACK modes must be identical too. Checked on:
 Any difference > 0 means the skeleton changed something it should not.
 """
 
-from compare_conditions import simulate
+from evaluation.compare_conditions import simulate
 from controllers import B_V1, StatefulController
 from controllers.agentic.agent import C_NULL, CreativeAgentController
 from core import ACTION_NAMES, VisualAction
-from evaluate_emopia import drive, frames_of
+from evaluation.evaluate_emopia import drive, frames_of
 from sources import SCENARIOS
 from sources.emopia import EmopiaSource, load_clips, transition_pairs
 

@@ -15,8 +15,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import render_stage2 as R  # noqa: E402
-import stage2 as S  # noqa: E402
+from blind_tests import render_stage2 as R  # noqa: E402
+from blind_tests import stage2 as S  # noqa: E402
 
 OUT = S.VIDEOS / "v2"
 PIDS = ("b02", "b04")

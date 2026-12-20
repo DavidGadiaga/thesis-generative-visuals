@@ -18,7 +18,7 @@ import numpy as np
 from controllers import B_V1, ReactiveController, StatefulController
 from controllers.agentic.decoder import (BASE, CONTROLS, DECODER, M, MUSIC, NEUTRAL, PURE_AROUSAL,
                                          PURE_VALENCE, decode, decode_action, readable, _controls)
-from evaluate_emopia import drive, frames_of
+from evaluation.evaluate_emopia import drive, frames_of
 from sources.emopia import EmopiaSource, load_clips
 
 np.set_printoptions(precision=3, suppress=True)

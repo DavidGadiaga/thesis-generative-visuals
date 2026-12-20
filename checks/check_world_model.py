@@ -25,7 +25,7 @@ from controllers.agentic.plan import Plan
 from controllers.agentic.world_model import WorldModel
 from controllers.reactive import ReactiveController
 from core import PerformanceFrame, Smoother, VisualAction
-from evaluate_emopia import frames_of
+from evaluation.evaluate_emopia import frames_of
 from sources.emopia import EmopiaSource, load_clips
 
 np.set_printoptions(precision=3, suppress=True)

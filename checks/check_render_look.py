@@ -14,7 +14,7 @@ Needs td/setup_playback.py (version 2) in TouchDesigner and pip install imageio-
 
 from dataclasses import replace
 
-import stage2 as S
+from blind_tests import stage2 as S
 
 LOOK = S.VIDEOS / "look"
 RUNS = ((["Q1_e8NQ2NH0nc8_0"], "B v1", 0.5), (["Q1_e8NQ2NH0nc8_0"], "B v1", 1.0),

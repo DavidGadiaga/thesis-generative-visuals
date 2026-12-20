@@ -25,7 +25,7 @@ from datetime import timedelta
 
 import numpy as np
 
-import stage2 as S
+from blind_tests import stage2 as S
 from neural.random_streams import make_random_stream
 
 PLAN = S.HERE / "runs" / "neural_plan.json"

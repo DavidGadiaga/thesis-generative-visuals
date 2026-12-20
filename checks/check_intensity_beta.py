@@ -66,8 +66,8 @@ def on_songs():
     print("4. Training songs, C v1 with beta 1.0: temporary layer at the end of each RESOLVE; memory")
     from dataclasses import replace
     import re
-    import evaluate_c as E
-    import evaluate_c_memory as EM
+    from evaluation import evaluate_c as E
+    from evaluation import evaluate_c_memory as EM
     from sources.emopia import EmopiaSource
     E.CONFIGS["C v1 beta 1.0"] = replace(C_MEMORY, planner=replace(C_MEMORY.planner, intensity_beta=1.0))
     for i, playlist in enumerate(EM.aba_playlists("train")[:3]):
@@ -92,8 +92,8 @@ def on_songs():
 def team_range():
     print("5. Training songs, beta 1.0: largest composition (offsets - intensity layer); range 0.20")
     from dataclasses import replace
-    import evaluate_c as E
-    import evaluate_c_memory as EM
+    from evaluation import evaluate_c as E
+    from evaluation import evaluate_c_memory as EM
     from controllers.agentic.team import C_MULTI_V11, C_MULTI_V12
     from core import Smoother, VisualAction
     from sources.emopia import EmopiaSource

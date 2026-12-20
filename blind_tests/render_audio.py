@@ -1,7 +1,7 @@
 """Piano audio of EMOPIA clips and playlists, for the live stage 2 and the videos.
 
-    python render_audio.py                 # every playlist of stage2.plan() -> data/stage2_audio/
-    python render_audio.py Q1_x_0 Q3_y_1   # one playlist
+    python -m blind_tests.render_audio                 # every playlist of stage2.plan() -> data/stage2_audio/
+    python -m blind_tests.render_audio Q1_x_0 Q3_y_1   # one playlist
 
 Needs the fluidsynth program and a General MIDI soundfont (FluidR3_GM.sf2; on Linux
 apt install fluidsynth fluid-soundfont-gm). Each clip is rendered from its MIDI, cut where the
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-import stage2
+from blind_tests import stage2
 from sources.emopia import DEFAULT_ROOT, load_clips
 
 RATE = 32000

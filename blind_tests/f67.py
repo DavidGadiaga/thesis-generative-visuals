@@ -1,10 +1,10 @@
 """F67: the four controllers side by side on the same music, in a 2x2 grid (engine v2).
 
-    python f67.py --check      # which grid videos are done / missing
-    python f67.py --render     # 8 clips x 4 versions -> Videos/thesis_stage2/f67/g01-g08.mp4 (resumable)
-    python f67.py --blind      # PHASE 1, blind: rank the four quadrants of every grid
-    python f67.py --summary    # after phase 1 only: mean ranks, Friedman tests, position check
-    python f67.py --reveal     # PHASE 2, after phase 1: the names are shown, notes as the artist
+    python -m blind_tests.f67 --check      # which grid videos are done / missing
+    python -m blind_tests.f67 --render     # 8 clips x 4 versions -> Videos/thesis_stage2/f67/g01-g08.mp4 (resumable)
+    python -m blind_tests.f67 --blind      # PHASE 1, blind: rank the four quadrants of every grid
+    python -m blind_tests.f67 --summary    # after phase 1 only: mean ranks, Friedman tests, position check
+    python -m blind_tests.f67 --reveal     # PHASE 2, after phase 1: the names are shown, notes as the artist
 
 Each grid video is one training clip rendered with A, B v1, C v1 and C-multi v1, each cropped to the
 square around the sphere, placed in the quadrants W (top left), X (top right), Y (bottom left) and
@@ -20,7 +20,7 @@ import random
 from collections import defaultdict
 from datetime import datetime
 
-import stage2 as S
+from blind_tests import stage2 as S
 from checks.check_visibility_render import player
 from sources.emopia import load_clips, official_split
 
@@ -147,11 +147,11 @@ def blind() -> None:
     grids = plan()
     missing = [g["gid"] for g in grids if not (OUT / f"{g['gid']}.mp4").exists()]
     if missing:
-        raise SystemExit(f"Mancano le griglie {missing}: prima  python f67.py --render")
+        raise SystemExit(f"Mancano le griglie {missing}: prima  python -m blind_tests.f67 --render")
     done = answered("blind")
     todo = [g for g in grids if g["gid"] not in done]
     if not todo:
-        raise SystemExit("Fase 1 gia' completa: python f67.py --summary, poi --reveal")
+        raise SystemExit("Fase 1 gia' completa: python -m blind_tests.f67 --summary, poi --reveal")
     play = player()
     out = S.HERE / "runs" / f"f67_{datetime.now():%Y%m%d_%H%M%S}_blind.csv"
     print(f"FASE 1, alla cieca. {len(todo)} griglie. {WHERE}.\nGuarda il comportamento d'insieme "
@@ -179,7 +179,7 @@ def blind() -> None:
 def reveal() -> None:
     grids, done = plan(), answered("blind")
     if len(done) < len(grids):
-        raise SystemExit("Prima finisci la fase 1 (python f67.py --blind)")
+        raise SystemExit("Prima finisci la fase 1 (python -m blind_tests.f67 --blind)")
     play = player()
     out = S.HERE / "runs" / f"f67_{datetime.now():%Y%m%d_%H%M%S}_reveal.csv"
     with open(out, "w", newline="", encoding="utf-8") as f:

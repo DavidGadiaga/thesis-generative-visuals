@@ -32,7 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
-import stage2 as S
+from blind_tests import stage2 as S
 from checks import check_visibility as V
 from core import Smoother
 
