@@ -1,27 +1,20 @@
-"""Scripted valence/arousal scenarios: a stand-in for Part I.
+"""Scripted valence/arousal scenarios standing in for Part I.
 
-Part I will estimate valence and arousal from the piano audio. Until it is
-connected, these scripts produce the same kind of signal, so the controllers
-can be built and compared on situations we know in advance:
+Same kind of signal as an estimator, on situations known in advance:
 
-    stable   one emotional state held for the whole piece
-    gradual  a slow drift from one state to another
-    sudden   calm, then an abrupt change, then calm again
+    stable   one emotional state for the whole piece
+    gradual  slow drift from one state to another
+    sudden   calm, abrupt change, calm again
 
-Two details make the signal look like a real estimator's output rather than a
-perfect curve:
-  - it updates only `update_hz` times per second and holds its value in between
-    (a real model analyses short windows of audio, not every instant);
-  - each update carries a small random error (`noise`), seeded so that every
-    run of the same scenario is identical (needed for a fair A / B / C comparison).
+Two details make it look like estimator output rather than a perfect curve: it updates
+only update_hz times per second and holds in between (real models analyse audio windows),
+and every update carries seeded noise, so runs of the same scenario are identical for a
+fair A/B/C comparison.
 
-Music: the emotion scenarios carry no music, so they send a NEUTRAL loudness
-(0.5, music term = 0) and no note attacks (onset 0). The 'music' scenario does
-the opposite: emotion fixed at exactly 0 and only scripted music features move,
-standing in for the real audio extractor until the professor's dataset arrives:
-  - loudness follows key points, like the emotion;
-  - each note attack becomes an onset pulse that fades linearly from 1 to 0
-    in ONSET_FADE seconds (the 'onset envelope' Controller A reads).
+Emotion scenarios carry no music: neutral loudness 0.5 (music term 0) and no attacks. The
+'music' scenario is the opposite: emotion fixed at 0, scripted loudness key points, and an
+onset pulse per attack fading linearly from 1 to 0 over ONSET_FADE s (the onset envelope
+A reads).
 """
 
 import math
@@ -141,7 +134,7 @@ class ScenarioSource(PerformanceSource):
         self.scenario = SCENARIOS[name]
         self.update_hz = update_hz
         self._times = [k.t for k in self.scenario.keys]
-        # One fixed random error per update, drawn once: same seed -> same run.
+        # noise drawn once per update, so the same seed reproduces the run
         if self.scenario.noise is not None:
             noise = self.scenario.noise
         rng = random.Random(seed)
@@ -190,7 +183,7 @@ class ScenarioSource(PerformanceSource):
 
     def read(self, t: float) -> PerformanceFrame:
         n = min(int(math.floor(t * self.update_hz)), len(self._noise) - 1)
-        v, a = self.true_emotion(n / self.update_hz)   # value of the last update
+        v, a = self.true_emotion(n / self.update_hz)   # sample and hold: value of the last update
         nv, na = self._noise[max(n, 0)]
         return PerformanceFrame(t=t, valence=_clip(v + nv), arousal=_clip(a + na),
                                 loudness=self.loudness(t), onset=self.onset(t))

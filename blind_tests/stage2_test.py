@@ -3,10 +3,10 @@
     python -m blind_tests.stage2_test --block 1     # pairs a01-a10 (about 17 min)
     python -m blind_tests.stage2_test --block 2     # pairs a11-a20 (about 17 min)
     python -m blind_tests.stage2_test --block 3     # A-B-A pairs b01-b04 (about 16 min)
-    python -m blind_tests.stage2_test --summary     # ONLY after all three blocks: joins answers and truth
+    python -m blind_tests.stage2_test --summary     # only after all three blocks: joins answers and truth
 
 Each pair is one video: the first version, 2 s of black, the second version, same music. Answer
-about the WHOLE behaviour (shape, colour, motion, how it develops with the music), not about single
+about the whole behaviour (shape, colour, motion, how it develops with the music), not about single
 grains of light. 'r' at the first question plays the pair again. Answers go to
 runs/stage2_<date>_b<block>.csv. Do not open runs/stage2_plan.csv before the end: --summary reads it.
 """

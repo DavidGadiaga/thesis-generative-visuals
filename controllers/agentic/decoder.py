@@ -1,7 +1,7 @@
-"""Emotion decoder: which (valence, arousal) do the visuals express?  (step C-4, piece 1)
+"""Emotion decoder: which (valence, arousal) do the visuals express? (step C-4, piece 1)
 
-A's mapping turns emotion + music into controls. For the five emotion-driven controls it is
-linear (as long as nothing is clipped at 0 or 1, which never happens in practice, F43):
+For the five emotion-driven controls A's mapping is linear as long as nothing clips at 0
+or 1, which never happens in practice (F43):
 
     controls = BASE + M @ (v, a) + MUSIC @ (loudness - 0.5, onset)
 
@@ -12,19 +12,17 @@ linear (as long as nothing is clipped at 0 or 1, which never happens in practice
     density          0        0.15
     turbulence       0        0.10
 
-The numbers are NOT typed here: they are MEASURED from ReactiveController itself (`probe`),
-so the decoder always matches A's real formulas, even if the mapping is recalibrated later.
+M is measured from ReactiveController (`probe`), not typed, so the decoder follows any
+recalibration of A.
 
-decode     inverts the mapping by least squares: 5 equations, 2 unknowns -> the (v, a) that best
-           explains what is on screen, given the music (which the system knows).
-NEUTRAL    5 controls but only 2 emotion numbers -> a 3-dimensional space of control changes
-           that leave the decoded emotion EXACTLY unchanged (the null space of M transposed).
-           We do not guess its directions: for a chosen set of controls, `neutral_direction`
-           SOLVES for the exact ratios. Readable names are given afterwards.
-PURE       the control change that moves the decoded valence (or arousal) by exactly 1 and the
-           other by 0 = what the mapping itself does (a column of M): used for BUILD / RELEASE.
-readable   the critic's emotion rule: the decoded emotion must keep B's signs (for every
-           dimension clearly away from 0) AND stay within `radius` of B's accepted emotion.
+decode     least-squares inverse: 5 equations, 2 unknowns, given the known music.
+NEUTRAL    5 controls but 2 emotion numbers leave a 3-d space of control changes that keep
+           the decoded emotion exactly unchanged (null space of M^T). `neutral_direction`
+           solves the ratios for a chosen set of controls; the names come afterwards.
+PURE       a column of M: the smallest change that moves decoded valence (or arousal) by 1
+           and the other by 0. Used by BUILD and RELEASE.
+readable   the critic's emotion rule: decoded signs match B's wherever B is clearly away
+           from 0, and the decoded point stays within `radius` of B's accepted emotion.
 """
 
 import numpy as np
@@ -55,9 +53,8 @@ def probe():
 BASE, M, MUSIC = probe()
 DECODER = np.linalg.pinv(M)              # (2 x 5) least-squares inverse: (M^T M)^-1 M^T
 
-# PURE directions = the columns of M: the change the mapping itself makes when only valence
-# (or only arousal) rises by 1. Decoded, they give exactly (1, 0) and (0, 1), and they are the
-# SMALLEST control changes that do so (they lie in the space the decoder reads).
+# columns of M: decoded they give exactly (1, 0) and (0, 1), and they are the smallest
+# control changes that do, since they lie in the space the decoder reads
 PURE_VALENCE, PURE_AROUSAL = M[:, 0].copy(), M[:, 1].copy()
 
 
@@ -74,9 +71,9 @@ def decode_action(action: VisualAction, loudness: float, onset: float):
 
 
 def neutral_direction(support):
-    """The control change, using ONLY the controls in `support`, that leaves the decoded
-    emotion exactly unchanged. Solved, not guessed: x is in the null space of M^T restricted
-    to those controls. Scaled so the largest change is 1, first listed control positive."""
+    """Control change over `support` only that leaves the decoded emotion unchanged.
+    Solved as the null space of M^T restricted to those controls; scaled so the largest
+    change is 1 and the first listed control is positive."""
     idx = [CONTROLS.index(c) for c in support]
     sub = M[idx, :].T                                   # 2 x k: how each control moves (v, a)
     _, s, vt = np.linalg.svd(sub)
@@ -91,7 +88,7 @@ def neutral_direction(support):
     return x
 
 
-# readable names, given AFTER the maths found the ratios
+# labels for the solved ratios, not design inputs
 NEUTRAL = {
     "motion_trade":   neutral_direction(("speed", "density")),                  # faster but sparser
     "texture_motion": neutral_direction(("turbulence", "speed")),               # rougher but slower

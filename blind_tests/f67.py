@@ -2,9 +2,9 @@
 
     python -m blind_tests.f67 --check      # which grid videos are done / missing
     python -m blind_tests.f67 --render     # 8 clips x 4 versions -> Videos/thesis_stage2/f67/g01-g08.mp4 (resumable)
-    python -m blind_tests.f67 --blind      # PHASE 1, blind: rank the four quadrants of every grid
+    python -m blind_tests.f67 --blind      # phase 1, blind: rank the four quadrants of every grid
     python -m blind_tests.f67 --summary    # after phase 1 only: mean ranks, Friedman tests, position check
-    python -m blind_tests.f67 --reveal     # PHASE 2, after phase 1: the names are shown, notes as the artist
+    python -m blind_tests.f67 --reveal     # phase 2, after phase 1: the names are shown, notes as the artist
 
 Each grid video is one training clip rendered with A, B v1, C v1 and C-multi v1, each cropped to the
 square around the sphere, placed in the quadrants W (top left), X (top right), Y (bottom left) and
@@ -40,7 +40,6 @@ CRITERIA = (("emotion", "Quale esprime meglio l'EMOZIONE della musica?"),
             ("like", "Quale PREFERISCI come opera?"))
 
 
-# ---------------------------------------------------------------- plan
 def plan() -> list:
     """8 steady training clips (2 per quadrant, 25-45 s), no song used in stage 2 or in the looks, no
     song twice; random order; random place of the four controllers in every grid."""
@@ -79,7 +78,6 @@ def write_plan(grids) -> None:
         w.writerows(grids)
 
 
-# ---------------------------------------------------------------- render
 def make_grid(movies, wav, seconds: float, out) -> None:
     """Four renders (W, X, Y, Z) cropped to the central square, 2 x 2 with thin grey lines, same piano."""
     fps = S.TD_FPS
@@ -126,7 +124,6 @@ def render(check_only: bool) -> None:
     print(f"\nGriglie pronte in {OUT}. Chiave in {PLAN.name}: non aprirla prima della fine della fase 1.")
 
 
-# ---------------------------------------------------------------- phase 1 (blind) and phase 2 (reveal)
 def answered(kind: str) -> dict:
     out = {}
     for f in sorted(glob.glob(str(S.HERE / "runs" / f"f67_*_{kind}.csv"))):
@@ -194,7 +191,6 @@ def reveal() -> None:
     print(f"\nSalvato: {out}")
 
 
-# ---------------------------------------------------------------- summary
 def chi2_sf_df3(x: float) -> float:
     return math.erfc(math.sqrt(x / 2)) + math.sqrt(2 * x / math.pi) * math.exp(-x / 2)
 

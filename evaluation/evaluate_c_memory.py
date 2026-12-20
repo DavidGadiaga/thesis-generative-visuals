@@ -1,9 +1,9 @@
-"""Evaluation E4: C-5 (episodic memory: RETURN + IDENTITY) on performances where the emotion RETURNS.
+"""Evaluation E4: C-5 (episodic memory: RETURN + IDENTITY) on performances where the emotion returns.
 
     python -m evaluation.evaluate_c_memory --split train          # choosing / checking (training songs)
-    python -m evaluation.evaluate_c_memory --split heldout        # confirmation, run ONCE (val + test songs)
+    python -m evaluation.evaluate_c_memory --split heldout        # confirmation, run once (val + test songs)
 
-WHY A NEW TEST SET. Memory acts only when an emotion comes back after a different one. A steady clip
+why A new test set. Memory acts only when an emotion comes back after a different one. A steady clip
 has one emotion: there C-memory is identical to C-layers (checked on training clips), so its guard
 rails are those confirmed in E3b. E4 therefore uses longer performances:
   aba      constructed playlists A1 -> B -> A2 (3 clean clips, A1 and A2 from different songs, B from
@@ -18,11 +18,11 @@ CONDITIONS
   C-return-only (no IDENTITY), C-identity-only (never RETURN), C-reset (every new emotion goes back to a
   blank composition: recall without memory, but every emotion then looks the same).
 
-METRICS. Sections = stretches with one TRUE quadrant; each is measured from 6 s after its start (the
+metrics. Sections = stretches with one true quadrant; each is measured from 6 s after its start (the
 first from 5 s) to its end (the last to 0.5 s before the end).
   recall_off    mean distance between the agent's composition (neutral layer, section mean) in
-                sections of the SAME emotion            (lower = a returning emotion is recognised)
-  distinct_off  the same between sections of DIFFERENT emotions      (higher = emotions look distinct)
+                sections of the same emotion            (lower = a returning emotion is recognised)
+  distinct_off  the same between sections of different emotions      (higher = emotions look distinct)
   identity      distinct_off - recall_off   (> 0: same emotion looks more alike than different ones)
   recall_vis / distinct_vis   the same on the 5 controls actually sent (what the viewer sees; B's
                 mapping already makes emotions look different, the agent adds a composition on top)
@@ -32,7 +32,7 @@ first from 5 s) to its end (the last to 0.5 s before the end).
   returns       RETURN plans per performance; motif_share = share of its section the stored motif was
                 on screen (diagnostic for "weak motifs", see conditionC_design.md)
 
-HYPOTHESES AND MARGINS - fixed BEFORE the held-out run (notes/thesis_findings.md F55)
+hypotheses and margins, fixed before the held-out run (notes/thesis_findings.md F55)
   H5 (primary) emotional identity, aba: identity C-memory > C-layers (lower end of the CI > 0).
   H6 guard rails, NON-INFERIORITY C-memory vs B v1 on aba: readable 1.0 pp; readable_after 2.0 pp;
      music r speed / density 0.02; palette jitter +0.001.

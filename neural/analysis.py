@@ -52,10 +52,6 @@ def row_errors(P: np.ndarray, Y: np.ndarray, ids: np.ndarray, scale: np.ndarray)
     E = np.empty((len(rows), Y.shape[1]))
     for i, r in enumerate(rows):
         m = ids == r
-        # [A] L'errore di ogni qualita' in questa riga. Le qualita' hanno scale diversissime: jerk sta tra 0 e 0.03,
-        #     density tra 0 e 1. Come le rendi confrontabili (e sommabili nella media sulle 9)?
-        #     (a) diviso per la varianza di quella qualita' su tutte le righe:   E[i] = ((P[m] - Y[m]) ** 2).mean(0) / scale
-        #     (b) cosi' com'e':                                                  E[i] = ((P[m] - Y[m]) ** 2).mean(0)
         E[i] = ((P[m] - Y[m]) ** 2).mean(0) / scale
     return rows, E
 
@@ -72,13 +68,7 @@ def compare(Ea: np.ndarray, Eb: np.ndarray, rng: np.random.Generator) -> dict:
     a, b = Ea.mean(1), Eb.mean(1)
     d = b - a                                                  # one difference per row
     lo, hi = bootstrap_mean(d, rng)
-    # [B] Le due reti sono state provate sulle STESSE 115 righe. Quale test?
-    #     (a) a coppie, riga per riga (Wilcoxon signed-rank):        p = wilcoxon(a, b).pvalue
-    #     (b) come due gruppi indipendenti (Mann-Whitney):           p = mannwhitneyu(a, b).pvalue
     p = wilcoxon(a, b).pvalue
-    # [C] d = errore di b - errore di a, riga per riga. In quale frazione di righe la rete a e' migliore?
-    #     (a) a_better = (d > 0).mean()
-    #     (b) a_better = (d < 0).mean()
     a_better = (d > 0).mean()
     return {"diff": d.mean(), "lo": lo, "hi": hi, "p": p, "a_better": a_better}
 
@@ -92,7 +82,6 @@ def main() -> None:
     scale = Y.var(0)                                           # variance of each quality over all rows
     rng = np.random.default_rng(BOOT_SEED)
 
-    # 1-2. error per row (seeds averaged) and ranking
     errors, r2_all = {}, {}
     for model, Ps in preds.items():
         per_seed = [row_errors(P, Y, ids, scale) for P in Ps]
@@ -108,7 +97,6 @@ def main() -> None:
         print(f"{m:18s}" + "".join(f"{x:10.2f}" for x in r2_all[m]) + f"{r2_all[m].mean():8.3f}"
               + f"{errors[m].mean():9.3f}")
 
-    # 3. pairwise tests against the best network, row by row
     print(f"\n{best} against each other network, on the {len(rows)} rows (error: mean over the 9 qualities)")
     print(f"{'':18s}{'difference':>11s}{'95% interval':>20s}{'Wilcoxon p':>12s}{'rows better':>13s}")
     for m in order[1:]:
@@ -116,7 +104,6 @@ def main() -> None:
         interval = f"[{c['lo']:.3f}, {c['hi']:.3f}]"
         print(f"{m:18s}{c['diff']:11.3f}{interval:>20s}{c['p']:12.2g}{c['a_better']:13.0%}")
 
-    # 4. error by kind of row
     kind_of = {r["id"]: r["controller"] for r in load_rows()[0]}
     kinds = np.array([kind_of[r] for r in rows])
     print(f"\nerror per row by kind (mean over qualities; lower is better)")

@@ -10,10 +10,10 @@ CONDITIONS
   B v1           the stateful controller (reference)
   C-beat         C with beat timing only (C-3)
   C-plan         C with beat timing + planning (C-4)
-  C-no-critic    ABLATION: plans chosen at random among the same candidates, no safety rules
-  C-naive-wm     ABLATION: the world model assumes the visuals jump to the target (no glide)
+  C-no-critic    ablation: plans chosen at random among the same candidates, no safety rules
+  C-naive-wm     ablation: the world model assumes the visuals jump to the target (no glide)
 
-HYPOTHESES AND MARGINS - fixed BEFORE the full run (notes/thesis_findings.md F50)
+hypotheses and margins, fixed before the full run (notes/thesis_findings.md F50)
   H1 development (primary): C-plan has higher diversity (Vendi) than C-beat on steady clips.
   H2 guard rails, NON-INFERIORITY vs B v1 (C-plan may not be worse by more than a margin; the lower
      end of the 95% CI of C - B must stay above -margin):
@@ -29,11 +29,11 @@ HYPOTHESES AND MARGINS - fixed BEFORE the full run (notes/thesis_findings.md F50
   Reported, not tested: t50 / IAE10 on transitions (cost of beat timing, known from F46), control
   effort (total variation per minute), plans and switches per minute, plan starts on a note.
 
-METRICS (steady clips, from 5 s to 0.5 s before the end; transitions as in E1)
+metrics (steady clips, from 5 s to 0.5 s before the end; transitions as in E1)
   vendi        Vendi score (Friedman & Dieng 2023) of the 5 controls every 0.5 s, Gaussian kernel
                sigma 0.05 = effective number of different looks. Never computed by the critic.
   readable     share of frames whose decoded emotion keeps the true quadrant and is within 0.25
-  music r      correlation of the FAST parts (1 s moving average removed) of sent and ideal speed /
+  music r      correlation of the fast parts (1 s moving average removed) of sent and ideal speed /
                density (the slow plans are removed by the moving average)
   jitter       std of the fast part of palette (palette carries no music)
   effort       total variation per minute, sum over the 5 controls (all movement, music included)
@@ -42,7 +42,7 @@ METRICS (steady clips, from 5 s to 0.5 s before the end; transitions as in E1)
   energy_r     correlation between the signed intensity layer and the loudness slope 4 s earlier
                (does BUILD / RELEASE follow the music's energy?), C conditions with intensity only
   wm error     |what the world model predicted at adoption - what was actually sent|, 1 / 3 / 5 s later
-  readable_after  (transitions) share of frames 4-10 s after the boundary that read the NEW emotion
+  readable_after  (transitions) share of frames 4-10 s after the boundary that read the new emotion
                (from 4 s: every condition has finished its change by then, so the known delay of
                beat timing is not counted twice; it is reported by t50 / IAE10)
 Paired bootstrap (10,000 resamples, seed 0) on the per-run differences. Per-run results:
@@ -115,7 +115,7 @@ def on_note(attacks, t):
     return bool(i < len(attacks) and attacks[i] <= t + TOLERANCE)
 
 def energy_coupling(frames, keep, o, lag=4.0, window=4.0):
-    """Does the TEMPORARY INTENSITY layer follow the music's energy? Correlation (every 0.5 s) between
+    """Does the temporary intensity layer follow the music's energy? Correlation (every 0.5 s) between
     the signed decoded arousal of the offsets and the loudness slope over `window` s ending `lag` s
     earlier (the agent needs ~4 s to see a trend and 4 s to move). NaN without intensity (B, C-beat)."""
     t = np.array([f.t for f in frames])
@@ -188,7 +188,6 @@ def run_one(job):
                                      for c in CONTROLS) / minutes),
                  "off_size": float(np.linalg.norm(o, axis=1).mean()),
                  "off_path": float(np.abs(np.diff(o, axis=0)).sum() / minutes),
-                 # share of frames with a visible intensity layer (decoded size > 0.05)
                  "intensity_time": float(np.mean(np.hypot(*(DECODER @ o.T)) > 0.05)),
                  "energy_r": energy_coupling(frames, keep, o)}
             for key, ch in (("music_r_spd", "speed"), ("music_r_den", "density")):

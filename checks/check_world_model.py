@@ -6,8 +6,8 @@
    and (b) through the world model: with steps of 1/30 s they must agree exactly; with the
    cheaper 0.1 s steps the agent will use, only by a tiny amount.
 2. What does a DEVELOP plan look like? Amplitude 0.12 over 4 s, two directions:
-   motion_trade (speed and density have the SAME glide time -> the decoded emotion stays exactly
-   put) and colour_form (palette, deformation and density glide with DIFFERENT glide times -> a
+   motion_trade (speed and density have the same glide time -> the decoded emotion stays exactly
+   put) and colour_form (palette, deformation and density glide with different glide times -> a
    small transient change of the decoded emotion while it moves, back to exact at the end).
 3. How wrong is it on real music? On EMOPIA, at moments inside clips, B's next 5 s are
    predicted (emotion persistent, music = last second's average) and compared with what B

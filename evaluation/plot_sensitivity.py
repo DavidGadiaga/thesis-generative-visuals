@@ -7,12 +7,12 @@ Writes two PNG figures next to the CSV, in runs/figures/:
   <csv name>_grid_main.png   rows = metrics, columns = the 5 main parameters
   <csv name>_grid_other.png  same for the 7 other parameters
   <csv name>_tradeoff.png    false alarms vs small real changes followed, one panel per main parameter
-Each panel is ONE parameter changed, all others at default (dotted line / ringed point = default).
+Each panel is one parameter changed, all others at default (dotted line / ringed point = default).
 
     python -m evaluation.plot_sensitivity runs/sensitivity_grid_20261102_0122.csv
 For a GRID csv (S5/S6): prints the Pareto front (fewest false alarms vs most small real changes
 followed) with the guard-rail metrics, marks the knee, and writes <csv name>_pareto.png.
-Each metric has the SAME y-range in both grids, so the size of an effect can be compared
+Each metric has the same y-range in both grids, so the size of an effect can be compared
 across all 12 parameters (a flat line = the parameter barely matters).
 Needs matplotlib (pip install matplotlib).
 """
@@ -34,7 +34,7 @@ MAIN = ["confirm", "ramp_fit", "min_threshold", "noise_k", "trend_window"]
 OTHER = ["exit_factor", "quiet_exit", "noise_floor", "level_window", "settle_window",
          "calm_before_learning", "noise_rate"]
 
-# (label, function of one CSV row) - averages of palette/speed or valence/arousal where it makes sense
+# (label, function of one CSV row); palette/speed or valence/arousal are averaged where meaningful
 METRICS = [
     ("delay time t_d (s)\nlower = faster", lambda r: (r["td_palette"] + r["td_speed"]) / 2),
     ("spike leakage\nlower = better", lambda r: (r["spike_palette"] + r["spike_speed"]) / 2),
@@ -69,7 +69,7 @@ def style(ax):
 
 
 def y_limits(rows):
-    """One y-range per metric from ALL parameters, so both grids use the same scale."""
+    """One y-range per metric from all parameters, so both grids use the same scale."""
     limits = []
     for _, f in METRICS:
         vals = [f(r) for r in rows]
@@ -148,7 +148,7 @@ def summary(r):
 
 
 def pareto_and_knee(points):
-    """points: list of (row, summary). Pareto front = settings no other setting beats on BOTH
+    """points: list of (row, summary). Pareto front = settings no other setting beats on both
     fewer false alarms and more small changes followed. Knee = front point farthest from the straight
     line joining the two ends of the front (axes scaled 0-1): where the trade-off bends most."""
     def beaten(a, b):

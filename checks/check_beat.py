@@ -5,7 +5,7 @@
 For every clip the frames go through the same chain C will use live:
     onset envelope -> AttackDetector -> BeatTracker -> predicted next beat
 Every 0.5 s (from 6 s on, when the tracker has a full window) it predicts the next beat and we
-look, AFTERWARDS, whether a real attack falls within +-70 ms of it. Looking at the future is only
+look, afterwards, whether a real attack falls within +-70 ms of it. Looking at the future is only
 for this check; the predictor itself never sees it.
 
 Chance level: the same check for a random time in the same interval (now, now + period]. With

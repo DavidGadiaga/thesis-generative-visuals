@@ -1,9 +1,9 @@
 // palette_shift: GLSL TOP pixel shader for design 2 (v8).
 // 0 = dark, cool (negative valence), 0.5 = original, 1 = light, warm (positive valence).
 // v8 follows the literature decisions (notes/conditionA_literature.md):
-//   valence -> mainly LIGHTNESS (Ibanez 2013, Wilms & Oberfeld 2018, Palmer 2013),
+//   valence -> mainly lightness (Ibanez 2013, Wilms & Oberfeld 2018, Palmer 2013),
 //   hue: full v7 colours kept (artist choice; hue lives only in the rainbow edges, core stays white),
-//   saturation kept STABLE (saturation itself raises arousal).
+//   saturation kept stable (saturation itself raises arousal).
 // Changes from v7 are marked "v8". v8.1: hueAmt 1.0; bright side uses a gamma lift (no white blowout).
 
 uniform float uPalette;
@@ -37,15 +37,14 @@ void main()
     float k = abs(pal - 0.5) * 2.0;
     bool cold = pal < 0.5;
 
-    // ---- artist settings (cold : warm) ----
+    // artist settings (cold : warm)
     float target    = cold ? 0.57 : 0.06;   // hue of each side (cold: up = violet; warm: up = gold)
     float squeeze   = cold ? 0.88 : 0.90;   // 1 = one single hue, lower = more variety
     float satBoost  = 0.0;                  // v8: saturation kept stable (was 0.30 : 0.60)
-    float whiteTint = 0.0;                  // 0 = white stays pure white, 1 = strong tint (David: 0 for now)
+    float whiteTint = 0.0;                  // 0 = white stays pure white, 1 = strong tint (artist choice: 0)
     vec3  tintCol   = cold ? vec3(0.80, 0.90, 1.00) : vec3(1.00, 0.82, 0.62);
     float hueAmt    = 1.0;                  // v8.1: share of the v7 hue shift kept (0 = none, 1 = full v7)
     float light     = cold ? 0.45 : 0.30;   // v8: how much darker (cold) / lighter (warm) at the extreme
-    // ----------------------------------------
     float cut = cold ? 0.30 : 0.57;
 
     float r = fract(hsv.x - cut);

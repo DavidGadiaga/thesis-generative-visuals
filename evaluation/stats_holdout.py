@@ -1,9 +1,9 @@
-"""Paired statistics on the FINAL holdout (seeds 1000-1049). No tuning: B v1 is frozen (F36, F37).
+"""Paired statistics on the final holdout (seeds 1000-1049). No tuning: B v1 is frozen (F36, F37).
 
     python -m evaluation.stats_holdout                                   # per-seed metrics (~4 min) + statistics
     python -m evaluation.stats_holdout runs/holdout_perseed_<date>.csv   # statistics only, from the saved CSV
 
-Why paired: seed 1000 gives EXACTLY the same noise to every condition, so for each seed we take the
+Why paired: seed 1000 gives exactly the same noise to every condition, so for each seed we take the
 difference (B v1 - B draft) and ask "for the same noise, how much did B v1 change the result?".
 Why bootstrap: the 50 differences are resampled 10,000 times (with replacement); the middle 95% of the
 resampled means is the 95% confidence interval. No normality assumption (spikes are all-or-nothing).
@@ -25,11 +25,11 @@ from pathlib import Path
 from evaluation.compare_conditions import a_strong_factors, measure, simulate, tau_for
 from controllers import B_V1, ReactiveController, StatefulController
 
-SEEDS = range(1000, 1050)          # FINAL holdout
+SEEDS = range(1000, 1050)          # final holdout
 BOOT = 10_000                      # bootstrap resamples
 SPIKE_FAIL = 0.33                  # failure threshold, fixed before the holdout (F34, F36)
 
-# (metric key, label, higher is better?)  - fixed in advance
+# (metric key, label, higher is better?), fixed in advance
 METRICS = [
     ("falsepm_valence", "false alarms / min, valence", False),
     ("falsepm_arousal", "false alarms / min, arousal", False),

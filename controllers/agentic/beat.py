@@ -1,33 +1,29 @@
-"""Online beat prediction: part of C's music state.
+"""Online beat prediction for C's music state.
 
-C wants to start visual changes ON the music's pulse, so it needs to know when the next beat
-will come. It may only use what a live system would have: the note attacks heard so far.
+C starts visual changes on the pulse, so it needs the next beat time, using only the
+attacks heard so far, as a live system would.
 
-Two pieces:
+AttackDetector  recovers attack times from the onset envelope. The envelope jumps to 1 at
+                an attack and fades linearly to 0 over ONSET_FADE s, so a rise marks a new
+                attack and its value dates it: t_attack = t - (1 - onset) * ONSET_FADE.
+                Keeps C source agnostic (scenarios, EMOPIA, live audio) without extending
+                PerformanceFrame.
 
-AttackDetector  recovers attack times from the onset envelope in the PerformanceFrame.
-                The envelope jumps up to 1 at an attack and then fades linearly to 0 in
-                ONSET_FADE s, so a RISE of the envelope means "a new attack", and its value
-                tells exactly when it happened: t_attack = t - (1 - onset) * ONSET_FADE.
-                So C works with any source (scenarios, EMOPIA, later live audio) without
-                changing the PerformanceFrame.
+BeatTracker     causal adaptation of Dixon & Cambouropoulos (ECAI 2000), which is offline.
+                From the attacks of the last WINDOW s:
+                1. tempo: inter-onset intervals between all attack pairs (25 ms to 2.5 s)
+                   are clustered 25 ms wide. A cluster scores its size plus a bonus from
+                   clusters at 2x, 3x, 4x or 1/2, 1/3, 1/4 of its length, since a beat is
+                   supported by notes at half or double speed. Period = best cluster in
+                   0.3 to 1.0 s (200 to 60 BPM).
+                2. phase: every recent attack anchors a candidate grid; the grid with most
+                   attacks within +-70 ms (their tolerance) wins. A least-squares line through
+                   the matched attacks refines phase and period.
+                3. prediction: next beat = first grid point after now; confidence = share of
+                   grid points in the window that had an attack.
 
-BeatTracker     causal adaptation of Dixon & Cambouropoulos (ECAI 2000), whose system is
-                OFFLINE. Using only the attacks of the last WINDOW s:
-                1. TEMPO: inter-onset intervals (IOIs) between all pairs of attacks
-                   (25 ms ... 2.5 s apart) are grouped into clusters 25 ms wide. A cluster
-                   scores its size, plus a bonus from clusters at 2x, 3x, 4x or 1/2, 1/3, 1/4
-                   of its length (a beat is supported by notes at half or double speed).
-                   The beat period = best cluster between 0.3 and 1.0 s (200 ... 60 BPM).
-                2. PHASE: each recent attack is tried as an anchor of a beat grid with that
-                   period; the grid that has the most attacks within +-70 ms of its points
-                   wins (70 ms = their tolerance). A straight line through the matched
-                   attacks (least squares) then refines both phase and period.
-                3. PREDICTION: next beat = first grid point after now.
-                   confidence = share of grid points in the window that had an attack.
-
-Known limit: like every beat tracker it can lock on half or double the "true" beat (metrical
-level). For C this is harmless: both grids fall on attacks of the music.
+Like any beat tracker it can lock onto half or double the true metrical level. Harmless
+for C: both grids fall on attacks.
 """
 
 import math
@@ -153,8 +149,8 @@ class BeatTracker:
         anchor, hits, n = best
         if anchor is None:
             return None, period, 0.0
-        # refine: straight-line fit "attack time = anchor + period * k" through the matched attacks
-        # (least squares), so both the phase and the period follow the player's actual timing
+        # least-squares fit of attack = anchor + period * k over the matched attacks, so phase
+        # and period follow the player's actual timing
         ks, ts = [], []
         for k in range(math.ceil((lo - anchor) / period), math.floor((now - anchor) / period) + 1):
             g = anchor + k * period

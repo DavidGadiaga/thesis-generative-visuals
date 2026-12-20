@@ -1,21 +1,20 @@
-"""Evaluation E3b: confirmation of C-4.1 (C_LAYERS) on HELD-OUT songs only.
+"""Evaluation E3b: confirmation of C-4.1 (C_LAYERS) on held-out songs only.
 
     python -m evaluation.evaluate_c_heldout --e3 runs/c4_eval_20261105_1908.csv     # the real run (val + test songs)
     python -m evaluation.evaluate_c_heldout --split train --quick                    # mechanics check, training songs
 
-WHY. E3 (evaluate_c.py) found C-plan's readability loss; its fix (two layers + RESOLVE + intensity
-budget 0.10, symmetric RELEASE, thesis_findings F52-F53) was chosen on TRAINING songs. The confirmation must come from songs
-that played no part in choosing it: EMOPIA's official val + test songs (64 songs). This script is run
-on them ONCE, after the hypotheses below were written down (F53). The --split train option exists
-only to test that the script works without looking at the held-out songs.
+E3 (evaluate_c.py) found C-plan's readability loss; its fix (two layers, RESOLVE, intensity
+budget 0.10, symmetric RELEASE; F52, F53) was chosen on training songs, so confirmation must
+come from songs that played no part in it: EMOPIA's official val + test songs (64). Run once
+on them, after the hypotheses below were written down (F53). --split train only tests the
+mechanics without touching held-out songs.
 
-SAME INPUTS AS E3. Every clip and transition keeps its E3 seed, so B v1, C-beat and C-plan must
-reproduce E3's rows for these clips exactly. With --e3 <E3 csv> the script checks it (built-in
-consistency check: same code, same inputs, same numbers).
+Inputs as in E3: every clip and transition keeps its E3 seed, so B v1, C-beat and C-plan must
+reproduce E3's rows exactly; --e3 <csv> checks it (same code, same inputs, same numbers).
 
 CONDITIONS  B v1, C-beat, C-plan (C-4 as evaluated in E3), C-layers (C-4.1)
 
-HYPOTHESES AND MARGINS - fixed BEFORE the run (notes/thesis_findings.md F53), same margins as E3
+hypotheses and margins, fixed before the run (notes/thesis_findings.md F53), same margins as E3
   H2b (primary) guard rails, NON-INFERIORITY C-layers vs B v1 (lower end of the 95% CI of
       C - B above -margin): readable (steady) 1.0 pp; music r speed / density 0.02;
       palette jitter +0.001 (upper end); readable after a transition (4-10 s) 2.0 pp.
@@ -45,7 +44,7 @@ SPLITS = {"heldout": ("val", "test"), "train": ("train",)}
 
 
 def jobs_for(split, quick):
-    """E3's job list (same order, same seeds), keeping only runs whose clips ALL come from `split`."""
+    """E3's job list (same order, same seeds), keeping only runs whose clips all come from `split`."""
     clips, songs = load_clips(), official_split()
     allowed = SPLITS[split]
     steady = sorted(c.id for c in clips.values() if not c.conflict)

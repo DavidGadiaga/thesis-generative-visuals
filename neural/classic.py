@@ -62,10 +62,6 @@ def fit_lightgbm(d: dict, seed: int, predict_on: str = "Xte", **params) -> tuple
     for q in range(d["Yfit"].shape[1]):                         # LightGBM predicts one number: one model per quality
         model = lgb.LGBMRegressor(**{**LGB_DEFAULT, **params}, random_state=seed, verbose=-1)
         yfit, ystop = np.ascontiguousarray(d["Yfit"][:, q]), np.ascontiguousarray(d["Ystop"][:, q])
-        # [A] LightGBM aggiunge alberi finche' l'errore su un insieme di controllo migliora (early stopping).
-        #     Quale insieme?
-        #     (a) le righe stop, come per le reti:    eval_set=[(Fstop, ystop)]
-        #     (b) le righe di test del fold:          eval_set=[(Fte, np.ascontiguousarray(d["Yte"][:, q]))]
         model.fit(Ffit, yfit, eval_set=[(Fstop, ystop)],
                   callbacks=[lgb.early_stopping(50, verbose=False)])
         P[:, q] = model.predict(Fte)
@@ -78,9 +74,6 @@ def fit_minirocket(d: dict, seed: int) -> tuple:
     from aeon.transformations.collection.convolution_based import MiniRocket
     from sklearn.linear_model import Ridge, RidgeCV
     from sklearn.preprocessing import StandardScaler
-    # [B] aeon vuole le finestre come  casi x canali x tempo;  le nostre sono  casi x tempo x canali (N x 50 x 5).
-    #     (a) to_aeon = lambda X: np.ascontiguousarray(X.transpose(0, 2, 1))
-    #     (b) to_aeon = lambda X: np.ascontiguousarray(X)
     to_aeon = lambda X: np.ascontiguousarray(X.transpose(0, 2, 1))
     rocket = MiniRocket(n_jobs=-1, random_state=seed).fit(to_aeon(d["Xfit"][::TRAIN_STEP]))
     features = lambda X: np.concatenate([rocket.transform(to_aeon(X[i:i + CHUNK])) for i in range(0, len(X), CHUNK)])
@@ -89,12 +82,6 @@ def fit_minirocket(d: dict, seed: int) -> tuple:
     Ffit = scaler.transform(Ffit)
     Fstop = scaler.transform(features(d["Xstop"][::TRAIN_STEP]))
     Yfit, Ystop = d["Yfit"][::TRAIN_STEP], d["Ystop"][::TRAIN_STEP]
-    # [C] Quanto forte deve essere la ridge (alpha)? Si sceglie su dati che il modello non ha visto.
-    #     (a) si prova ogni alpha e si misura l'errore sulle righe stop (righe intere, mai viste):
-    #             errors = [((Ridge(alpha=a).fit(Ffit, Yfit).predict(Fstop) - Ystop) ** 2).mean() for a in ALPHAS]
-    #             alpha = float(ALPHAS[int(np.argmin(errors))])
-    #     (b) RidgeCV: lascia fuori un istante alla volta (ma i suoi vicini, quasi uguali, restano dentro):
-    #             alpha = float(RidgeCV(alphas=ALPHAS).fit(Ffit, Yfit).alpha_)
     errors = [((Ridge(alpha=a).fit(Ffit, Yfit).predict(Fstop) - Ystop) ** 2).mean() for a in ALPHAS]
     alpha = float(ALPHAS[int(np.argmin(errors))])
     ridge = Ridge(alpha=alpha).fit(Ffit, Yfit)

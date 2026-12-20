@@ -52,7 +52,7 @@ def main() -> None:
         t = i / fps
         frame = source.read(t)
         current = controller.act(frame, current)
-        if i % fps == 0:         # print once per second only
+        if i % fps == 0:
             renderer.send(current, t)
     renderer.close()
 

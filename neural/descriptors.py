@@ -1,21 +1,21 @@
-"""C-neural, step 1: what the viewer SEES, measured on the rendered frames (perceptual qualities).
+"""C-neural, step 1: what the viewer sees, measured on the rendered frames (perceptual qualities).
 
 Nine qualities, chosen 11 Dec and checked by eye on strips (12 Dec). Static ones are measured on each frame, time ones on
 the sequence. Frames are a square crop around the sphere, scaled to SIZE x SIZE, values in [0, 1].
 
-  LIGHT AND MATTER
+  light and matter
   brightness   mean luma (Rec. 709)
   density      share of the sphere's disk that is lit: thin and ghostly -> full, solid body
-  COLOUR
+  colour
   warmth       mean (R - B) over the lit pixels: warm (+) vs cool (-). The palette moves on one line
-               (blue - neutral - orange), so the amount of colour is |warmth| (a separate 'colour'
+               (blue, neutral, orange), so the amount of colour is |warmth| (a separate 'colour'
                measure, mean (max - min) of RGB, had rank correlation 1.00 with |warmth|: dropped)
-  FORM
+  form
   folds        mean luma gradient over the lit pixels: folds and fine structure. Not divided by the
                mean lit luma (that over-corrected: bright, crumpled frames read flat); as it is, rank
                correlation +0.10 with brightness, -0.13 with density. Known limit: large patches with
                sharp edges (the reset shell at t = 0) read as folded
-  opening      gathered vs wide: how far the light expands, in EVERY direction. White light only (min of
+  opening      gathered vs wide: how far the light expands, in every direction. White light only (min of
                RGB: the halo is coloured), thin lines removed (grey opening, ~size/32), then for each of
                16 directions the radius holding half of that light; the 25th percentile over the
                directions, so light reaching the edge on one side only stays closed. 0 = gathered at
@@ -23,12 +23,12 @@ the sequence. Frames are a square crop around the sphere, scaled to SIZE x SIZE,
                thin ring on the edge reads too open.
   depth        variation of the blurred luma inside the disk (std / mean): layers of light and dark,
                a dark core inside a bright shell (a 2-D stand-in for depth, to be checked by eye)
-  TIME
+  time
   motion       mean |luma(t) - luma(t - 0.5 s)|: how much the image changes, how fast
   jerk         mean |step(t) - step(t - 1)| / mean step, step = change over one frame: rhythm of
                change, steady speed (low) vs surges, light speeding up and slowing down (high). The
                engine changes smoothly, so true jumps are rare: what this sees is acceleration
-  evolution    mean |coarse luma(t) - coarse luma(t - 5 s)|: how much the FORM changes over 5 s (the
+  evolution    mean |coarse luma(t) - coarse luma(t - 5 s)|: how much the form changes over 5 s (the
                slow life of the piece, drift), blind to fine flow
 All are plain image statistics (no learned part): they can be computed for any render.
 """

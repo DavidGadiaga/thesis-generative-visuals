@@ -12,8 +12,8 @@ Every frame (default 30 per second):
 Once per second it prints the emotion and the six controls that are sent.
 Every frame is also written to a CSV file in the `runs` folder:
     t, valence, arousal, loudness, onset,
-    the six controls SENT (after smoothing),
-    raw_<control>: the six controls the controller ASKED for (before smoothing).
+    the six controls sent (after smoothing),
+    raw_<control>: the six controls the controller asked for (before smoothing).
 With --no-smooth the two sets are equal and the file name ends in _nosmooth.
 At the end the controls go back to neutral (all 0.5).
 """

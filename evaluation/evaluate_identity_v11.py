@@ -1,4 +1,4 @@
-"""F61: does C-multi v1.1 really lower identity? A larger TRAINING-ONLY A-B-A test, v1 vs v1.1.
+"""F61: does C-multi v1.1 really lower identity? A larger training-only A-B-A test, v1 vs v1.1.
 
     python -m evaluation.evaluate_identity_v11           # 1,200 new training playlists (~15-20 min with 21 workers)
     python -m evaluation.evaluate_identity_v11 --quick   # every 10th playlist, to check that it works
@@ -7,16 +7,16 @@ Why: F60's Q5 could not show non-inferiority (identity v1.1 - v1 -0.008 [-0.027,
 playlists were too few (CI half-width ~0.019 > margin 0.01). Before any mechanism is tested, establish
 whether there is a drop at all. No change to either controller.
 
-PLAYLISTS: 1,200 NEW A1 -> B -> A2 playlists from clean TRAINING clips (100 per ordered quadrant pair,
+playlists: 1,200 new A1 -> B -> A2 playlists from clean training clips (100 per ordered quadrant pair,
 playlist seed 1; the 120 of E4 / E5 / F60 are left out); simulated Part I seeds 6000+.
-DEPENDENCE: playlists reuse songs (each training song appears in about 11 playlists), so they are not
+dependence: playlists reuse songs (each training song appears in about 11 playlists), so they are not
 independent. The CI uses a song-sharing robust variance: any two playlists that share a song may be
 correlated (their cross products are kept, as in cluster-robust variances for dyadic data), playlists
 sharing no song are independent; normal 95% CI. The naive playlist bootstrap is printed only to show
 how much the dependence matters. (A song-level "pigeonhole" bootstrap was planned first: with three
 songs per playlist its product weights inflate the playlist noise ~8x, CI 2.7x the naive one on the
-quick run - far too conservative; replaced before the full run.)
-PRE-SPECIFIED (notes/thesis_findings.md F61, before the full run) for identity v1.1 - v1 (robust 95% CI):
+quick run: far too conservative; replaced before the full run.)
+Pre-specified (notes/thesis_findings.md F61, before the full run) for identity v1.1 - v1 (robust 95% CI):
   REAL DROP      upper end < 0                 -> test the mechanisms, one at a time (Arm A: budget
                                                   rule; then Arm B: MOTION leadership)
   NO PROBLEM     whole CI inside [-0.01, +0.01] -> stop

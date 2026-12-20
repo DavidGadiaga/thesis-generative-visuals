@@ -12,12 +12,12 @@ copies), training lasts at most TUNE_EPOCHS epochs, and Optuna stops a trial ear
 it is worse than the median of the previous trials at the same epoch (MedianPruner).
 
 Searched (log scale for the quantities that act by factors):
-    every network   learning rate 1e-4 - 3e-3, weight decay 1e-5 - 1e-2, dropout 0 - 0.4, and its sizes:
+    every network   learning rate 1e-4 to 3e-3, weight decay 1e-5 to 1e-2, dropout 0 to 0.4, and its sizes:
     MLP hidden 64 / 128 / 256; TemporalCNN channels 16 / 32 / 64 and head 32 / 64 / 128; GRU and LSTM hidden
     32 / 64 / 128; Transformer width 16 / 32 / 64 and layers 1 / 2 / 3; SSM channels 32 / 64 / 96 and lags
     per channel 8 / 16 / 32
-    LightGBM        learning rate 0.03 - 0.2, leaves 15 - 255, minimum examples per leaf 10 - 300, share of
-                    features per tree 0.5 - 1
+    LightGBM        learning rate 0.03 to 0.2, leaves 15 to 255, minimum examples per leaf 10 to 300, share of
+                    features per tree 0.5 to 1
 MiniRocket already chooses its only setting (the ridge strength) on the stop rows; the linear window has none.
 Both are copied unchanged into the folder of the tuned results, so that the tables compare everything.
 
@@ -57,11 +57,6 @@ def suggest(trial, name: str) -> dict:
                 "num_leaves": trial.suggest_int("num_leaves", 15, 255, log=True),
                 "min_child_samples": trial.suggest_int("min_child_samples", 10, 300, log=True),
                 "colsample_bytree": trial.suggest_float("colsample_bytree", 0.5, 1.0)}
-    # [A] Il learning rate va da 0.0001 a 0.003. Come lo fai scegliere a Optuna?
-    #     (a) in scala logaritmica: tanto spazio tra 0.0001 e 0.001 quanto tra 0.001 e 0.003 (per fattori):
-    #             trial.suggest_float("lr", 1e-4, 3e-3, log=True)
-    #     (b) in scala normale: ogni numero dell'intervallo con la stessa probabilita':
-    #             trial.suggest_float("lr", 1e-4, 3e-3)
     hp = {"lr": trial.suggest_float("lr", 1e-4, 3e-3, log=True),
           "weight_decay": trial.suggest_float("weight_decay", 1e-5, 1e-2, log=True),
           "dropout": trial.suggest_float("dropout", 0.0, 0.4)}
@@ -93,10 +88,6 @@ def objective(trial, name: str, d: dict, device: str) -> float:
     net = make_model(name, W, **net_hp)
 
     def report(epoch: int, fit_loss: float, stop_loss: float) -> None:
-        # [B] Dopo ogni epoca si dice a Optuna come va il trial, e lui interrompe i trial che vanno peggio
-        #     della mediana dei trial precedenti alla stessa epoca. Quale errore gli dai?
-        #     (a) quello sulle righe stop:      trial.report(stop_loss, epoch)
-        #     (b) quello sulle righe fit:       trial.report(fit_loss, epoch)
         trial.report(stop_loss, epoch)
         if trial.should_prune():
             raise optuna.TrialPruned()
@@ -104,9 +95,6 @@ def objective(trial, name: str, d: dict, device: str) -> float:
     net, history, best_epoch = train_model(net, d["Xfit"][::TUNE_STEP], d["Yfit"][::TUNE_STEP], d["Xstop"],
                                            d["Ystop"], device, lr=lr, weight_decay=wd, seed=0, verbose=False,
                                            max_epochs=TUNE_EPOCHS, report=report)
-    # [C] Il voto del trial, quello che Optuna cerca di rendere piu' basso possibile:
-    #     (a) il miglior errore sulle righe stop:      return min(h["stop"] for h in history)
-    #     (b) l'errore sulle righe di test del fold:   return float(((predict(net, d["Xte"], device) - d["Yte"]) ** 2).mean())
     return min(h["stop"] for h in history)
 
 

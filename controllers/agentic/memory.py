@@ -1,37 +1,28 @@
 """Episodic memory of the performance (step C-5).
 
-C-4 only has WORKING memory: the last move (for CONTRAST) and how long each direction has been idle
-(the critic's balance term). It forgets everything else, so when an emotion comes back after a
-different one, the composition is whatever the drift in between produced. C-5 adds an EPISODIC
-memory of the whole performance, used in two ways: RETURN (recall) and IDENTITY (contrast).
+C-4 has only working memory: the last move (for CONTRAST) and how long each direction has
+been idle (the critic's balance term). When an emotion returns after another one, the
+composition is whatever drifted in between. This adds episodic memory, used twice: RETURN
+(recall) and IDENTITY (contrast).
 
-SECTIONS. A section is a stretch of the performance with one emotion QUADRANT, as B accepts it
-(signs of valence and arousal, only where |value| >= margin; near 0 the quadrant is unknown and
-the current section simply continues). A new quadrant starts a new section. B's short false alarms
-can create tiny sections: a section shorter than `min_section` s is not stored.
+sections   stretches with one emotion quadrant as B accepts it (signs where |value| >=
+           margin; near 0 the quadrant is unknown and the section continues). Sections
+           shorter than min_section s are B's false alarms and are not stored.
+motif      the neutral creative layer (composition, never the temporary intensity) is
+           sampled once per slow tick after `settle` s. At section end the motif is the
+           look held longest: the sample with most neighbours within `eps` (max change of
+           any control), averaged with them.
+RETURN     planner side: a new section in a quadrant with an earlier motif brings the
+           neutral layer back to it, like a leitmotif. Intensity is untouched. Skipped when
+           already within return_min.
+IDENTITY   critic side: DEVELOP and CONTRAST earn a bonus for moving away from the other
+           emotions' motifs, so a new emotion gets its own look.
+episodes   every adopted plan (time, goal, direction, quadrant, layers), for plots and for
+           later reflection.
 
-MOTIF. While a section runs, the memory samples the NEUTRAL CREATIVE layer (the composition, never
-the temporary intensity) once per slow tick, after the first `settle` s. When the section ends, its
-motif is the composition that was on screen the longest: the sample with the most other samples
-within `eps` (largest change of any control), averaged over that cluster. It is what that emotion
-LOOKED like, in the agent's own composition, most of the time.
-
-RETURN (used by the planner). When a new section starts in a quadrant that already has a motif from
-an EARLIER section, the agent brings its neutral layer back to that motif (a leitmotif: the emotion
-returns, and so does its look). The intensity layer is not touched. Skipped when the composition is
-already within `return_min` of the motif.
-
-IDENTITY (used by the critic). While the agent composes in one emotion, DEVELOP / CONTRAST plans get
-a bonus when their composition is far from the motifs of the OTHER emotions: a new emotion gets its
-own look instead of inheriting the previous one's.
-
-Not built (yet): motif confidence (do not RETURN to a weak motif, e.g. one on screen for only a
-small share of its section) - first robustness improvement if E4 shows bad recalls; the share is
-reported (`held` / samples). Reflection (predicted vs observed outcome) - needs a world model that can
-be wrong (C-neural); the hand-built one never changed a decision (E3 H4).
-
-EPISODES. Every adopted plan is also stored (time, goal, direction, quadrant, layers it aims at): the
-record for later uses (reflection on predicted vs observed, repetition) and for the thesis plots.
+Not built: motif confidence (skip RETURN to a motif held for a small share of its section);
+the share is reported as held / samples. Reflection on predicted vs observed outcome needs a
+world model that can be wrong (C-neural); the hand-built one never changed a decision (E3 H4).
 """
 
 from dataclasses import dataclass, field
@@ -42,11 +33,11 @@ import numpy as np
 @dataclass(frozen=True)
 class MemoryConfig:
     margin: float = 0.10        # |valence|, |arousal| below this: quadrant unknown (same as the sign rule)
-    settle: float = 4.0         # s at the start of a section not sampled (the change is still settling)
+    settle: float = 4.0         # s skipped at section start, while the change settles
     min_section: float = 10.0   # s; shorter sections (false alarms) are not stored
     eps: float = 0.02           # two compositions closer than this (any control) count as the same look
     return_min: float = 0.03    # no RETURN if the composition is already this close to the motif
-    blank: bool = False         # ABLATION "reset": every new section returns to a blank composition (0)
+    blank: bool = False         # ablation "reset": each new section restarts from a blank composition
 
 
 def quadrant(v: float, a: float, margin: float):
@@ -83,8 +74,8 @@ class EpisodicMemory:
         self.episodes = []      # every adopted plan (dicts)
 
     def observe(self, now: float, v: float, a: float, neutral) -> bool:
-        """Called at every slow tick with B's accepted emotion and the current neutral layer.
-        Returns True when a NEW section starts at this tick."""
+        """Call once per slow tick with B's accepted emotion and the current neutral layer.
+        True when a new section starts at this tick."""
         q = quadrant(v, a, self.cfg.margin)
         if q is None:
             if self.current is not None:
@@ -109,8 +100,8 @@ class EpisodicMemory:
             self.sections.append(s)
 
     def motif_for(self, q):
-        """The motif of the most recent EARLIER section in quadrant q, or None.
-        (ABLATION blank: always the blank composition, remembered or not.)"""
+        """Motif of the most recent earlier section in quadrant q, or None.
+        The `blank` ablation always returns the blank composition."""
         if self.cfg.blank:
             return np.zeros(5)
         for s in reversed(self.sections):
@@ -119,8 +110,8 @@ class EpisodicMemory:
         return None
 
     def other_motifs(self, q) -> tuple:
-        """The motif of every OTHER emotion (latest section of each other quadrant): what IDENTITY
-        keeps the current emotion's composition away from."""
+        """Latest motif of every other quadrant: what IDENTITY keeps the current composition
+        away from."""
         latest = {}
         for s in self.sections:
             if s.quadrant != q:

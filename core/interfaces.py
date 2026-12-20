@@ -1,12 +1,7 @@
-"""The three contracts of the system.
+"""Contracts between the three stages: PerformanceSource -> Controller -> Renderer.
 
-    PerformanceSource  ->  Controller  ->  Renderer
-    (Part I, real or       (A, B or C)     (TouchDesigner,
-     simulated)                             console, file...)
-
-Any source works with any controller, and any controller with any
-renderer. Replacing the simulated Part I with the real one, or
-TouchDesigner with another engine, means writing one new class.
+Any source works with any controller and any renderer, so swapping the simulated
+estimator for the real one, or TouchDesigner for another engine, is one new class.
 """
 
 from abc import ABC, abstractmethod
@@ -15,7 +10,7 @@ from .types import PerformanceFrame, VisualAction
 
 
 class PerformanceSource(ABC):
-    """Gives the performance state at time t (seconds)."""
+    """Performance state at time t (seconds)."""
 
     @abstractmethod
     def read(self, t: float) -> PerformanceFrame:
@@ -30,9 +25,8 @@ class PerformanceSource(ABC):
 class Controller(ABC):
     """Decides the next visual action.
 
-    It receives the latest performance frame and the current visual
-    state (Z_t). A reactive controller ignores `current`; stateful and
-    agentic controllers use it, together with any history they keep.
+    `current` is the visual state Z_t: reactive controllers ignore it, stateful and
+    agentic ones combine it with the history they keep.
     """
 
     name: str = "controller"
@@ -46,7 +40,7 @@ class Controller(ABC):
 
 
 class Renderer(ABC):
-    """Turns a visual action into something visible (or loggable)."""
+    """Turns a visual action into something visible or logged."""
 
     @abstractmethod
     def send(self, action: VisualAction, t: float) -> None:

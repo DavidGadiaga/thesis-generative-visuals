@@ -12,7 +12,7 @@ the reference). Each move is played once on each of the four starting looks (two
     python -m checks.check_visibility_intensity --dry --auto --speedup 100   # test without TouchDesigner
 
 Pre-registered (notes/thesis_findings.md F64): a beta is VISIBLE if both of its steps (k = 0.05 and
-0.10) reach a mean score >= 0.75 in a VALID session (false alarms <= 0.25). Reported for every beta;
+0.10) reach a mean score >= 0.75 in a valid session (false alarms <= 0.25). Reported for every beta;
 the F64 decision also needs the engineering guard rails.
 The truth (which beta, which step, which sign) is written only to the CSV in runs/: open it at the end.
 """

@@ -4,7 +4,7 @@ Answers, with the standard library only:
   1. Do labels, MIDI files and timestamps agree?
   2. How many clips per quadrant, and how long are they?
   3. How many songs change quadrant, and are those clips back-to-back?
-     (= how many REAL emotion transitions EMOPIA gives us)
+     (= how many real emotion transitions EMOPIA gives us)
   4. Is anything unusable (e.g. the tempo column)?
 
 Writes one row per clip to runs/emopia_clips.csv for the next step.
@@ -57,7 +57,6 @@ def main():
     with open(root / "timestamps.json", encoding="utf-8") as f:
         timestamps = json.load(f)  # song -> [[start, end, quadrant], ...] in segment order
 
-    # ---- 1. files agree? --------------------------------------------------
     print("1. FILES")
     print(f"   label.csv rows: {len(labels)}   MIDI files: {len(midis)}   "
           f"timestamp entries: {sum(len(v) for v in timestamps.values())} "
@@ -88,7 +87,6 @@ def main():
 
     usable = [c for c in clips.values() if not c["conflict"]]
 
-    # ---- 2. clips ------------------------------------------------------------
     print("\n2. CLIPS (MIDI present, no label conflict)")
     print(f"   usable clips: {len(usable)}")
     for q in "1234":
@@ -98,7 +96,6 @@ def main():
     per_annot = Counter(c["annotator"] for c in clips.values())
     print(f"   clips per annotator: {dict(sorted(per_annot.items()))}")
 
-    # ---- 3. songs and transitions -------------------------------------------
     by_song = defaultdict(list)
     for c in clips.values():
         by_song[c["song"]].append(c)
@@ -145,7 +142,6 @@ def main():
     if gaps_change:
         print(f"   gap at quadrant changes (s): {describe(gaps_change)}")
 
-    # ---- 4. anything unusable? -----------------------------------------------
     with open(root / "key_mode_tempo.csv", encoding="utf-8") as f:
         tempi = [float(r["tempo"]) for r in csv.DictReader(f)]
     print("\n5. TEMPO COLUMN (key_mode_tempo.csv)")

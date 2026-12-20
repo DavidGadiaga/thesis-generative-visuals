@@ -1,10 +1,7 @@
-"""Data that flows through the system.
+"""Data passed between the stages.
 
-PerformanceFrame  : what Part I delivers (real or simulated) at time t.
-VisualAction      : what a controller (A, B or C) asks the visuals to do.
-
-Neither type knows anything about TouchDesigner or about how the
-valence/arousal was produced. That is what keeps the parts swappable.
+Neither type knows about TouchDesigner or about how valence and arousal were
+produced, which keeps the stages swappable.
 """
 
 from dataclasses import dataclass, asdict, fields, replace
@@ -14,10 +11,8 @@ from dataclasses import dataclass, asdict, fields, replace
 class PerformanceFrame:
     """One snapshot of the performance.
 
-    Affect comes from Part I (simulated for now); the musical features
-    come from the audio. Features are normalised to fixed ranges so
-    controllers never need the original units; tempo is the one
-    exception and keeps its unit in the name.
+    Features are normalised to fixed ranges so controllers never see raw units;
+    tempo_bpm is the exception and carries its unit in the name.
     """
     t: float                 # seconds since the start of the piece
     valence: float           # [-1, 1]  negative ... positive
@@ -34,11 +29,10 @@ def _clip01(x: float) -> float:
 
 @dataclass(frozen=True)
 class VisualAction:
-    """The generic visual action vector, every value in [0, 1].
+    """Generic visual action, every value in [0, 1].
 
-    The meaning of each value is decided by the artist inside the
-    renderer. For example, palette = 0 is the cold/dark end of the
-    artist's palette and palette = 1 the warm/bright end.
+    The renderer owns the meaning: palette 0 is the cold, dark end of the artist's
+    palette and 1 the warm, bright end.
     """
     density: float = 0.5
     speed: float = 0.5
@@ -49,17 +43,17 @@ class VisualAction:
     drift: float = 0.5       # how fast the composition evolves by itself (0 = still, 0.5 = original)
 
     def clipped(self) -> "VisualAction":
-        """Return a copy with every value forced into [0, 1]."""
+        """Copy with every value clipped to [0, 1]."""
         return VisualAction(**{k: _clip01(v) for k, v in asdict(self).items()})
 
     def as_dict(self) -> dict:
         return asdict(self)
 
     def blend(self, target: "VisualAction", alpha: float) -> "VisualAction":
-        """Move a fraction alpha of the way towards target.
+        """Move a fraction alpha of the way towards target (0 keeps self, 1 jumps).
 
-        alpha = 0 keeps self, alpha = 1 jumps to target. The fast loop
-        will use this to glide smoothly towards the agents' targets.
+        Per call, so the glide depends on the frame rate; core.smoothing is the
+        time-based version.
         """
         a = _clip01(alpha)
         return VisualAction(**{

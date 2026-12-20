@@ -1,4 +1,4 @@
-"""F66: are the moves that were NOT visible in F62-F64 visible on the FINAL visual engine?
+"""F66: are the moves that were not visible in F62-F64 visible on the final visual engine?
 
     python -m checks.check_visibility_render --render    # makes the trial videos (about 15-20 min)
     python -m checks.check_visibility_render             # the blind test (about 10 min)
@@ -56,7 +56,7 @@ def plan() -> list:
 def trial_stream(trial: dict, items: dict) -> list:
     """20 s at 30 fps: the starting look, the move (4 s smoothstep) at the onset, then held;
     through the shared Smoother as in the live test."""
-    look = V.base_look(*V.QUADRANTS[trial["base"]])                  # drift 0 (V.DRIFT)
+    look = V.base_look(*V.QUADRANTS[trial["base"]])                  # drift 0 (V.drift)
     change = np.zeros(len(V.CONTROLS)) if trial["item"] == "catch" else trial["sign"] * items[trial["item"]][1]
     end = V.shifted(look, change)
     smoother = Smoother()

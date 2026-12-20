@@ -12,7 +12,7 @@
                  the critic, so it is an independent measure. B also varies (music, false alarms).
    readable      share of frames whose decoded emotion keeps the right quadrant and stays
                  within 0.25 of the true emotion (guard rail, see check_decoder.py)
-   music r       correlation between the FAST parts (what is left after a 1 s moving average)
+   music r       correlation between the fast parts (what is left after a 1 s moving average)
                  of sent and ideal speed / density: does the music still come through? The slow
                  plans are removed by the moving average, so they are not counted as errors.
    jitter        std of the fast part of palette (palette has no music: pure nervousness)

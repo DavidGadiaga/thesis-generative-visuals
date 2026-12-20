@@ -1,19 +1,19 @@
-"""Sensitivity of C v1 (C_MEMORY) to its ENGINEERING numbers - one at a time, TRAINING songs only.
+"""Sensitivity of C v1 (C_MEMORY) to its engineering numbers: one at a time, training songs only.
 
     python -m evaluation.sensitivity_c              # 42 variants + C v1 on training songs (~30-45 min)
     python -m evaluation.sensitivity_c --quick      # every 10th input, to check that it works
 
-WHY. Most of C's numbers are engineering choices (weights, durations, amplitudes, thresholds). An
-examiner may ask "why 0.5?". This screening answers: do the CONCLUSIONS depend on these choices?
+why. Most of C's numbers are engineering choices (weights, durations, amplitudes, thresholds). An
+examiner may ask "why 0.5?". This screening answers: do the conclusions depend on these choices?
 Each number is moved to a lower and a higher value (about x0.5 and x1.5, or 0 = "that term off"),
 all others stay at C v1's values. Like B's one-at-a-time screening (F30), but for C.
-It is a ROBUSTNESS REPORT, not a tuning step: C v1 stays as it is unless a claim already fails at the
+It is a robustness report, not a tuning step: C v1 stays as it is unless a claim already fails at the
 default (it does not: E3b, E4). Held-out songs are not used.
 
-INPUTS (training songs, same seeds as E3 / E4)
+inputs (training songs, same seeds as E3 / E4)
   steady   every 2nd clean training clip (414), seeds 2000+ as in E3
   aba      the 120 training playlists A1 -> B -> A2 of E4, seeds 4000+
-CLAIMS CHECKED FOR EVERY VARIANT (paired bootstrap 95% CI, 10,000 resamples)
+claims checked for every variant (paired bootstrap 95% CI, 10,000 resamples)
   S-read   steady readable not worse than B v1 by more than 1 pp      (E3b H2b)
   S-div    steady diversity (Vendi) higher than C-beat                  (E3b H1b)
   A-id     A-B-A identity > 0: same emotion closer than different ones  (E4, C-memory's own level)
@@ -42,7 +42,7 @@ DEFAULT = "C v1 (default)"
 
 
 def changed(cfg, path, value):
-    """C v1 with ONE number changed. path = 'field' or 'part.field' (part = planner, critic, memory);
+    """C v1 with one number changed. path = 'field' or 'part.field' (part = planner, critic, memory);
     'budget' = the intensity budget, which sets three numbers together (BUILD / RELEASE steps,
     the critic's radius for them and the arousal change that counts as a full BUILD)."""
     if path == "budget":
@@ -54,7 +54,7 @@ def changed(cfg, path, value):
     return replace(cfg, **{part: replace(getattr(cfg, part), **{field: value})})
 
 
-# (group, name, path, low, high) - C v1's value is in the comment
+# (group, name, path, low, high); C v1's value in the trailing comment
 SWEEP = [
     ("development", "amplitudes", "planner.amplitudes", (0.03, 0.06), (0.09, 0.18)),   # (0.06, 0.12)
     ("development", "move time", "planner.move_time", 2.0, 6.0),                      # 4 s

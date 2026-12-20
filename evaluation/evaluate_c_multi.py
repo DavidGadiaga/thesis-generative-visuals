@@ -1,21 +1,21 @@
 """Evaluation E5: C-multi (team of specialists with complement negotiation) vs C-single (C v1).
 
     python -m evaluation.evaluate_c_multi --split train          # training songs (first)
-    python -m evaluation.evaluate_c_multi --split heldout        # confirmation, run ONCE (val + test songs)
+    python -m evaluation.evaluate_c_multi --split heldout        # confirmation, run once (val + test songs)
     python -m evaluation.evaluate_c_multi --split train --quick  # every 10th input, to check that it works
 
 RQ-C2: does a team of specialist agents, coordinating through a shared state, produce more varied yet
 coherent development than one central planner?
 
-INPUTS (same seeds as before)
+inputs (same seeds as before)
   steady   every clean clip of the split (seeds 2000+, as E3)            development + guard rails
   aba      the 120 A1 -> B -> A2 playlists of the split (seeds 4000+, E4) structure + guard rails
-CONDITIONS
+conditions
   B v1, C-beat, C v1 (= C_MEMORY, the frozen single agent), C-multi (C_MULTI), and the ablation
   C-multi-noneg (no complements: each specialist alone inside a private emotion budget).
   All C conditions: same perception, same budget and hard rules, same memory, same world model.
 
-HYPOTHESES - fixed BEFORE the held-out run (notes/thesis_findings.md F58)
+hypotheses, fixed before the held-out run (notes/thesis_findings.md F58)
   H7  (primary) more varied: steady Vendi C-multi > C v1 (lower end of the 95% CI > 0)
   H8  guard rails, NON-INFERIORITY C-multi vs B v1: steady readable 1 pp, music r speed / density 0.02,
       palette jitter +0.001; A-B-A readable 1 pp, readable after a change 2 pp
@@ -24,7 +24,7 @@ HYPOTHESES - fixed BEFORE the held-out run (notes/thesis_findings.md F58)
   Reported, not tested: C-multi - C v1 on identity, recall, distinct, offset size / path, effort,
   energy coupling, starts on a note; the team's negotiation (requests, accepts, declines and why,
   complements with one or two partners, awards by lead, defers).
-  Caveat fixed in advance: the team can make bigger joint moves inside the SAME budget (a complement
+  Caveat fixed in advance: the team can make bigger joint moves inside the same budget (a complement
   spreads the emotional cost over partners), so offset size and effort are reported next to Vendi.
 Paired bootstrap (10,000 resamples, seed 0). Per-run results: runs/c6_<split>_<date>.csv.
 """

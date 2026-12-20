@@ -4,15 +4,15 @@
 
 Three changes, the same for every condition (the controllers and every control-space result are
 unchanged; F62-F66 and F65 describe engine v1, kept in the git history of design2_thesis.toe):
-  1. COLOUR: palette shader v10 (palette_hue_v10.glsl). The halo hue and its saturation reach
+  1. colour: palette shader v10 (palette_hue_v10.glsl). The halo hue and its saturation reach
      (almost) full strength at the emotion looks (palette about 0.25 / 0.75), not only at the
      extremes. The points of light stay white.
-  2. SLOW BOTTOM: the particle flow (noise2 amplitude), the turning of the birth sphere (math1) and
+  2. slow bottom: the particle flow (noise2 amplitude), the turning of the birth sphere (math1) and
      the slide of the field (drift_rate) are multiplied by
          k_low(speed) = LOW_FLOOR + (1 - LOW_FLOOR) * smoothstep((speed - LOW_A) / (LOW_B - LOW_A))
      so quiet, calm passages can almost stop. Unchanged from speed LOW_B up; the top (speed_top.py,
      3/4 from 0.7) is kept.
-  3. TURBULENCE LAG: noise2 harmonic gain reads the turbulence through a Lag CHOP (turb_lag), so the
+  3. turbulence lag: noise2 harmonic gain reads the turbulence through a Lag CHOP (turb_lag), so the
      folds follow phrases rather than every note attack. The lag is 0 while the reset is on, so every
      render starts from the same lag state (repeatability).
 UNDO = True puts engine v1 back (speed_top expressions, drift rate, gain from ctrl, shader v9).
@@ -49,7 +49,7 @@ rate_par = [p for p in rate_op.pars() if p.mode == ParMode.EXPRESSION and 'drift
 assert rate_par, 'drift_rate: no expression with drift found'
 rate_par = rate_par[0]
 
-# 3. turbulence lag (created before the gain expression points at it)
+# turbulence lag, created before the gain expression points at it
 lag = root.op('turb_lag')
 if UNDO:
     set_expr(noise2.par.gain, GAIN)
@@ -67,12 +67,11 @@ else:
     set_expr(lag.par.lag2, "0 if op('ctrl')['reset'] > 0.5 else {:g}".format(TURB_LAG_DOWN))
     set_expr(noise2.par.gain, GAIN)
 
-# 2. slow bottom (and the kept top)
+# slow bottom, keeping the top
 set_expr(noise2.par.amp, AMP + ' * ' + K_TOP + ('' if UNDO else ' * ' + K_LOW))
 set_expr(math1.par.gain, ROT + ' * ' + K_TOP + ('' if UNDO else ' * ' + K_LOW))
 set_expr(rate_par, RATE + ('' if UNDO else ' * ' + K_LOW))
 
-# 1. colour
 shader = root.op('palette_shift_pixel')
 shader.text = open(CODES + ('/touchdesigner/shaders/palette_hue_v9.glsl' if UNDO else '/touchdesigner/shaders/palette_hue_v10.glsl'), encoding='utf-8').read()
 

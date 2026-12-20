@@ -4,7 +4,7 @@
 
 1. The mapping numbers MEASURED from A (must equal A's formulas).
 2. Round trip: random emotion + music -> A's mapping -> decoder -> the same emotion back?
-3. The emotion-neutral directions SOLVED from the matrix: exact ratios, decoded change = 0,
+3. The emotion-neutral directions solved from the matrix: exact ratios, decoded change = 0,
    and together they span the whole 3-dimensional neutral space.
 4. Baseline for the evaluation: how readable is the emotion on the OUTPUT of A and B
    (after the shared smoother) on 51 EMOPIA clips? (C will have to keep this.)

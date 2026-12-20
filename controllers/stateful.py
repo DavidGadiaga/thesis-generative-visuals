@@ -1,42 +1,26 @@
-"""Controller B: the stateful controller (DRAFT v0, for discussion).
+"""Controller B: stateful controller. Defaults are the draft; the frozen selection is B_V1.
 
-A asks "what is happening RIGHT NOW?". B asks "what has been happening over
-the RECENT PAST?" and only then decides. The same current arousal (say 0.7)
-can be the end of a sustained build-up, an isolated spike, or a high state
-that is slowly declining; A treats all three the same, B should not.
+A reacts to the present; B interprets the recent past first. An arousal of 0.7 can end a
+sustained build-up, be an isolated spike, or sit on a slow decline: A treats them alike,
+B does not.
 
-Pipeline, every frame:
+Per frame and per emotion dimension:
+  remember  the last trend_window s of readings
+  describe  level (mean over level_window), trend (slope), variability (spread around
+            the trend), persistence (age of the current deviation, time since the last change)
+  decide    HOLD keeps the believed state. A deviation larger than the noise becomes a
+            change after lasting `confirm` s, or sooner if it fits a smooth ramp (a
+            build-up). Isolated spikes never qualify.
+            TRACK follows the level until the trend stops, then HOLD at the new state.
+  map       interpreted emotion plus current, undelayed music through A's formulas
 
-  1. REMEMBER   keep the last few seconds of valence and arousal
-  2. DESCRIBE   for each of them:
-                  level        mean of the last LEVEL_WINDOW s   "where are we, robustly?"
-                  trend        slope over the last TREND_WINDOW s "rising or falling?"
-                  variability  spread around that trend           "how noisy is the estimate?"
-                  persistence  how long a deviation has lasted,
-                               and time since the last confirmed change
-  3. DECIDE     HOLD   keep the current emotional state. A deviation counts as
-                       a real change only if it is bigger than the noise AND
-                         - it has lasted CONFIRM s (a sudden jump could be a
-                           glitch, so B waits), or
-                         - it is part of a smooth sustained trend (a ramp: it
-                           fits a straight line as well as the noise allows),
-                           which B believes sooner (a build-up).
-                       -> isolated spikes are ignored
-                TRACK  once a change is confirmed, follow the level until the
-                       trend has stopped, then HOLD again at the new state
-  4. MAP        the INTERPRETED emotion + the CURRENT music (loudness, onsets,
-                no delay) go through Controller A's exact formulas
+A and B differ only in their use of time and share the smoother. B is not A with more
+smoothing: it holds through noise and spikes, then moves fully.
 
-So A and B differ ONLY in how they use time, not in their mappings. Both then
-go through the same shared smoother. B is not "A with more smoothing": it holds
-still through noise and spikes but moves fully once a change is confirmed.
-
-Every number B uses is in BConfig (below), so the sensitivity analysis can vary
-them without editing this file. BConfig() = the draft values (baseline
-2026-10-27). Still open: whether B should also use the current visual state Z
-(it receives `current` but does not use it yet).
-Literature: notes/conditionB_design.md (Schubert 2004; Adams & MacKay 2007 as
-a possible formal alternative; Kuppens et al. 2010).
+Every number lives in BConfig so the sensitivity analysis can vary it without editing
+this file. `current` (visual state Z) is received but unused.
+References: notes/conditionB_design.md (Schubert 2004; Adams & MacKay 2007 as a formal
+alternative; Kuppens et al. 2010).
 """
 
 from collections import deque
@@ -47,28 +31,27 @@ from .reactive import ReactiveController
 
 @dataclass(frozen=True)
 class BConfig:
-    """All of B's numbers in one place. Defaults = B draft v1 (baseline 2026-10-27)."""
-    level_window: float = 1.0          # s, "where are we now" (mean of the last level_window s)
+    """All of B's numbers. Defaults are the draft baseline of 2026-10-27."""
+    level_window: float = 1.0          # s, mean window for the current level
     trend_window: float = 4.0          # s, history used for trend and variability
-    confirm: float = 1.5               # s a deviation must last before it counts as a real change
-    min_threshold: float = 0.20        # smallest deviation that can count as a change (emotion units)
-    noise_k: float = 2.5               # threshold = max(min_threshold, noise_k * estimated noise)
-    quiet_exit: float = 1.0            # s without a significant trend before TRACK returns to HOLD
-    ramp_fit: float = 1.5              # a trend is "smooth" if spread <= ramp_fit * max(noise, noise_floor)
-    noise_rate: float = 0.01           # per FRAME: how fast the noise estimate adapts (only while calm)
-    # previously hidden inside the code:
-    noise_floor: float = 0.05          # smallest noise value used in the ramp test
-    exit_factor: float = 0.5           # TRACK ends when the trend < exit_factor * threshold (hysteresis)
-    settle_window: float = 2.0         # s averaged to set the new state when TRACK -> HOLD
-    calm_before_learning: float = 4.0  # s without deviations before the noise estimate updates
-                                       # (was tied to trend_window; same value, now separate)
+    confirm: float = 1.5               # s a deviation must last to count as a change
+    min_threshold: float = 0.20        # smallest countable deviation, emotion units
+    noise_k: float = 2.5               # threshold = max(min_threshold, noise_k * noise)
+    quiet_exit: float = 1.0            # s without significant trend before TRACK returns to HOLD
+    ramp_fit: float = 1.5              # ramp test: spread <= ramp_fit * max(noise, noise_floor)
+    noise_rate: float = 0.01           # per frame, not per second; adapts only while calm
+    # formerly hardcoded (F19)
+    noise_floor: float = 0.05          # smallest noise used in the ramp test
+    exit_factor: float = 0.5           # hysteresis: TRACK ends when trend < exit_factor * threshold
+    settle_window: float = 2.0         # s averaged for the new state on TRACK -> HOLD
+    calm_before_learning: float = 4.0  # s without deviations before the noise estimate updates;
+                                       # decoupled from trend_window, same value
 
 
-# FINAL model selection (2 Nov 2026, decided BEFORE the fresh holdout seeds 1000+; thesis_findings F36):
-# B v1 = minimal change: trend_window 4 -> 6 s (fewer false TRACK entries, one parameter changed).
+# frozen B v1, chosen before the holdout seeds 1000+ (F36): only trend_window 4 -> 6 s,
+# which cuts false TRACK entries
 B_V1 = BConfig(trend_window=6.0)
-# Robustness-oriented alternative (the first candidate, tested on seeds 0-9, F35). SECONDARY only:
-# it does not replace B v1, whatever the holdout shows.
+# secondary robustness alternative (F35, seeds 0-9); never replaces B v1
 B_ROBUST_ALT = BConfig(trend_window=6.0, noise_k=3.0)
 
 
@@ -93,22 +76,22 @@ def _fit(points):
 
 
 class _Dimension:
-    """Temporal interpretation of ONE emotion dimension (valence or arousal)."""
+    """Temporal interpretation of one emotion dimension."""
 
     def __init__(self, config: BConfig):
         self.cfg = config
         self.reset()
 
     def reset(self) -> None:
-        self.history = deque()     # (t, x) of the last trend_window seconds
+        self.history = deque()     # (t, x) over the last trend_window s
         self.state = None          # the emotional state B currently believes in
         self.mode = "HOLD"
-        self.noise = 0.0           # estimated noise of the signal (learned in HOLD)
-        self.pending = 0.0         # how long the current deviation has lasted (s)
+        self.noise = 0.0           # learned only in HOLD
+        self.pending = 0.0         # s the current deviation has lasted
         self.pending_sign = 0
-        self.quiet = 0.0           # how long the trend has been insignificant (s), in TRACK
-        self.calm = 0.0            # how long no deviation has been seen (s), for noise learning
-        self.since_change = 0.0    # persistence: time since the last confirmed change (s)
+        self.quiet = 0.0           # s of insignificant trend while in TRACK
+        self.calm = 0.0            # s without deviation, gates noise learning
+        self.since_change = 0.0    # s since the last confirmed change
         self.last_t = None
         self.info = {}
 
@@ -117,24 +100,21 @@ class _Dimension:
         dt = 0.0 if self.last_t is None else max(t - self.last_t, 0.0)
         self.last_t = t
 
-        # 1. REMEMBER
         self.history.append((t, x))
         while self.history and self.history[0][0] < t - c.trend_window:
             self.history.popleft()
-        if self.state is None:     # first frame: believe the first reading
+        if self.state is None:     # first frame: trust the first reading
             self.state = x
 
-        # 2. DESCRIBE
         recent = [p[1] for p in self.history if p[0] >= t - c.level_window]
         level = _mean(recent)
         slope, spread = _fit(list(self.history))
         threshold = max(c.min_threshold, c.noise_k * self.noise)
-        trending = abs(slope) * c.trend_window > threshold          # significant change over the window
+        trending = abs(slope) * c.trend_window > threshold
         smooth = spread <= c.ramp_fit * max(self.noise, c.noise_floor)       # history looks like a ramp, not a jump
         self.since_change += dt
 
-        # 3. DECIDE
-        deviation = x - self.state          # how far the CURRENT reading is from B's belief
+        deviation = x - self.state
         sign = (deviation > 0) - (deviation < 0)
         if self.mode == "HOLD":
             if abs(deviation) > threshold:
@@ -144,14 +124,14 @@ class _Dimension:
             else:
                 self.pending, self.pending_sign = 0.0, 0
                 self.calm += dt
-                if self.calm >= c.calm_before_learning:   # learn the noise only from calm history
+                if self.calm >= c.calm_before_learning:   # calm history only, so real changes do not inflate the noise
                     self.noise = spread if self.noise == 0.0 else (1 - c.noise_rate) * self.noise + c.noise_rate * spread
             ramp = trending and smooth and slope * sign > 0
             if self.pending >= c.confirm or (self.pending > 0 and ramp):
                 self.mode, self.quiet, self.since_change = "TRACK", 0.0, 0.0
         if self.mode == "TRACK":
-            self.state = level                                     # follow the confirmed change
-            # harder to leave TRACK than to enter it (hysteresis): the trend must really stop
+            self.state = level
+            # hysteresis: leaving TRACK needs the trend to really stop
             still = abs(slope) * c.trend_window < c.exit_factor * threshold
             self.quiet = self.quiet + dt if still else 0.0
             if self.quiet >= c.quiet_exit:
@@ -183,5 +163,5 @@ class StatefulController(Controller):
         v = self._valence.update(frame.t, frame.valence)
         a = self._arousal.update(frame.t, frame.arousal)
         self.info = {"valence": self._valence.info, "arousal": self._arousal.info}
-        interpreted = replace(frame, valence=v, arousal=a)      # music stays current
+        interpreted = replace(frame, valence=v, arousal=a)      # music is never delayed, only emotion is interpreted
         return self._mapping.act(interpreted, current)

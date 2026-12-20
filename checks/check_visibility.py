@@ -30,7 +30,6 @@ from controllers.agentic.team import MOVES, complements
 from controllers.reactive import ReactiveController
 from core import PerformanceFrame, VisualAction, Smoother
 
-# ---------------------------------------------------------------- piece 1: the moves to test
 SEED = 63                                  # fixes bases, signs, order and onsets on every machine
 FPS = 30.0                                  # frames sent per second over OSC
 TD_FPS = 30.0                               # TouchDesigner cook rate, Realtime on (29 Nov)
@@ -63,7 +62,6 @@ def build_items() -> dict:
     return items
 
 
-# ---------------------------------------------------------------- piece 2: starting looks and plan
 QUADRANTS = {"Q1": (0.5, 0.5), "Q2": (-0.5, 0.5), "Q3": (-0.5, -0.5), "Q4": (0.5, -0.5)}
 OBSERVE = 20.0                              # s watched in each trial (base, move, result)
 ONSET = (4.0, 8.0)                          # the move starts at a random time in this window
@@ -117,7 +115,6 @@ def make_plan(items: dict, reps: int = 2, catch_share: float = 0.2, seed: int = 
     return blocks
 
 
-# ---------------------------------------------------------------- piece 3: playing the looks live
 def smoothstep(u: float) -> float:
     """C's move shape: starts and ends gently, h(u) = 3u^2 - 2u^3."""
     u = min(max(u, 0.0), 1.0)
@@ -156,8 +153,7 @@ class Player:
         self.move(look, look, seconds)
 
 
-# ---------------------------------------------------------------- piece 4: one blind trial
-SEEN = {"s": 1.0, "f": 0.5, "n": 0.0}       # si / forse / no -> score
+SEEN = {"s": 1.0, "f": 0.5, "n": 0.0}       # keys from the Italian si / forse / no: yes, maybe, no
 WHAT = {"c": "palette", "o": "deformation", "v": "speed", "d": "density", "t": "turbulence",
         "a": "other"}
 WHAT_HELP = "c colore  o forma (sfera aperta/chiusa)  v velocita'  d densita' (quanti punti)  " \
@@ -210,7 +206,6 @@ def run_trial(player: Player, trial: dict, items: dict, look: VisualAction, sett
     return row
 
 
-# ---------------------------------------------------------------- piece 5: summary (rules fixed before)
 def verdict(score: float) -> str:
     """Pre-registered: mean score >= 0.75 visible, <= 0.25 not visible, otherwise uncertain."""
     return "VISIBILE" if score >= 0.75 else "NON VISIBILE" if score <= 0.25 else "INCERTO"
@@ -248,7 +243,6 @@ def summarize(rows: list) -> None:
         print(f"Che cosa e' cambiato, indovinato: {sum(named)}/{len(named)}")
 
 
-# ---------------------------------------------------------------- piece 6: running the test
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--block", type=int, choices=(1, 2, 3, 4), help="run only this block")

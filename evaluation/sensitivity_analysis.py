@@ -1,14 +1,14 @@
 """Sensitivity analysis of Condition B (Evaluation v1.1 metrics).
 
-S2, one-at-a-time (OAT) sweep: change ONE BConfig parameter, keep the others at default,
+S2, one-at-a-time (OAT) sweep: change one BConfig parameter, keep the others at default,
 and see how responsiveness, stability, spikes, tracking and false alarms change.
     python -m evaluation.sensitivity_analysis            -> runs/sensitivity_oat_<date>_<time>.csv
 
-S5, interaction (grid) sweep: EVERY combination of the values in GRID (other parameters at
-default), with more tuning seeds, to see how the important parameters work TOGETHER.
+S5, interaction (grid) sweep: every combination of the values in GRID (other parameters at
+default), with more tuning seeds, to see how the important parameters work together.
     python -m evaluation.sensitivity_analysis --grid     -> runs/sensitivity_grid_<date>_<time>.csv
 
-Uses TUNING seeds (100, 101, ...), separate from the TEST seeds 0-9 of compare_conditions.py,
+Uses tuning seeds (100, 101, ...), separate from the test seeds 0-9 of compare_conditions.py,
 so parameters are not chosen on the same noise they are evaluated on.
 """
 
@@ -80,10 +80,10 @@ def sweep(name, values):
 def grid_sweep():
     """S5: run B for every combination of the GRID values (others at default). One dict per combination."""
     names = list(GRID)
-    combos = list(itertools.product(*GRID.values()))   # all combinations, e.g. (4.0, 2.5, 0.15, 0.5), ...
+    combos = list(itertools.product(*GRID.values()))
     rows, t0 = [], time.time()
     for n, values in enumerate(combos, 1):
-        setting = dict(zip(names, values))              # {"trend_window": 4.0, "noise_k": 2.5, ...}
+        setting = dict(zip(names, values))
         cfg = replace(BConfig(), **setting)
         r = run_condition(lambda: StatefulController(cfg), None, GRID_SEEDS, FIRST_TUNING_SEED)
         rows.append({**setting, **r})

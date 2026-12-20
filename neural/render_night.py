@@ -1,6 +1,6 @@
 """C-neural, step 3: the render night. Plays every row of runs/neural_plan.json in TouchDesigner.
 
-For each row (pseudocode: David):
+For each row:
     the final video exists           -> skip (done; a stopped night resumes here)
     random row                       -> make_random_stream(seed, seconds)
     controller row                   -> stage2.make_stream(playlist, seed, controller)
@@ -72,7 +72,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0, help="render at most this many rows (a test)")
     a = ap.parse_args()
     plan = json.load(open(PLAN, encoding="utf-8"))
-    todo = [r for r in plan if not final_video(r).exists()]                     # [A] the final video
+    todo = [r for r in plan if not final_video(r).exists()]
     hours = sum(2 * (r["seconds"] + 11) for r in todo) / 3600
     print(f"{len(plan)} rows, {len(plan) - len(todo)} done, {len(todo)} to do (about {hours:.1f} h)")
     if a.check or not todo:
@@ -83,12 +83,12 @@ def main() -> None:
     stage = S.Stage(S.OSCOut())
     t0 = time.time()
     for n, row in enumerate(todo, 1):
-        times, sent = make_sequence(row)                                         # [B] / [C]
+        times, sent = make_sequence(row)
         raw = RAW / f"{row['id']}.mov"
         stage.render(sent, raw, run=9000 + plan.index(row))
         save_controls(row, times, sent)
         compress(raw, final_video(row))
-        raw.unlink()                                                             # [D]
+        raw.unlink()
         left = (time.time() - t0) / n * (len(todo) - n)
         print(f"  {row['id']} {row.get('controller', 'random'):10s} {row['seconds']:5.0f} s  - {n}/{len(todo)}, "
               f"about {timedelta(seconds=int(left))} left", flush=True)

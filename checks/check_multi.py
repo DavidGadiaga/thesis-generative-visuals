@@ -3,13 +3,13 @@
     python -m checks.check_multi        # ~15 s
 
 1. WHO CAN CANCEL WHOM. For a small move of each control, the emotion it would show (decoder) and the
-   smallest COMPLEMENT that cancels it: one partner when one can, both only if needed.
+   smallest complement that cancels it: one partner when one can, both only if needed.
 2. ONE NEGOTIATION. COLOUR's palette +0.06: its complement, and the decoded emotion of the joint move.
 3. THE TEAM'S DIARY on the check_plan clip (86 s, one emotion): every award (lead + partners) and
    broadcast, then the messages: requests, accepts, declines (with their reasons), awards, defers.
 4. JOINT NEUTRALITY. Every awarded DEVELOP / CONTRAST must leave the decoded emotion unchanged (~1e-16):
    the colour / form moves are only possible because someone compensates.
-5. NO NEGOTIATION (ablation): the same clip, each agent alone inside its private budget - how big the
+5. NO NEGOTIATION (ablation): the same clip, each agent alone inside its private budget: how big the
    moves can be without partners.
 """
 

@@ -1,32 +1,27 @@
-"""EMOPIA as a performance source: real piano MIDI + real (clip-level) emotion labels.
+"""EMOPIA as a performance source: real piano MIDI with clip-level quadrant labels.
 
-Drop-in replacement for ScenarioSource (same read / duration / true_emotion), so the
-controllers do not know whether they are driven by a script or by EMOPIA.
-
-A run plays a PLAYLIST of clips one after the other on a single timeline:
+Same interface as ScenarioSource (read, duration, true_emotion), so controllers cannot tell
+a script from EMOPIA. A run plays a playlist of clips on one timeline:
 
     EmopiaSource(["Q3_abc_1", "Q1_abc_2"])      # one transition, at the end of the first clip
 
-What each frame contains, and the numbers we chose (see thesis_findings F39-F40):
-
-  true emotion  the quadrant of the clip playing at t, as a fixed point (+-LEVEL, +-LEVEL).
-                LEVEL = 0.5 = the centre of each quadrant. This is OUR encoding: EMOPIA only
-                gives the quadrant, never a continuous value.
-  "Part I"      valence / arousal in the frame = the true emotion, updated 2x per second,
-                plus Gaussian noise sd 0.1, seeded. Exactly as in the synthetic scenarios,
-                so results are comparable. A real classifier will replace this later.
-  onset         every note ATTACK starts a pulse 1 -> 0 in ONSET_FADE s (as in the scenarios).
-                Notes starting within CHORD_WINDOW s of each other are one attack: chord notes
-                are never exactly together (pianists spread them by ~30 ms, Goebl 2001).
-  loudness      MIDI has no audio level; velocity is the closest thing. Loudness = mean velocity
-                of the notes started in the last LOUDNESS_WINDOW s, scaled so that the 5th
-                percentile of all notes -> 0 and the 95th -> 1 (computed on TRAINING songs only,
-                official EMOPIA song split). No note in the window -> 0.
-  clip length   the labelled length (timestamps.json). The MIDI files run ~4 s longer
+Encoding choices (F39, F40):
+  true emotion  quadrant of the clip at t as the point (+-LEVEL, +-LEVEL), LEVEL 0.5 being
+                the quadrant centre. Our encoding: EMOPIA gives only the quadrant.
+  "Part I"      true emotion sampled at 2 Hz plus seeded Gaussian noise (sd 0.1), as in the
+                synthetic scenarios, so results stay comparable until a real estimator exists.
+  onset         every attack starts a 1 to 0 pulse over ONSET_FADE s. Notes within
+                CHORD_WINDOW s are one attack: pianists spread chord notes by about 30 ms
+                (Goebl 2001).
+  loudness      MIDI has no audio level, so velocity stands in: mean velocity of the notes
+                started in the last LOUDNESS_WINDOW s, scaled so p5 of all notes maps to 0 and
+                p95 to 1. Percentiles come from training songs only (official split). An empty
+                window gives 0.
+  clip length   labelled length from timestamps.json. MIDI files run about 4 s longer
                 (release tails); notes starting after the labelled end are dropped.
 
-label.csv is the official label; timestamps.json is used only for timing. Clips where the
-two files disagree on the quadrant are flagged (conflict=True, see F39).
+label.csv is the label of record; timestamps.json is used only for timing. Clips where the
+two disagree on the quadrant are flagged conflict=True (F39).
 """
 
 import json
@@ -99,11 +94,11 @@ def load_clips(root: Path = DEFAULT_ROOT) -> dict:
 
 @lru_cache(maxsize=None)
 def official_split(root: Path = DEFAULT_ROOT) -> dict:
-    """{song: 'train' | 'val' | 'test'} exactly as EMOPIA's scripts/prepare_split.ipynb.
+    """{song: 'train' | 'val' | 'test'}, identical to EMOPIA's scripts/prepare_split.ipynb.
 
-    The notebook samples 8 songs per dominant quadrant for test, then 8 more for val, with
-    pandas .sample(8, random_state=1) = numpy RandomState(1).permutation(n)[:8].
-    Re-implemented with numpy only so pandas is not needed.
+    The notebook draws 8 songs per dominant quadrant for test, then 8 for val, via pandas
+    .sample(8, random_state=1), which equals numpy RandomState(1).permutation(n)[:8].
+    Reimplemented with numpy so pandas is not a dependency.
     """
     import csv
     import numpy as np
@@ -147,7 +142,7 @@ def _attacks(note_times):
 
 
 def velocity_range(root: Path = DEFAULT_ROOT, recompute: bool = False) -> tuple:
-    """(p5, p95) of note velocity over the TRAINING songs; cached in runs/emopia_norm.json."""
+    """(p5, p95) of note velocity over the training songs; cached in runs/emopia_norm.json."""
     if NORM_FILE.exists() and not recompute:
         d = json.loads(NORM_FILE.read_text())
         return d["velocity_p5"], d["velocity_p95"]
@@ -180,14 +175,13 @@ class EmopiaSource(PerformanceSource):
         self.update_hz = update_hz
         self.p5, self.p95 = velocity_range(root)
 
-        # One timeline: clip i starts at offsets[i].
+        # clip i starts at offsets[i] on the shared timeline
         self.offsets, t = [], 0.0
         for c in self.clips:
             self.offsets.append(t)
             t += c.duration
         self._duration = t
 
-        # All notes and attacks of the playlist on that timeline.
         self.note_times, self.velocities, self.attacks = [], [], []
         for off, c in zip(self.offsets, self.clips):
             times, vels = _midi(root, c.id, c.duration)
@@ -195,7 +189,7 @@ class EmopiaSource(PerformanceSource):
             self.velocities += vels
             self.attacks += [off + x for x in _attacks(times)]
 
-        # One fixed random error per update, drawn once: same seed -> same run.
+        # noise drawn once per update, so the same seed reproduces the run
         rng = random.Random(seed)
         n = int(self._duration * update_hz) + 2
         self._noise = [(rng.gauss(0.0, noise), rng.gauss(0.0, noise)) for _ in range(n)]
@@ -206,7 +200,7 @@ class EmopiaSource(PerformanceSource):
 
     @property
     def boundaries(self) -> list:
-        """Times where one clip ends and the next begins (= labelled emotion may change)."""
+        """Clip boundaries, where the labelled emotion may change."""
         return self.offsets[1:]
 
     def clip_at(self, t: float) -> Clip:
@@ -233,7 +227,7 @@ class EmopiaSource(PerformanceSource):
 
     def read(self, t: float) -> PerformanceFrame:
         n = min(int(math.floor(t * self.update_hz)), len(self._noise) - 1)
-        v, a = self.true_emotion(n / self.update_hz)   # value of the last update
+        v, a = self.true_emotion(n / self.update_hz)   # sample and hold: value of the last update
         nv, na = self._noise[max(n, 0)]
         return PerformanceFrame(t=t, valence=_clip(v + nv), arousal=_clip(a + na),
                                 loudness=self.loudness(t), onset=self.onset(t))

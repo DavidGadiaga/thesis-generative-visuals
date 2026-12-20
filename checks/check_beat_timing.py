@@ -2,11 +2,11 @@
 
     python check_beat_timing.py          # ~1-2 min with all CPU cores
 
-B v1 and C-beat (= C-null + beat timing) on the SAME EMOPIA runs (same music, same noise):
-  - all 246 transitions (natural + same_song + cross_song, as in Evaluation E1)
-  - every 5th clean steady clip (204), where every change B starts is a false alarm
+B v1 and C-beat (= C-null + beat timing) on the same EMOPIA runs (same music, same noise):
+  all 246 transitions (natural + same_song + cross_song, as in Evaluation E1)
+  every 5th clean steady clip (204), where every change B starts is a false alarm
 
-1. START ON A NOTE. The moment a visual change STARTS = the first frame after the clip boundary
+1. START ON A NOTE. The moment a visual change starts = the first frame after the clip boundary
    where the emotion shown to the mapping changes (B: B's accepted value; C: C's shown value).
    It counts as "on the music" if a real attack falls within +-70 ms. Chance = the same test
    for a random moment within +-0.5 s of the start (same local note density).
@@ -45,7 +45,7 @@ CONDITIONS = {"B v1": make_b, "C-beat": make_c_beat}
 
 
 def drive(frames, make):
-    """Like evaluate_emopia.drive, but also records the emotion SHOWN to the mapping."""
+    """Like evaluate_emopia.drive, but also records the emotion shown to the mapping."""
     ctrl = make()
     ctrl.reset()
     smoother = Smoother()
@@ -161,7 +161,7 @@ def main():
         d = paired(rows, T, f"on_note_{dim}")
         lo, hi = boot(d, rng)
         print(f"   C-beat - B v1, on note {dim}: {statistics.mean(d):+.1%}  [{lo:+.1%}, {hi:+.1%}]  n={len(d)}")
-    # the beat-tracker settings were chosen on TRAINING songs: the val/test songs are the honest check
+    # the beat-tracker settings were chosen on training songs: the val/test songs are the honest check
     for c in CONDITIONS:
         v = [r[k] for r in rows if r["condition"] == c and r["set"] in T and r["run"] in held_out
              for k in ("on_note_V", "on_note_A") if k in r]

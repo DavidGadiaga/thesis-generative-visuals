@@ -1,4 +1,4 @@
-"""Follow-up (F60): C-multi v1.1 (shared intensity layer) vs C-multi v1, on TRAINING songs only.
+"""Follow-up (F60): C-multi v1.1 (shared intensity layer) vs C-multi v1, on training songs only.
 
     python -m evaluation.evaluate_c_multi_v11           # every training input (steady clips + A-B-A playlists)
     python -m evaluation.evaluate_c_multi_v11 --quick   # every 10th input, to check that it works
@@ -7,13 +7,13 @@ A follow-up engineering improvement, not a confirmation: v1.1 was designed after
 results, so it is evaluated on training songs only. The held-out songs confirmed C-multi v1 (F59) and
 are not used here.
 
-QUESTION: does separating the temporary music-driven intensity from the specialists' creative plans
+question: does separating the temporary music-driven intensity from the specialists' creative plans
 restore the response to the music's BUILD / RELEASE requests, without losing what v1 gained (variety,
 guard rails, identity, the negotiation)?
 
-INPUTS: E5's training inputs and seeds (steady clips 2000+, A-B-A playlists 4000+).
-CONDITIONS: B v1, C v1, C-multi (v1, frozen), C-multi v1.1. Metrics: E3 / E4 / E5 code, unchanged, plus
-  answered   share of the music's requests answered: an EPISODE = consecutive seconds in which the
+inputs: E5's training inputs and seeds (steady clips 2000+, A-B-A playlists 4000+).
+conditions: B v1, C v1, C-multi (v1, frozen), C-multi v1.1. Metrics: E3 / E4 / E5 code, unchanged, plus
+  answered   share of the music's requests answered: an episode = consecutive seconds in which the
              loudness trend asks for the same BUILD / RELEASE (outside transitions and the settle time);
              answered if a matching move starts during it.
 PRE-SPECIFIED (notes/thesis_findings.md F60, before this run):

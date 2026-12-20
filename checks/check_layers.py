@@ -6,9 +6,9 @@
    the decoder: neutral layer = o - M (D o), intensity layer = M (D o). Must give back the pieces
    (errors ~1e-16) and the decoded intensity must equal the BUILD step.
 2. THE GOAL RULE. With `layered` on, RESOLVE appears only when the music is neither rising nor
-   falling AND an intensity layer is left; changes, settling, BUILD and RELEASE keep priority.
+   falling and an intensity layer is left; changes, settling, BUILD and RELEASE keep priority.
    With `layered` off (C-4 as in E3) nothing changes.
-3. RELEASE is the MIRROR of BUILD (intensity layer down, neutral layer untouched; with `layered`
+3. RELEASE is the mirror of BUILD (intensity layer down, neutral layer untouched; with `layered`
    off it still removes half / all of the offsets, as in E3), and RESOLVE removes ONLY the
    intensity layer, whatever its sign: its end offsets = the neutral layer, unchanged.
 4. THE AGENT'S DIARY with C_LAYERS on the same clip as check_plan.py (a training song), with the

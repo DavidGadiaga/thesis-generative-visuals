@@ -3,9 +3,9 @@
 Every control goes 0 -> 1 -> 0 over a few seconds while the others stay
 at 0.5. Watch the image and note for each control:
 
-  - Can I see it change clearly?
-  - Does it look different from the other controls?
-  - Is the range useful (nothing too extreme at 0 or 1)?
+  Can I see it change clearly?
+  Does it look different from the other controls?
+  Is the range useful (nothing too extreme at 0 or 1)?
 
 Run (with TouchDesigner open and listening on port 7000):
 
@@ -28,7 +28,7 @@ def sweep(renderer: OSCRenderer, name: str) -> None:
     print(f"\n>>> {name}: 0 -> 1 -> 0 over {SECONDS_PER_CONTROL:.0f} s")
     frames = int(SECONDS_PER_CONTROL * FPS)
     for i in range(frames + 1):
-        phase = i / frames                                 # 0 ... 1
+        phase = i / frames
         value = 0.5 - 0.5 * math.cos(2 * math.pi * phase)  # 0 -> 1 -> 0, smooth
         action = VisualAction(**{name: value})             # others keep 0.5
         renderer.send(action, t=i / FPS)
@@ -44,11 +44,11 @@ def main() -> None:
         sys.exit(f"Unknown control(s): {unknown}. Choose from {list(ACTION_NAMES)}")
 
     renderer = OSCRenderer()
-    renderer.send(VisualAction(), t=0.0)   # start from the neutral state
+    renderer.send(VisualAction(), t=0.0)
     time.sleep(1.0)
     for name in names:
         sweep(renderer, name)
-    renderer.send(VisualAction(), t=0.0)   # back to neutral at the end
+    renderer.send(VisualAction(), t=0.0)
     print("\nDone.")
 
 

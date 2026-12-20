@@ -1,12 +1,12 @@
-"""C-null must be EXACTLY B (step C-2).
+"""C-null must be exactly B (step C-2).
 
     python check_c_null.py
 
 C-null = the agent with every ability switched off. It runs B's perception, A's mapping and
 adds zero offsets, so every control it sends must be identical to B v1's, frame by frame, and
 B's HOLD/TRACK modes must be identical too. Checked on:
-  - every synthetic scenario, seeds 0-2 (same runs as Evaluation v1.1)
-  - 21 EMOPIA clips and 10 natural transitions (real music, real onsets -> the beat tracker runs)
+  every synthetic scenario, seeds 0-2 (same runs as Evaluation v1.1)
+  21 EMOPIA clips and 10 natural transitions (real music, real onsets -> the beat tracker runs)
 Any difference > 0 means the skeleton changed something it should not.
 """
 
@@ -57,7 +57,7 @@ def main():
         worst, mode_mismatch, runs = max(worst, d), mode_mismatch + m, runs + 1
     print(f"  EMOPIA {len(clips)} clips + 10 transitions   biggest difference so far {worst:.1e}")
 
-    # the music state is alive inside C-null (it just has no effect yet): show its last estimate
+    # the music state runs inside C-null with no effect; print its last estimate as proof
     src = EmopiaSource(playlists[0], seed=0)
     c = make_c_null()
     current = VisualAction()

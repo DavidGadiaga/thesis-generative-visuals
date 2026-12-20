@@ -33,28 +33,17 @@ FPS, SIZE = 10.0, 160                                         # as the strips ch
 CTRL_STEP = 3                                                 # controls at 30 a second, qualities at 10
 
 
-def blank(name: str):
-    raise NotImplementedError(f"buco {name} da riempire")     # TEMPORANEO: sparisce quando riempi i buchi
-
-
 def measure_row(row: dict) -> int:
     """Measures one rendered row and saves <id>_qualities.npz. Returns the number of instants."""
     meter = Meter(SIZE, FPS)
     for frame in read_video(VIDEOS / f"{row['id']}.mp4", FPS, SIZE):
-        # [B] Cosa fai con ogni fotogramma?
-        #     (a) meter.add(frame)       lo misuri: una riga con le 9 qualità si aggiunge a meter.rows
-        #     (b) read_video(frame)      lo rileggi
-        meter.add(frame)  # aggiungo la riga a meter.rows
+        meter.add(frame)  # appends one row to meter.rows
         
     q = np.array([[r[k] for k in QUALITIES] for r in meter.rows], dtype=np.float32)  # instants x 9
     step = np.array([r["step"] for r in meter.rows], dtype=np.float32)               # change frame to frame
     c = np.load(DATA / f"{row['id']}_controls.npz")
     x = c["x"]                                                                       # 30 a second x 7
-    # [C] Come passi da 30 valori al secondo a 10? (il valore 0 dei controlli e il fotogramma 0 del video
-    #     sono allo stesso istante)
-    #     (a) uno ogni tre: i valori 0, 3, 6, ...      in Python:  x[::CTRL_STEP]
-    #     (b) il primo terzo della lista               in Python:  x[:len(x) // 3]
-    x10 = x[::CTRL_STEP]  # uno ogni tre, allineato al primo fotogramma del video
+    x10 = x[::CTRL_STEP]  # every third value, aligned with the first video frame
     
     n = min(len(q), len(x10))                                  # same length (the last instant may differ by one)
     np.savez(DATA / f"{row['id']}_qualities.npz", q=q[:n], x=x10[:n], step=step[:n],
@@ -73,10 +62,7 @@ def main() -> None:
     print(f"{len(plan)} rows, {len(rendered)} rendered")
     done = 0
     for row in rendered:
-        # [A] Come sai che questa riga è già stata misurata? Quale file esiste solo a misura finita?
-        #     (a) il video:              (VIDEOS / f"{row['id']}.mp4").exists()
-        #     (b) il file delle misure:  (DATA / f"{row['id']}_qualities.npz").exists()
-        measured = (DATA / f"{row['id']}_qualities.npz").exists()   # c'è il file delle misure: già fatta
+        measured = (DATA / f"{row['id']}_qualities.npz").exists()
         if measured and not a.force:
             continue
        

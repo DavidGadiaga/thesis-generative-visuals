@@ -1,4 +1,4 @@
-"""F64: a visible intensity direction, PURE_AROUSAL + beta * texture_motion, on TRAINING songs only.
+"""F64: a visible intensity direction, PURE_AROUSAL + beta * texture_motion, on training songs only.
 
     python -m evaluation.evaluate_intensity_beta           # every training input (steady clips + A-B-A playlists)
     python -m evaluation.evaluate_intensity_beta --quick   # every 10th input, to check that it works
@@ -6,7 +6,7 @@
 An engineering follow-up after the visual analysis (F62, F63), not a confirmation: it is evaluated on
 training songs only. The held-out songs are not used.
 
-QUESTION: BUILD / RELEASE move along PURE_AROUSAL, which on screen is almost only speed and density
+question: BUILD / RELEASE move along PURE_AROUSAL, which on screen is almost only speed and density
 (F63: hard to see). Adding the neutral texture_motion direction (D of it = 0, so the decoded emotion
 of every move is unchanged) puts the temporary intensity on turbulence too. Which is the smallest beta
 that keeps every guard rail of the frozen controllers?
@@ -14,22 +14,22 @@ that keeps every guard rail of the frozen controllers?
   w(beta) = PURE_AROUSAL + beta * texture_motion       (beta 0 = C v1 / C-multi v1.1 as frozen)
   layer split (oblique, frozen decoder D):  intensity = [PURE_VALENCE, w(beta)] (D o),  composition = o - intensity
 
-INPUTS: E5's training inputs and seeds (steady clips 2000+, A-B-A playlists 4000+), as F60.
-CONDITIONS: B v1; C v1 at every beta of BETAS; C-multi v1.1 (frozen, beta 0); C-multi v1.2 at every
-  beta. v1.2 = v1.1 + the composition must stay in range BY ITSELF (not only with the layer), so the
+inputs: E5's training inputs and seeds (steady clips 2000+, A-B-A playlists 4000+), as F60.
+conditions: B v1; C v1 at every beta of BETAS; C-multi v1.1 (frozen, beta 0); C-multi v1.2 at every
+  beta. v1.2 = v1.1 + the composition must stay in range BY itself (not only with the layer), so the
   intensity layer can always be removed: with a larger layer the specialists could fill the room left
   by a RELEASE and the layer then got stuck (quick check, before this run). v1.2 b=0 - v1.1 = the
   effect of that rule alone (reported). C-multi v1 is not affected (its MOTION agent keeps its own
   arousal move) and is not run.
-EXTRA METRICS (C conditions)
+extra metrics (C conditions)
   sat            share of frames in which the controller's target has a control clipped at 0 or 1
   max_rate       largest change of any offset per second in the run (a jump would show here)
-  turb_temp_p95  95th percentile of the turbulence moved by the TEMPORARY layer (what F64 is for)
+  turb_temp_p95  95th percentile of the turbulence moved by the temporary layer (what F64 is for)
   resolve_left   largest temporary offset while a finished RESOLVE is the plan in force (0 expected)
   motif_dec      largest decoded emotion in a remembered motif (0 expected: memory stays neutral)
   comp_over_s    seconds in which the composition (offsets - temporary layer) is outside the range
                  (max_offset): the temporary layer could not be removed without leaving the range
-PRE-SPECIFIED (notes/thesis_findings.md F64, before this run). For each beta > 0 and EACH controller X
+PRE-SPECIFIED (notes/thesis_findings.md F64, before this run). For each beta > 0 and each controller X
 (C v1, C-multi v1.2), paired bootstrap 95% CI:
   G1 non-inferiority X(beta) vs B v1 with E5's margins (H8)
   G2 response kept: X(beta) - X(0) steady energy_r and answered, lower end > -0.05
@@ -41,7 +41,7 @@ PRE-SPECIFIED (notes/thesis_findings.md F64, before this run). For each beta > 0
   G7 exact layers: resolve_left and motif_dec < 1e-9 in every run, and comp_over_s summed over the
      runs not above the same controller at beta 0
   A beta PASSES the engineering guard rails if G1-G7 hold for both controllers. The chosen beta is
-  the smallest one that passes them AND the blind intensity-only test (separate script, F64); if none
+  the smallest one that passes them and the blind intensity-only test (separate script, F64); if none
   does, F64 fails and the intensity direction is not changed.
 Paired bootstrap (10,000 resamples, seed 0). Per-run results: runs/f64_train_<date>.csv.
 """

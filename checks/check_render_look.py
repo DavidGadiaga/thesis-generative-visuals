@@ -1,4 +1,4 @@
-"""After the drift look: the same clips RENDERED (every frame, true 30 fps) to watch in a video player.
+"""After the drift look: the same clips rendered (every frame, true 30 fps) to watch in a video player.
 
     python -m checks.check_render_look      # 5 renders (about 5-6 min), then movies with the piano
 

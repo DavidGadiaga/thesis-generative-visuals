@@ -96,7 +96,7 @@ def main():
             ctrl = TeamController(C_MULTI_V11)
             tick = ctrl._slow_tick
 
-            def spy(now, v, a, current):              # after each tick: a NEW broadcast?
+            def spy(now, v, a, current):              # after each tick: a new broadcast?
                 tick(now, v, a, current)
                 if ctrl.iplan.goal == "TRANSITION" and (not broadcasts or broadcasts[-1][0] is not ctrl.iplan):
                     broadcasts.append((ctrl.iplan, [ag.plan for ag in ctrl.team.values()]))

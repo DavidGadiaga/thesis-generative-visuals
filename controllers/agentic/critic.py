@@ -1,51 +1,45 @@
-"""The critic: is a predicted plan acceptable, and how good is it?  (step C-4, piece 3)
+"""The critic: is a predicted plan acceptable, and how good is it? (step C-4, piece 3)
 
-The critic never looks at the plan's INTENTION, only at its PREDICTED consequences (world
-model). For one decision moment it gets three predictions of the next 5 s:
-    baseline  all offsets at 0                  = B's own look (the plain mapping)
-    hold      the current offsets kept as they are = "do nothing new"
-    plan      the candidate plan
-    plan - hold      = what THIS plan changes
-    plan - baseline  = where the agent's offsets have brought the visuals IN TOTAL
-Comparing predictions made from the same moment removes everything the plan does not cause:
-the smoother still settling, the music, the mapping itself.
+The critic ignores a plan's intention and judges only its predicted consequences. Per
+decision it gets three predictions of the next 5 s:
+    baseline  all offsets at 0, i.e. B's own look
+    hold      current offsets kept, i.e. do nothing new
+    plan      the candidate
+plan vs hold isolates what this plan changes; plan vs baseline is where the offsets have
+taken the visuals in total. Comparing predictions from the same moment cancels everything
+the plan does not cause: the smoother still settling, the music, the mapping.
 
-HARD RULES (one broken -> rejected, with the reason):
-  emotion  (not for TRANSITION, which removes the visible part of the offsets: the decoded
-           emotion becomes B's again)
-           - own move: the emotion decoded from the plan's visuals may differ from "hold" by at
-             most radius_neutral for HOLD / DEVELOP / CONTRAST (they must keep the emotion) and
-             radius_intensity for BUILD / RELEASE / RESOLVE (they may shift it a little);
-           - in total: it may differ from B's look (baseline) by at most radius_intensity, so
-             successive plans cannot drift away step by step;
-           - signs: for every dimension where B's accepted value is clearly away from 0, the
-             decoded value keeps its sign.
-           Checked at EVERY predicted step, not only at the end (glides differ per control).
-  limits   the plan may not push any control outside [limit_low, limit_high] beyond where the
-           baseline already is. The 0.05 margin covers the music wobble the world model does
-           not predict (0.03-0.06, check_world_model.py).
-  speed    the plan may not move any offset faster than max_rate per second (S-curve top speed).
-           Not for TRANSITION: it happens together with B's emotion change, which moves the
-           controls much faster anyway (palette changes 0.45 within about a second).
+Hard rules (one broken means rejected, with the reason):
+  emotion  not for TRANSITION, which removes the visible offsets so the decoded emotion
+           becomes B's again.
+           own move: decoded emotion within radius_neutral of hold for HOLD, DEVELOP and
+           CONTRAST (they keep the emotion), within radius_intensity for BUILD, RELEASE and
+           RESOLVE (they may shift it slightly).
+           total: within radius_intensity of baseline, so successive plans cannot drift.
+           signs: kept wherever B's accepted value is clearly away from 0.
+           Checked at every predicted step, since glides differ per control.
+  limits   no control pushed outside [limit_low, limit_high] beyond where baseline already
+           is. The 0.05 margin covers the music wobble the world model does not predict
+           (0.03 to 0.06, check_world_model.py).
+  speed    no offset faster than max_rate per second (smoothstep peak). Not for TRANSITION:
+           it coincides with B's emotion change, which moves the controls far faster anyway
+           (palette moves 0.45 within about a second).
 
-SOFT SCORE (only plans that passed), parts between 0 and 1:
-  goal     does the prediction realise the goal?  DEVELOP / CONTRAST: visible change reached
-           (plan - hold at the end, capped at desired_change);  BUILD: decoded arousal gained
-           (capped at desired_arousal);  RELEASE "to_zero" (C-4, E3): share of the current
-           offsets removed;  RELEASE "arousal_down" (C-4.1): decoded arousal LOST (capped at
-           desired_arousal, the mirror of BUILD);
-           RESOLVE: share of the intensity layer removed (decoded size, begin vs end);
-           HOLD / TRANSITION: they are exactly their definition -> 1.
-  beat     1 if the plan starts on a trusted predicted beat, else 0.
-  balance  prefers the direction idle longest (idle time / idle_ref, capped at 1).
-  effort   size of the move (norm of end - begin): small cost, mainly a tie-breaker.
-  reversal 1 if the plan turns back against the move being executed now (before it ended).
-  identity (C-5, only with memory) DEVELOP / CONTRAST: distance of the plan's composition (neutral
-           layer at the end) from the nearest motif of ANOTHER emotion, / identity_ref, capped at 1:
-           a new emotion gets its own look instead of inheriting the previous one.
+Soft score, parts in [0, 1], for plans that passed:
+  goal     realised goal. DEVELOP, CONTRAST: visible change (plan vs hold at the end, capped
+           at desired_change). BUILD: decoded arousal gained (capped at desired_arousal).
+           RELEASE "to_zero" (C-4, E3): share of the current offsets removed. RELEASE
+           "arousal_down" (C-4.1): decoded arousal lost, mirror of BUILD. RESOLVE: share of
+           the intensity layer removed. HOLD and TRANSITION are their own definition: 1.
+  beat     1 if the plan starts on a trusted predicted beat.
+  balance  favours the direction idle longest (idle / idle_ref, capped at 1).
+  effort   size of the move (norm of end minus begin): small cost, mostly a tie breaker.
+  reversal 1 if the plan turns back against the move still executing.
+  identity C-5 with memory, DEVELOP and CONTRAST only: distance of the final neutral layer
+           from the nearest motif of another emotion over identity_ref, capped at 1.
   score = w_goal*goal + w_beat*beat + w_balance*balance - w_effort*effort - w_reversal*reversal
           + w_identity*identity
-All numbers are ENGINEERING starting values in CriticConfig (sensitivity analysis later).
+All numbers are engineering starting values in CriticConfig.
 """
 
 from dataclasses import dataclass, field
@@ -86,7 +80,7 @@ class Context:
     next_beat: float | None = None     # trusted predicted beat time, or None
     idle: dict = field(default_factory=dict)   # direction -> seconds since it was last used
     current_plan: object = None        # the plan being executed now (for the reversal test)
-    avoid: tuple = ()                  # C-5: motifs of the OTHER emotions (from episodic memory)
+    avoid: tuple = ()                  # C-5: motifs of the other emotions, from episodic memory
     beta: float = 0.0                  # F64: intensity direction of the agent (for neutral_part)
 
 
@@ -115,7 +109,7 @@ class Critic:
     def judge(self, plan, pred, hold, baseline, ctx: Context) -> Verdict:
         c = self.cfg
 
-        # ---- hard rules -----------------------------------------------------------------
+        # hard rules
         if plan.goal != "TRANSITION":
             radius = c.radius_neutral if plan.goal in NEUTRAL_GOALS else c.radius_intensity
             own = _shift(pred.decoded, hold.decoded).max()
@@ -138,7 +132,7 @@ class Critic:
             if rate > c.max_rate + 1e-9:
                 return _reject(f"speed: {rate:.3f}/s > {c.max_rate}/s")
 
-        # ---- soft score -----------------------------------------------------------------
+        # soft score
         begin, end = np.asarray(plan.begin), np.asarray(plan.end)
         if plan.goal in ("DEVELOP", "CONTRAST"):
             goal = min(1.0, float(np.linalg.norm(pred.controls[-1] - hold.controls[-1])) / c.desired_change)
@@ -177,9 +171,8 @@ class Critic:
 
 
 class RandomChoiceCritic:
-    """ABLATION "no critic": every plan is accepted (no safety rules) and gets a random score, so
-    the agent picks a random candidate. Seeded -> reproducible. Shows what judging adds compared
-    with choosing blindly among the same candidates."""
+    """Ablation "no critic": every plan passes with a seeded random score, so the agent picks a
+    random candidate. Shows what judging adds over choosing blindly among the same candidates."""
 
     def __init__(self, seed: int = 0):
         import random

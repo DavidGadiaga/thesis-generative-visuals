@@ -1,58 +1,53 @@
-"""Goal manager and planner: WHAT to aim for, and the alternative ways to do it.  (C-4, piece 4)
+"""Goal manager and planner: what to aim for, and the alternative ways to do it. (C-4, piece 4)
 
-GOAL MANAGER (rules on the observed state, checked every slow tick, in this order):
-  TRANSITION  B STARTED accepting a change since the last tick (or the change waits for its
-              beat). Only the start counts: if B then tracks for long, the agent plans again
-              after `settle` s instead of freezing.
-  HOLD        less than `settle` s since the last change: let the new emotion be seen as it is
-  BUILD       music energy rising: loudness slope over the last `trend_window` s > trend_threshold
-  RELEASE     music energy falling: slope < -trend_threshold
-  DEVELOP / CONTRAST   otherwise (stable emotion, stable music); they alternate: after a
-              DEVELOP the next move is a CONTRAST of it, and vice versa
-  trend_threshold 0.045 / s = the 80th percentile of |slope| on TRAINING songs, so BUILD and
-  RELEASE are used only in the ~20% clearest moments (measured, ENGINEERING choice).
+Goal manager, rules checked every slow tick in this order:
+  TRANSITION  B started accepting a change since the last tick, or the change waits for its
+              beat. Only the start counts, so a long B track replans after `settle` s instead
+              of freezing the agent.
+  HOLD        less than `settle` s since the last change: let the new emotion be seen as is.
+  BUILD       loudness slope over `trend_window` s above trend_threshold.
+  RELEASE     slope below minus trend_threshold.
+  DEVELOP, CONTRAST  otherwise; they alternate, each contrasting the previous move.
+  trend_threshold 0.045 / s is the 80th percentile of |slope| on training songs, so BUILD and
+  RELEASE fire only in the clearest 20% of moments.
 
-PLANNER (candidates for one goal; the critic chooses among them):
-  TRANSITION  remove the part of the offsets that the decoder can see (the BUILD / RELEASE part),
-              keep the emotion-neutral part (the composition): neutral offsets do not change the
-              decoded emotion, so the new emotion is read correctly anyway, and a false alarm of B
-              does not wipe the agent's development. In `transition_time` s, on the beat if trusted.
-  HOLD        keep the current offsets
-  DEVELOP     every emotion-neutral direction x both signs x `amplitudes`
-  CONTRAST    undo the last move (x1) or mirror it to the other side (x2)
-  BUILD       decoded arousal + each of `build_steps` (PURE_AROUSAL * k)
-  RELEASE     remove half, or all, of the current offsets
-  Moves take `move_time` s and start now or on the next trusted beat (if within beat_wait_max),
-  so the critic can also prefer the musical timing. Candidates that would put any offset
-  beyond `max_offset` are not even proposed (how far C may move away from B's look).
+Planner, candidates per goal; the critic picks:
+  TRANSITION  remove the decodable part of the offsets (BUILD and RELEASE) and keep the
+              emotion-neutral composition. Neutral offsets do not move the decoded emotion,
+              so the new emotion still reads correctly and a false alarm of B does not wipe
+              the development. Takes `transition_time` s, on the beat if trusted.
+  HOLD        keep the current offsets.
+  DEVELOP     every neutral direction x both signs x `amplitudes`.
+  CONTRAST    undo the last move (x1) or mirror it (x2).
+  BUILD       decoded arousal + each of `build_steps` along PURE_AROUSAL.
+  RELEASE     remove half or all of the current offsets.
+  Moves take `move_time` s and start now or on the next trusted beat within beat_wait_max, so
+  the critic can prefer musical timing. Candidates beyond `max_offset` (how far C may leave
+  B's look) are never proposed.
 
-TWO LAYERS (C-4.1, after E3: thesis_findings F51-F52). The offsets are the sum of two layers
-with different artistic meanings:
-  NEUTRAL CREATIVE layer   o - M (D o)   composition: DEVELOP / CONTRAST. Emotion-neutral
-                           (D of it is exactly 0), so it may stay for a while.
-  TEMPORARY INTENSITY layer   M (D o)    musical energy: BUILD pushes it up (music rising),
-                           RELEASE pushes it down (music falling), both along the pure arousal
-                           direction. The only part the decoder can see -> it costs readability,
-                           so it must disappear when its musical cause disappears.
-  The split needs no bookkeeping: the decoder separates the two layers exactly, whatever plans
-  produced the offsets (neutral moves lie in the null space of D, BUILD along the columns of M).
+Two layers (C-4.1, after E3, F51 and F52). Offsets o are the sum of two layers with different
+artistic roles:
+  neutral creative     o - M (D o)   composition from DEVELOP and CONTRAST. D of it is exactly
+                                     0, so it may persist.
+  temporary intensity  M (D o)       musical energy: BUILD up, RELEASE down, both along pure
+                                     arousal. The only decodable part, so it costs readability
+                                     and must vanish with its musical cause.
+  No bookkeeping is needed: the decoder separates the layers exactly whatever produced the
+  offsets (neutral moves lie in the null space of D, BUILD along the columns of M).
   With `layered` on:
-  BUILD       intensity layer + each of `build_steps` (unchanged)
-  RELEASE     the MIRROR of BUILD: intensity layer - each of `build_steps` (temporarily calmer);
-              the neutral layer is NOT touched (in E3, RELEASE removed a share of ALL offsets,
-              composition included)
-  RESOLVE     the music is neither rising nor falling, but an intensity layer is still there
-              (decoded size > resolve_min, either sign): bring ONLY the intensity layer back to 0
-              in `move_time` s (on the beat if trusted) = "the energy trend ended, return the
-              temporary push to neutral". The neutral layer stays as it is.
-  So: DEVELOP / CONTRAST = "what composition am I building?"; BUILD / RELEASE = "what is the
-  music's energy doing now?"; RESOLVE = "that trend ended".
-  `layered` off = C-4 exactly as evaluated in E3 (intensity stayed until a RELEASE, and RELEASE
-  removed half or all of the offsets).
+  BUILD       intensity layer + each of `build_steps` (unchanged).
+  RELEASE     mirror of BUILD, intensity layer minus each step; the neutral layer is untouched
+              (in E3 RELEASE removed a share of all offsets, composition included).
+  RESOLVE     music neither rising nor falling but intensity left (decoded size above
+              resolve_min, either sign): only the intensity layer returns to 0 in `move_time` s,
+              on the beat if trusted.
+  DEVELOP and CONTRAST answer what composition is being built; BUILD and RELEASE what the
+  music's energy is doing; RESOLVE that the trend ended. `layered` off is C-4 exactly as
+  evaluated in E3.
 
-RETURN (C-5, with episodic memory, memory.py): when an emotion comes back and memory holds the motif
-of its earlier section, the first move after HOLD brings the NEUTRAL layer back to that motif (the
-intensity layer is kept), slowed down so that no offset moves faster than `return_rate` per s.
+RETURN (C-5, memory.py): when an emotion comes back with a remembered motif, the first move
+after HOLD brings the neutral layer back to it, intensity kept, slowed so no offset moves
+faster than `return_rate` per s.
 """
 
 from dataclasses import dataclass
@@ -71,16 +66,16 @@ class PlannerConfig:
     trend_window: float = 4.0          # s of loudness used for the trend
     trend_threshold: float = 0.045     # loudness units per s (80th pct of |slope|, training songs)
     move_time: float = 4.0             # s a move takes
-    transition_time: float = 1.5       # s to remove the visible (non-neutral) part of the offsets
+    transition_time: float = 1.5       # s to remove the decodable part of the offsets
     dwell: float = 3.0                 # s a finished move is held before the next one
     amplitudes: tuple = (0.06, 0.12)   # DEVELOP sizes (largest single-control change)
-    build_steps: tuple = (0.08, 0.15)  # BUILD: decoded arousal gain (layered: also RELEASE, as a loss)
+    build_steps: tuple = (0.08, 0.15)  # decoded arousal gain; layered: also the RELEASE loss
     max_offset: float = 0.20           # no offset beyond this, on any control
     commit_margin: float = 0.15        # a new plan must beat the current one by this to replace it
     layered: bool = False              # C-4.1: intensity is a temporary layer, removed by RESOLVE
-    resolve_min: float = 0.02          # decoded size of the intensity layer below which it counts as gone
-    return_rate: float = 0.09          # C-5: RETURN slows down so no offset moves faster than this per s
-    intensity_beta: float = 0.0        # F64: BUILD / RELEASE along PURE_AROUSAL + beta * texture_motion (0 = as frozen)
+    resolve_min: float = 0.02          # decoded intensity below this counts as gone
+    return_rate: float = 0.09          # C-5: RETURN speed cap, per s
+    intensity_beta: float = 0.0        # F64: BUILD and RELEASE along PURE_AROUSAL + beta * texture_motion; 0 = as frozen
 
 
 def choose_goal(cfg: PlannerConfig, now, changing, last_change, trend, last_move_goal,
@@ -92,27 +87,27 @@ def choose_goal(cfg: PlannerConfig, now, changing, last_change, trend, last_move
     if now - last_change < cfg.settle:
         return "HOLD"
     if returning:
-        return "RETURN"                               # first give the emotion its look back
+        return "RETURN"                               # give the emotion its look back first
     if trend > cfg.trend_threshold:
         return "BUILD"
     if trend < -cfg.trend_threshold:
         return "RELEASE"
     if cfg.layered and intensity > cfg.resolve_min:
-        return "RESOLVE"                              # the musical cause is gone: intensity too
+        return "RESOLVE"                              # the musical cause is gone, so the intensity goes too
     return "CONTRAST" if last_move_goal == "DEVELOP" else "DEVELOP"
 
 
 def intensity_direction(beta: float = 0.0) -> np.ndarray:
-    """F64: the direction BUILD / RELEASE move along, per unit of decoded arousal: A's arousal recipe
-    plus beta x the neutral texture_motion direction. D of texture_motion is 0, so the decoded change
-    is the same for every beta; only how it shows on screen changes (beta 0 = C-4.1 as frozen)."""
+    """F64: direction BUILD and RELEASE move along, per unit of decoded arousal: A's arousal recipe
+    plus beta x the neutral texture_motion direction. D of texture_motion is 0, so the decoded
+    change is the same for every beta and only its look changes (beta 0 = C-4.1 as frozen)."""
     return PURE_AROUSAL + beta * NEUTRAL["texture_motion"]
 
 
 @lru_cache(maxsize=None)
 def layer_basis(beta: float = 0.0) -> np.ndarray:
-    """F64: the two directions of the intensity layer, [pure valence, intensity direction] (5 x 2).
-    D of it is the identity, so B (D o) is what the decoder sees, carried along THESE directions.
+    """F64: the two intensity directions, [pure valence, intensity direction] (5 x 2).
+    D of it is the identity, so B (D o) carries what the decoder sees along these directions;
     beta 0 gives M exactly."""
     b = np.column_stack((PURE_VALENCE, intensity_direction(beta)))
     b.flags.writeable = False
@@ -120,20 +115,19 @@ def layer_basis(beta: float = 0.0) -> np.ndarray:
 
 
 def intensity_part(offsets, beta: float = 0.0) -> np.ndarray:
-    """TEMPORARY INTENSITY layer: the part of the offsets the decoder can see, B (D o) (B = M at beta 0)."""
+    """Temporary intensity layer: the decodable part of the offsets, B (D o) (B = M at beta 0)."""
     o = np.asarray(offsets, dtype=float)
     return layer_basis(beta) @ (DECODER @ o)
 
 
 def neutral_part(offsets, beta: float = 0.0) -> np.ndarray:
-    """NEUTRAL CREATIVE layer: the offsets minus the intensity layer, o - B (D o).
-    D of the result is exactly 0."""
+    """Neutral creative layer, o - B (D o); D of the result is exactly 0."""
     o = np.asarray(offsets, dtype=float)
     return o - intensity_part(o, beta)
 
 
 def intensity_size(offsets) -> float:
-    """How much emotion the intensity layer shows: |D o| in valence / arousal units."""
+    """Emotion shown by the intensity layer: |D o| in valence/arousal units."""
     v, a = DECODER @ np.asarray(offsets, dtype=float)
     return float(np.hypot(v, a))
 

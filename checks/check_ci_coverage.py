@@ -3,7 +3,7 @@
     python -m checks.check_ci_coverage          # 1,000 simulated data sets per row, ~5-10 min
     python -m checks.check_ci_coverage 100      # fewer, to look quickly
 
-On the EXACT song structure of F61's 1,200 new training playlists, fake differences with a known
+On the exact song structure of F61's 1,200 new training playlists, fake differences with a known
 true mean:  d_p = mu + u(song A1) + u(song B) + u(song A2) + e_p,  u ~ N(0, tau^2), e ~ N(0, sigma^2).
 Total SD 0.096 (the identity difference on the quick run); song share = 3 tau^2 / total variance, from
 0 (playlists independent) to 0.40 (strong song dependence); mu = 0 and -0.008.

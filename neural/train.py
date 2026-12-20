@@ -1,20 +1,16 @@
-"""C-neural, step 4: training one network (version 1: one split of the rows).
+"""C-neural step 4: training one network on one split of the rows (version 1).
 
-The rows are used for three different things, never mixed:
-    fit     the network learns from these windows
-    stop    after every epoch the error on these rows decides when to stop (early stopping) and which
-            weights to keep; they are taken from the training rows, not from the validation rows
-    test    the validation rows of neural.dataset (22 rows): used once, at the end, for the R2 of each quality
-The normalization of the qualities (mean, std) comes from the fit rows only.
+Rows serve three disjoint roles:
+    fit     windows the network learns from
+    stop    error after every epoch picks when to stop and which weights to keep; drawn from
+            the training rows, never from validation
+    test    the 22 validation rows of neural.dataset, used once at the end for R2 per quality
+Quality normalisation (mean, std) comes from the fit rows only.
 
-One epoch: the fit windows in a new random order, in batches; for each batch the network predicts, the error
-(mean squared error) is measured, the gradients say in which direction to move each weight, the optimizer
-moves them a little. After each epoch: the error on the stop rows. When it has not improved for PATIENCE
-epochs, training stops and the best weights are put back.
-
-Settings (why: see the research dossier, sections 7.2-7.5): AdamW (learning rate 1e-3, weight decay 1e-4),
-cosine schedule over at most 100 epochs, batch 512, patience 10, gradient clipping at norm 1.0.
-The result (R2 of each quality next to the baselines, settings, history) goes to runs/neural_results/.
+Early stopping restores the best weights after PATIENCE epochs without improvement.
+Settings (research dossier, sections 7.2 to 7.5): AdamW (lr 1e-3, weight decay 1e-4), cosine
+schedule over at most 100 epochs, batch 512, patience 10, gradient clipping at norm 1.0.
+Results go to runs/neural_results/.
 
     python -m neural.train --model TemporalCNN        # also MLP, GRU, LSTM, Transformer, SSM
     python -m neural.train --model GRU --lr 1e-4 --seed 1
@@ -48,7 +44,7 @@ def make_model(name: str, W: int, **hp) -> nn.Module:
 
 
 def predict(model: nn.Module, X: np.ndarray, device: str, batch: int = 4096) -> np.ndarray:
-    """The network's predictions for all windows X, in pieces (no learning, dropout off)."""
+    """Predictions for all windows X in batches, in eval mode."""
     model.eval()
     out = []
     with torch.no_grad():                                   # no gradients needed: faster, less memory
@@ -60,9 +56,8 @@ def predict(model: nn.Module, X: np.ndarray, device: str, batch: int = 4096) -> 
 def train_model(model: nn.Module, Xfit, Yfit, Xstop, Ystop, device: str, lr: float = 1e-3,
                 weight_decay: float = 1e-4, seed: int = 0, verbose: bool = True,
                 max_epochs: int = MAX_EPOCHS, report=None) -> tuple:
-    """Trains the network on the fit windows, stops on the stop windows. (best model, history, best epoch)
-    report(epoch, fit_loss, stop_loss), if given, is called after every epoch (the tuning uses it to stop
-    hopeless trials early)."""
+    """Train on the fit windows, early-stop on the stop windows; returns (best model, history, best epoch).
+    report(epoch, fit_loss, stop_loss) runs after every epoch so tuning can prune hopeless trials."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(device)
@@ -76,28 +71,13 @@ def train_model(model: nn.Module, Xfit, Yfit, Xstop, Ystop, device: str, lr: flo
 
     for epoch in range(max_epochs):
         t0 = time.time()
-        # [A] Il dropout deve essere acceso mentre la rete impara. Alla fine di ogni epoca predict() lo spegne
-        #     (model.eval()). Cosa scrivi qui, all'inizio di ogni epoca?
-        #     (a) riaccenderlo:                                           model.train()
-        #     (b) niente: una rete appena creata e' gia' in modalita' training
         model.train()
-        order = torch.from_numpy(rng.permutation(len(Xf))).to(device)    # a new random order every epoch
+        order = torch.from_numpy(rng.permutation(len(Xf))).to(device)
         fit_loss, clipped = 0.0, 0
         for i in range(0, len(order), BATCH):
             idx = order[i:i + BATCH]
-            loss = loss_fn(model(Xf[idx]), Yf[idx])         # how wrong the network is on this batch
-            # [B] PyTorch SOMMA i gradienti nuovi a quelli che ci sono gia'. Prima di calcolare quelli di questo batch:
-            #     (a) si azzerano:      opt.zero_grad()
-            #     (b) niente: si tengono anche quelli dei batch precedenti
+            loss = loss_fn(model(Xf[idx]), Yf[idx])
             opt.zero_grad()
-            # [C] In che ordine? backward = calcola i gradienti (in che direzione spostare ogni peso),
-            #     clip = taglia i gradienti troppo grandi, step = sposta i pesi.
-            #     (a) loss.backward()
-            #         norm = nn.utils.clip_grad_norm_(model.parameters(), CLIP)
-            #         opt.step()
-            #     (b) opt.step()
-            #         loss.backward()
-            #         norm = nn.utils.clip_grad_norm_(model.parameters(), CLIP)
             loss.backward()
             norm = nn.utils.clip_grad_norm_(model.parameters(), CLIP)
             opt.step()
@@ -108,10 +88,6 @@ def train_model(model: nn.Module, Xfit, Yfit, Xstop, Ystop, device: str, lr: flo
         stop_loss = float(((predict(model, Xstop, device) - Ystop) ** 2).mean())
         improved = stop_loss < best["loss"]
         if improved:
-            # [D] Come salvi i pesi migliori? model.state_dict() non e' una copia: indica i pesi della rete, che
-            #     continuano a cambiare nelle epoche successive.
-            #     (a) una copia vera:    best = {"loss": stop_loss, "epoch": epoch, "state": copy.deepcopy(model.state_dict())}
-            #     (b) senza copia:       best = {"loss": stop_loss, "epoch": epoch, "state": model.state_dict()}
             best = {"loss": stop_loss, "epoch": epoch, "state": copy.deepcopy(model.state_dict())}
         history.append({"epoch": epoch, "fit": fit_loss / len(Xf), "stop": stop_loss,
                         "lr": opt.param_groups[0]["lr"], "clipped": clipped, "seconds": time.time() - t0})
@@ -121,15 +97,12 @@ def train_model(model: nn.Module, Xfit, Yfit, Xstop, Ystop, device: str, lr: flo
                   f"clipped {clipped:3d}  {h['seconds']:5.1f} s {'*' if improved else ''}", flush=True)
         if report is not None:
             report(epoch, h["fit"], stop_loss)
-        # [E] Quando ti fermi? (l'errore sulle righe stop oscilla un po' per caso da un'epoca all'altra)
-        #     (a) quando non migliora da PATIENCE epoche:   if epoch - best["epoch"] >= PATIENCE:
-        #     (b) alla prima epoca che non migliora:        if not improved:
         if epoch - best["epoch"] >= PATIENCE:
             if verbose:
                 print(f"no improvement for {PATIENCE} epochs: stop, best epoch {best['epoch']}")
             break
 
-    model.load_state_dict(best["state"])                     # back to the best weights
+    model.load_state_dict(best["state"])
     return model, history, best["epoch"]
 
 
@@ -144,11 +117,6 @@ def main() -> None:
 
     rows, names = load_rows()
     train, test = split_rows(rows)                          # the usual split: 93 training rows, 22 test rows
-    # [F] Su quali righe decidi quando fermarti?
-    #     (a) una parte delle righe di training (15%), divisa come al solito per tipo:
-    #             fit, stop = split_rows(train, share=STOP_SHARE, seed=STOP_SEED)
-    #     (b) tutte le righe di training per imparare, e le 22 righe di test per fermarsi:
-    #             fit, stop = train, test
     fit, stop = split_rows(train, share=STOP_SHARE, seed=STOP_SEED)
     Xfit, Yfit = windows(fit, args.W)
     Xstop, Ystop = windows(stop, args.W)

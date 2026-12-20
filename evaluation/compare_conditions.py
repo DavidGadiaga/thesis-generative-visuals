@@ -1,29 +1,28 @@
 """Offline comparison of A, B (draft) and two delay-matched A_strong versions (Evaluation v1).
 
-    python -m evaluation.compare_conditions                                # seeds 0-9 (development)
-    python -m evaluation.compare_conditions --seeds 50 --first-seed 1000   # FINAL holdout seeds 1000-1049
+    python -m evaluation.compare_conditions                                # seeds 0-9, development
+    python -m evaluation.compare_conditions --seeds 50 --first-seed 1000   # final holdout, seeds 1000-1049
 
-No TouchDesigner and no waiting: the 60 s scenarios are simulated frame by frame
-(30 fps). Every condition goes through the same shared smoother. "A_strong" is A
-with SLOWER smoothing on the emotion-driven controls, matched by bisection so that
-it reaches 50% (A_strong@50) or 90% (A_strong@90) of the real jump in `sudden` at
-exactly B's time (noise-free). It answers: is B better only because it is slower?
+The 60 s scenarios are simulated frame by frame at 30 fps, no TouchDesigner, every condition
+through the same shared smoother. A_strong is A with slower glides on the emotion-driven
+controls, bisected so it reaches 50% (A_strong@50) or 90% (A_strong@90) of the noise-free
+jump in `sudden` exactly when B does. It answers whether B wins only by being slower.
 
-Channels: palette <- valence, speed <- arousal ("sent" = after the shared smoother).
-  RESPONSE   noise-free step at 20 s in `sudden`: delay time t_d (50%), rise time t_r
-             (10-90%), time to 90% t90, settling time t_s (5% band), overshoot - against the
-             IDEAL target
-  STABILITY  `sudden`, noisy, the two calm windows judged separately: fluct = std of the sent
-             value inside a window (moving); bias = |window mean - ideal| (holding a wrong level);
-             exTV = total variation of the sent value minus that of the ideal signal
-  SPIKES     paired runs (`spike` vs `spike_none`, same seed = same noise): largest extra
-             movement caused by a 1 s spike / full ideal response; mean, median, max over seeds
-  TRACKING   `buildup` from 10 s: MAE, RMSE, CCC (Lin) between sent and ideal trajectory
-  SMALL CHANGES `small_steps` (real steps of 0.25 V / 0.3 A): share of steps followed to >= 50%
-             within 5 s, and CCC over the run (the cost of a high threshold)
-  CHANGE DETECTION (B only)  `spike_none` (nothing changes): false HOLD->TRACK entries per
-             minute and fraction of time in TRACK
-Literature and choices: notes/evaluation_literature.md (Sec. 8-10).
+Channels: palette from valence, speed from arousal, measured after the smoother ("sent").
+  response   noise-free step at 20 s in `sudden`, against the ideal target: delay t_d (50%),
+             rise t_r (10 to 90%), t90, settling t_s (5% band), overshoot
+  stability  noisy `sudden`, each calm window separately: fluct = std of sent inside the window
+             (moving); bias = |window mean minus ideal| (holding a wrong level); exTV = total
+             variation of sent minus that of the ideal signal
+  spikes     paired runs, `spike` vs `spike_none` with the same seed so noise cancels: largest
+             extra movement from a 1 s spike over the full ideal response; mean, median, max
+             over seeds
+  tracking   `buildup` from 10 s: MAE, RMSE, CCC (Lin) of sent vs ideal
+  small      `small_steps` (real steps of 0.25 V, 0.3 A): share followed to >= 50% within 5 s,
+             and CCC over the run, i.e. the cost of a high threshold
+  detection  B only, `spike_none` where nothing changes: false HOLD->TRACK entries per minute
+             and share of time in TRACK
+References and choices: notes/evaluation_literature.md, Sec. 8 to 10.
 """
 
 import argparse
@@ -81,9 +80,9 @@ def ccc(x, y):
     return 2 * cov / (vx + vy + (mx - my) ** 2)
 
 def step_response(rows, ch, final, t0=20.0, t_end=40.0, band=0.05):
-    """Step-response metrics of one channel on a NOISE-FREE run (control engineering).
+    """Step-response metrics of one channel on a noise-free run (control engineering).
 
-    progress = (sent - before) / (final - before), where `final` is the IDEAL target:
+    progress = (sent - before) / (final - before), where `final` is the ideal target:
     0 before the step, 1 when the correct change is complete.
     t_d  delay time: until progress reaches 50%
     t_r  rise time: from 10% to 90%
@@ -111,7 +110,7 @@ def step_response(rows, ch, final, t0=20.0, t_end=40.0, band=0.05):
 
 def time_to(rows, ch, final, level, t0=20.0, t_end=40.0):
     """Seconds after t0 until the sent value covers `level` (0.5 = half, 0.9 = 90%) of the
-    change to the ideal value `final`. Use on a NOISE-FREE run. nan = never reached."""
+    change to the ideal value `final`. Use on a noise-free run. nan = never reached."""
     before = [getattr(r[3], ch) for r in rows if r[0] < t0][-1]
     return next((r[0] - t0 for r in rows if t0 <= r[0] < t_end
                  and (getattr(r[3], ch) - before) / (final - before) >= level), float("nan"))
@@ -119,7 +118,7 @@ def time_to(rows, ch, final, level, t0=20.0, t_end=40.0):
 def measure(rows_sudden, rows_spike, rows_buildup, rows_spike_none, rows_small):
     out = {}
     for ch in ("palette", "speed"):
-        # calm phases of `sudden` (same true emotion in both windows), judged PER window, so that
+        # calm phases of `sudden` (same true emotion in both windows), judged per window, so that
         # moving (fluct) and holding a wrong level (bias) are measured separately
         windows = [[r for r in rows_sudden if lo <= r[0] < hi] for lo, hi in ((5, 19), (45, 59))]
         out[f"fluct_{ch}"] = sum(_std([getattr(r[3], ch) for r in w]) for w in windows) / 2
@@ -146,7 +145,7 @@ def measure(rows_sudden, rows_spike, rows_buildup, rows_spike_none, rows_small):
         out[f"smallhit_{ch}"] = hits / len(steps)
         out[f"smallccc_{ch}"] = ccc([getattr(r[3], ch) for r in rows_small],
                                     [getattr(ideal(r[2]), ch) for r in rows_small])
-    # spike leakage, PAIRED: same seed with and without the spike -> the noise cancels exactly.
+    # spike leakage, paired: same seed with and without the spike -> the noise cancels exactly.
     # leakage = largest extra movement caused by the spike / full ideal response to it
     for ch, t_spike, true_with in (("speed", 15, (0.2, 0.8)), ("palette", 35, (-0.7, 0.0))):
         diff = [abs(getattr(a[3], ch) - getattr(b[3], ch))
@@ -154,7 +153,7 @@ def measure(rows_sudden, rows_spike, rows_buildup, rows_spike_none, rows_small):
         full = abs(getattr(ideal(true_with), ch) - getattr(ideal((0.2, 0.0)), ch))
         out[f"spike_{ch}"] = max(diff) / full
 
-    # false alarms (change detection): in spike_none NOTHING changes, so every HOLD -> TRACK is false.
+    # false alarms (change detection): in spike_none nothing changes, so every HOLD -> TRACK is false.
     # Only B has modes; for A / A_strong the metric does not apply -> nan.
     for dim in ("valence", "arousal"):
         if dim not in rows_spike_none[-1][4]:
@@ -184,7 +183,7 @@ def run_condition(make_controller, tau, seeds, first_seed=0):
         acc[f"spikemed_{ch}"] = statistics.median(per_seed[f"spike_{ch}"])
         acc[f"spikemax_{ch}"] = max(per_seed[f"spike_{ch}"])
 
-    # step response: deterministic, so ONE noise-free run is enough
+    # step response: deterministic, so one noise-free run is enough
     clean = simulate("sudden", make_controller, tau, noise=0.0)
     for ch in ("palette", "speed"):
         final = getattr(ideal((-0.7, 0.8)), ch)
@@ -204,7 +203,7 @@ def tau_for(kv, ka):
 
 def a_strong_factors(level):
     """A_strong = A with slower glides on the emotion-driven controls. The slow-down factors (kv, ka) are
-    found by BISECTION on the NOISE-FREE step in `sudden`, so that A_strong reaches `level` (0.5 or 0.9)
+    found by bisection on the noise-free step in `sudden`, so that A_strong reaches `level` (0.5 or 0.9)
     of the jump at exactly B's time (B draft; B v1 and the robust version have the same timing)."""
     clean_b = simulate("sudden", StatefulController, None, noise=0.0)
 
@@ -212,7 +211,7 @@ def a_strong_factors(level):
         final = getattr(ideal((-0.7, 0.8)), ch)
         goal = time_to(clean_b, ch, final, level)          # B's time to reach `level`
         lo, hi = 1.0, 40.0                                 # search between x1 and x40
-        for _ in range(25):                                # halve the interval 25 times
+        for _ in range(25):
             mid = (lo + hi) / 2
             t = time_to(simulate("sudden", ReactiveController, make_tau(mid), noise=0.0), ch, final, level)
             if t < goal:

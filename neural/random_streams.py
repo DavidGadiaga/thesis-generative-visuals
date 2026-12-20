@@ -1,6 +1,6 @@
 """C-neural, step 3: random control sequences for the dataset.
 
-Why. The world model must predict what the viewer sees for ANY plan that C may try, not only for the
+Why. The world model must predict what the viewer sees for any plan that C may try, not only for the
 combinations the four controllers already use. Half of the dataset is the controllers' own outputs on
 training clips (realistic); the other half is these random but smooth sequences (coverage).
 
@@ -32,27 +32,12 @@ DRIFT = 1.0                                                   # engine baseline 
 HOLD_MIN, HOLD_MAX = 1.0, 6.0                                 # seconds a value is held
 
 
-# ---------------------------------------------------------------- 1. targets (TO WRITE)
 def targets(rng: random.Random, seconds: float) -> list:
-    """The targets of one sequence: a list with one dict {control: value in [0, 1]} per frame, for the
-    five MOVING controls.
+    """Targets of one sequence: one dict {control: value in [0, 1]} per frame for the five moving controls.
 
-    TODO. Idea: each control HOLDS a value for a while, then JUMPS to a new one. The jumps are not a
-    problem: the Smoother turns them into glides, exactly as it does for the controllers.
-
-    Decisions (a suggested start in brackets; change them if you think otherwise):
-      - how long a value is held: random between HOLD_MIN and HOLD_MAX seconds   [1 and 6]
-      - where the new value comes from                                         [uniform in 0..1]
-      - the five controls change together, or each on its own clock?            [each on its own]
-
-    Steps:
-      n = int(seconds * FPS) frames.
-      For each control keep two things: its current `value` and the frame `next_change` at which it
-      jumps. At frame i, for each control: if i >= next_change, draw a new value and a new hold
-      (hold in seconds * FPS = hold in frames). Then append {control: value, ...} for frame i.
-
-    Use only `rng` (rng.random(), rng.uniform(a, b)), never the global `random`: the same seed must
-    give the same sequence, so that a render can be redone.
+    Each control holds a uniform random value for HOLD_MIN to HOLD_MAX s on its own clock, then jumps; the
+    Smoother turns the jumps into glides, as for the controllers. Only `rng` is used, so a seed reproduces
+    the sequence and a render can be redone.
     """
 
     """
@@ -68,21 +53,20 @@ def targets(rng: random.Random, seconds: float) -> list:
         aggiungi alla lista la foto {c: valore[c] per ogni c}
     restituisci la lista
     """
-    n = int(seconds * FPS)                               # quanti fotogrammi
-    value = {c: 0.5 for c in MOVING}                     # valore attuale di ogni controllo
-    next_change = {c: 0 for c in MOVING}                 # quando suona il suo timer (0 = subito)
-    out = []                                             # la lista delle foto
-    for i in range(n):                                   # per ogni fotogramma
-        for c in MOVING:                                 #   per ogni controllo
-            if i >= next_change[c]:                      #     il timer è suonato?
-                value[c] = rng.uniform(0.0, 1.0)         #       nuovo valore
-                hold = int(rng.uniform(HOLD_MIN, HOLD_MAX) * FPS)  # nuova durata, da secondi a fotogrammi
-                next_change[c] = i + hold                #       quando suonerà di nuovo
-        out.append({c: value[c] for c in MOVING})        #   la foto di questo fotogramma
+    n = int(seconds * FPS)
+    value = {c: 0.5 for c in MOVING}
+    next_change = {c: 0 for c in MOVING}                 # frame of each control's next jump; 0 = at once
+    out = []
+    for i in range(n):
+        for c in MOVING:
+            if i >= next_change[c]:
+                value[c] = rng.uniform(0.0, 1.0)
+                hold = int(rng.uniform(HOLD_MIN, HOLD_MAX) * FPS)
+                next_change[c] = i + hold
+        out.append({c: value[c] for c in MOVING})
     return out
     
 
-# ---------------------------------------------------------------- 2. smoothing (written)
 def make_random_stream(seed: int, seconds: float) -> tuple:
     """(times, sent actions), the same shape as stage2.make_stream: ready for stage2.Stage.render.
 
@@ -99,33 +83,23 @@ def make_random_stream(seed: int, seconds: float) -> tuple:
     return times, sent
 
 
-# ---------------------------------------------------------------- 3. coverage (TO WRITE)
 def coverage(sent: list, bins: int = 5, min_frames: int = 30) -> dict:
-    """How well sequences cover the space: for every PAIR of moving controls (10 pairs), the share of
-    the bins x bins cells of the square [0, 1] x [0, 1] that the sequence visits for at least
-    `min_frames` frames (1 s). Returns {("density", "speed"): 0.84, ...}.
+    """Share of the bins x bins cells of [0, 1]^2 visited for at least `min_frames` frames (1 s), for each of
+    the 10 pairs of moving controls: {("density", "speed"): 0.84, ...}.
 
-    Why pairs: one control at a time can look fully covered while some combinations never happen
-    (for example high speed never together with low density). Those are the gaps the model would have
-    to guess.
-
-    TODO. Steps:
-      x = np.array([[getattr(a, c) for c in MOVING] for a in sent])     # frames x 5
-      for each pair (i, j) with i < j (itertools.combinations helps):
-          counts, _, _ = np.histogram2d(x[:, i], x[:, j], bins=bins, range=[[0, 1], [0, 1]])
-          share = fraction of cells with counts >= min_frames
+    Pairs, because single controls can look fully covered while some combinations never occur (high speed
+    with low density); those are the gaps the model would have to guess.
     """
-    x = np.array([[getattr(a, c) for c in MOVING] for a in sent])        # tabella: fotogrammi x 5 controlli
+    x = np.array([[getattr(a, c) for c in MOVING] for a in sent])        # frames x 5
     out = {}
-    for i, j in itertools.combinations(range(len(MOVING)), 2):            # le 10 coppie di controlli
+    for i, j in itertools.combinations(range(len(MOVING)), 2):
         counts, _, _ = np.histogram2d(x[:, i], x[:, j], bins=bins,
-                                      range=[[0, 1], [0, 1]])              # la scacchiera 5x5
-        out[(MOVING[i], MOVING[j])] = float((counts >= min_frames).mean())  # frazione di caselle visitate
+                                      range=[[0, 1], [0, 1]])
+        out[(MOVING[i], MOVING[j])] = float((counts >= min_frames).mean())
     return out
 
 
 
-# ---------------------------------------------------------------- example (written)
 def summary(sent: list) -> None:
     """One line per control: min, mean, max and a 10-bin histogram drawn with characters."""
     x = np.array([[getattr(a, c) for c in MOVING] for a in sent])
@@ -154,6 +128,6 @@ if __name__ == "__main__":
         for seed in range(N):
             _, s = make_random_stream(seed, 120)
             sent += s
-        for bins in (5, 10):                                  # scacchiera 5x5 e una più severa 10x10
+        for bins in (5, 10):                                  # the 5x5 grid and a stricter 10x10
             cov = coverage(sent, bins=bins)
             print(f"  N {N:2d}  bins {bins:2d}  mean {np.mean(list(cov.values())):.2f}  worst {min(cov.values()):.2f}")

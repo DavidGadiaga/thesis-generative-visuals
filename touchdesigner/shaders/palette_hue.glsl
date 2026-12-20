@@ -34,13 +34,12 @@ void main()
     float k = abs(pal - 0.5) * 2.0;
     bool cold = pal < 0.5;
 
-    // ---- artist settings (cold : warm) ----
+    // artist settings (cold : warm)
     float target    = cold ? 0.57 : 0.06;   // hue of each side (cold: up = violet; warm: up = gold)
     float squeeze   = cold ? 0.88 : 0.90;   // 1 = one single hue, lower = more variety
     float satBoost  = cold ? 0.30 : 0.60;   // how vivid the colours get
-    float whiteTint = 0.0;                  // 0 = white stays pure white, 1 = strong tint (David: 0 for now)
+    float whiteTint = 0.0;                  // 0 = white stays pure white, 1 = strong tint (artist choice: 0)
     vec3  tintCol   = cold ? vec3(0.80, 0.90, 1.00) : vec3(1.00, 0.82, 0.62);
-    // ----------------------------------------
     float cut = cold ? 0.30 : 0.57;
 
     float r = fract(hsv.x - cut);

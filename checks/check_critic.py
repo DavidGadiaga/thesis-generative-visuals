@@ -4,7 +4,7 @@
 
 Hand-made situations, so you can see every rule at work (no EMOPIA needed, instant):
 1. HARD RULES: plans that must pass and plans that must be rejected, each with its reason.
-2. SCORING: all DEVELOP candidates at one moment, ranked - and how the ranking changes when
+2. SCORING: all DEVELOP candidates at one moment, ranked, and how the ranking changes when
    one direction has been used a moment ago (balance) or when a trusted beat is known (beat).
 """
 

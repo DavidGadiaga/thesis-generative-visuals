@@ -39,9 +39,6 @@ K, SEEDS, W = 5, (0, 1, 2), 50
 def fold_data(folds: list, f: int) -> dict:
     """The windows of fold f: fit and stop (from the training rows), test (the rows of fold f), normalized."""
     test = folds[f]
-    # [A] Quali sono le righe di training quando il test e' il fold f?
-    #     (a) le righe di tutti gli altri fold:   train = [r for g, fold in enumerate(folds) if g != f for r in fold]
-    #     (b) le righe di tutti i fold:           train = [r for fold in folds for r in fold]
     train = [r for g, fold in enumerate(folds) if g != f for r in fold]
     fit, stop = split_rows(train, share=STOP_SHARE, seed=STOP_SEED)
     Xfit, Yfit = windows(fit, W)
@@ -98,10 +95,6 @@ def run_network(model_name: str, seed: int, folds: list, names: list, device: st
         scores.append(r2(d["Yte"], p).tolist())
         epochs.append(best_epoch)
         minutes.append((time.time() - t0) / 60)
-        # [B] La rete predice qualita' normalizzate (y = (q - mu) / sd, calcolate con mu e sd delle righe fit di
-        #     questo fold). Per mettere insieme i fold si salvano nelle unita' originali. Come torni indietro?
-        #     (a) P.append(p * d["sd"] + d["mu"])
-        #     (b) P.append((p - d["mu"]) / d["sd"])
         P.append(p * d["sd"] + d["mu"])
         Y.append(d["Yte_raw"])
         ids += d["ids"]

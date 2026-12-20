@@ -1,32 +1,28 @@
-"""Condition C: the creative agent (C-single). Abilities: C-2 skeleton, C-3 beat timing, C-4 planning.
+"""Condition C: the creative agent (C-single), with C-2 skeleton, C-3 beat timing, C-4 planning.
 
-The agent sits ON TOP of B: it reuses B's perception unchanged and only adds an agent layer.
-Every frame (30 fps):
+The agent sits on top of B: B's perception is reused unchanged and only an agent layer is
+added. Every frame (30 fps):
 
-  1. PERCEPTION   B v1's two _Dimension objects -> accepted (valence, arousal), HOLD/TRACK.
-                  Same code, same numbers as B: C never second-guesses B's "is it real?".
-  2. MUSIC STATE  onset envelope -> AttackDetector -> BeatTracker (past only).
-  3. SLOW LOOP    every `replan_every` s the agent may decide a new plan.
-                  (C-null: it only updates its beat estimate and decides nothing.)
-                  With planning (C-4): goal manager -> planner (candidates) -> world model
-                  (each candidate simulated 5 s ahead) -> critic (reject / score) -> commitment
-                  (keep the current plan unless a new one is clearly better or it became unsafe)
-                  -> the chosen plan's offsets are executed by the fast path. Every decision is
-                  written to `decisions` (time, goal, action, plan, score, candidates, rejected).
-                  C-4.1 (C_LAYERS): the offsets are a NEUTRAL CREATIVE layer (DEVELOP / CONTRAST,
-                  may stay) + a TEMPORARY INTENSITY layer (BUILD, removed by RESOLVE when the music
-                  stops rising), separated exactly by the decoder (planner.py, "TWO LAYERS").
-  4. COMMIT       which emotion is SHOWN now. Without beat timing: B's accepted emotion, at
-                  once. With beat timing (C-3): when B starts a change (HOLD -> TRACK), the old
-                  value is kept until the next predicted beat, if the beat estimate is trusted
-                  (confidence >= beat_min_confidence) and the beat comes within beat_wait_max s;
-                  otherwise the change is shown at once. Then C follows B again.
-  5. FAST PATH    A's exact formulas(shown emotion, CURRENT music) + the plan's offsets
-                  -> shared smoother (outside, the same for A, B and C).
+  1. perception   B v1's two _Dimension objects give accepted (valence, arousal) and
+                  HOLD/TRACK. Same code and numbers as B, so C never second-guesses B.
+  2. music state  onset envelope to AttackDetector to BeatTracker, past only.
+  3. slow loop    every `replan_every` s the agent may adopt a plan (C-null only updates
+                  the beat estimate). Planning: goal manager, planner candidates, world model
+                  (5 s ahead), critic, then commitment (keep the current plan unless a new one
+                  is clearly better or the current one became unsafe). Every decision goes to
+                  `decisions`. C-4.1 (C_LAYERS) splits the offsets into a neutral creative layer
+                  and a temporary intensity layer (planner.py, "Two layers").
+  4. commit       which emotion is shown now. Without beat timing, B's accepted emotion at
+                  once. With beat timing (C-3), a change B starts (HOLD to TRACK) is held until
+                  the next predicted beat if the estimate is trusted (confidence >=
+                  beat_min_confidence) and the beat is within beat_wait_max s; otherwise shown
+                  at once.
+  5. fast path    A's formulas(shown emotion, current music) + plan offsets, then the shared
+                  smoother outside, same for A, B and C.
 
-With every ability off (C_NULL) the output is EXACTLY B's: same perception, same mapping,
-zero offsets. checks/check_c_null.py verifies this frame by frame. It is the clean starting point:
-whatever C does differently later comes from the agent layer only.
+With every ability off (C_NULL) the output is exactly B's: same perception, same mapping,
+zero offsets, verified frame by frame by checks/check_c_null.py. Whatever C does differently
+comes from the agent layer only.
 """
 
 from collections import deque
@@ -47,20 +43,19 @@ from .world_model import WorldModel
 
 @dataclass(frozen=True)
 class AgentConfig:
-    """All of C's numbers in one place (ENGINEERING starting values, notes/conditionC_design.md)."""
+    """All of C's numbers; engineering starting values (notes/conditionC_design.md)."""
     replan_every: float = 1.0          # s between two slow decisions
     horizon: float = 5.0               # s a plan looks ahead
     beat_wait_max: float = 0.6         # s, the longest a transition may wait for a beat
     beat_min_confidence: float = 0.6   # below this the beat estimate is not trusted
     beat_window: float = 3.0           # s of past attacks the agent's beat tracker uses
     beat_confidence_window: float = 2.0  # s: confidence from the recent grid only (step C-3)
-    # abilities (all off = C-null = B); switched on one by one in the next steps
+    # abilities; all off is C-null, identical to B
     beat_timing: bool = False
     planning: bool = False
-    # numbers of the planning parts (C-4)
     planner: PlannerConfig = PlannerConfig()
     critic: CriticConfig = CriticConfig()
-    # ablation switches (C-4 evaluation): remove one ability of the planning agent
+    # C-4 ablations, each removes one ability
     use_critic: bool = True            # False: random choice among the candidates, no safety rules
     naive_world_model: bool = False    # True: predictions assume the visuals jump to the target
     # C-5: episodic memory (sections, motifs, RETURN) and a machine-independent tie-break
@@ -74,15 +69,14 @@ C_BEAT = AgentConfig(beat_timing=True)                  # C-3: only beat timing 
 C_PLAN = AgentConfig(beat_timing=True, planning=True)   # C-4: + planning
 C_PLAN_NO_CRITIC = AgentConfig(beat_timing=True, planning=True, use_critic=False)        # ablation
 C_PLAN_NAIVE_WM = AgentConfig(beat_timing=True, planning=True, naive_world_model=True)   # ablation
-# C-4.1 (after E3, F51-F52): BUILD becomes a TEMPORARY INTENSITY layer, removed by RESOLVE when the
-# music stops rising; intensity budget 0.10 = readability radius 0.25 - B's own error (p90 0.15,
-# training songs). Chosen on training songs only; confirmed on held-out songs (E3b).
+# C-4.1 (F51, F52): BUILD becomes a temporary intensity layer that RESOLVE removes when the music
+# stops rising. Intensity budget 0.10 = readability radius 0.25 minus B's own error (p90 0.15,
+# training songs). Chosen on training songs, confirmed on held-out songs (E3b).
 C_LAYERS = AgentConfig(beat_timing=True, planning=True,
                        planner=PlannerConfig(layered=True, build_steps=(0.05, 0.10)),
                        critic=CriticConfig(radius_intensity=0.10, desired_arousal=0.10))
-# C-5: C-4.1 + episodic memory: RETURN (recall a returning emotion's look) + IDENTITY (keep a new
-# emotion's look away from the other emotions' motifs). Ties between equally good candidates go to
-# the first one in the fixed candidate order on every machine (tie_tolerance), see F54.
+# C-5: C-4.1 plus episodic memory (RETURN and IDENTITY). Ties go to the first candidate in the
+# fixed order, so runs match across machines (tie_tolerance, F54).
 C_MEMORY = replace(C_LAYERS, use_memory=True, tie_tolerance=1e-9,
                    critic=replace(C_LAYERS.critic, w_identity=0.5))
 # ablations of C-5 (E4)
@@ -94,13 +88,13 @@ C_RESET = replace(C_MEMORY, critic=C_LAYERS.critic, memory=MemoryConfig(blank=Tr
 def with_offsets(action: VisualAction, offsets: dict) -> VisualAction:
     """The mapping's action plus the plan's offsets, kept inside [0, 1]."""
     if not offsets:
-        return action                  # nothing added: exactly the mapping's action
+        return action                  # untouched, so C-null matches B bit for bit
     return VisualAction(**{f.name: getattr(action, f.name) + offsets.get(f.name, 0.0)
                            for f in fields(action)}).clipped()
 
 
 class _Commit:
-    """Stage 4 for ONE emotion dimension: decides when B's accepted value is shown."""
+    """Stage 4 for one emotion dimension: when B's accepted value is shown."""
 
     def __init__(self):
         self.reset()
@@ -155,13 +149,12 @@ class CreativeAgentController(Controller):
         self.offsets = {}              # control name -> offset added on top of the mapping
         self.beat = NO_BEAT            # latest beat estimate (updated in the slow loop)
         self.next_tick = 0.0           # time of the next slow decision
-        self.decisions = []            # readable log of the slow decisions (filled later)
+        self.decisions = []            # readable log of slow decisions
         self.beat_log = []             # beat estimate at every slow tick (for checks and plots)
         self.info = {}
-        # planning state (C-4)
         self.plan = Plan("HOLD", "none", 0.0, 0.0)   # the plan being executed (offsets 0)
         self.plan_score = 0.0          # the critic's score when the plan was adopted
-        self.last_change = 0.0         # time the last accepted change STARTED (the start counts as one)
+        self.last_change = 0.0         # start time of the last accepted change; the start is what counts
         self.prev_modes = ("HOLD", "HOLD")
         self.prev_tick = -1.0          # time of the previous slow tick
         self.last_used = {}            # direction -> last time a plan used it
@@ -169,12 +162,11 @@ class CreativeAgentController(Controller):
         self.last_move_goal = None
         self.music = deque()           # (t, loudness, onset) of the last seconds
         self.predictions = []          # (times, predicted controls) of every adopted plan
-        # episodic memory (C-5)
         self.memory = EpisodicMemory(self.config.memory)
         self.pending_motif = None      # motif to RETURN to in this section (None = nothing to do)
 
     def act(self, frame: PerformanceFrame, current: VisualAction) -> VisualAction:
-        # 1. PERCEPTION: B's, unchanged
+        # perception is B's, unchanged
         v = self._valence.update(frame.t, frame.valence)
         a = self._arousal.update(frame.t, frame.arousal)
         modes = (self._valence.mode, self._arousal.mode)
@@ -182,7 +174,6 @@ class CreativeAgentController(Controller):
             self.last_change = frame.t                 # B starts accepting a change now
         self.prev_modes = modes
 
-        # 2. MUSIC STATE: attacks so far -> beat tracker; recent loudness / onset for the plans
         attack = self._attacks.update(frame.t, frame.onset)
         if attack is not None:
             self._beats.add(attack)
@@ -191,13 +182,12 @@ class CreativeAgentController(Controller):
             while self.music and self.music[0][0] < frame.t - self.config.planner.trend_window:
                 self.music.popleft()
 
-        # 3. SLOW LOOP
         if frame.t >= self.next_tick:
             while self.next_tick <= frame.t:
                 self.next_tick += self.config.replan_every
             self._slow_tick(frame.t, v, a, current)
 
-        # 4. COMMIT: which emotion is shown now (beat timing: a starting change may wait)
+        # a starting change may wait for the beat
         dt = 0.0 if self.last_t is None else frame.t - self.last_t
         self.last_t = frame.t
         shown_v = self._commit_v.update(frame.t, dt, v, self._valence.mode,
@@ -205,7 +195,7 @@ class CreativeAgentController(Controller):
         shown_a = self._commit_a.update(frame.t, dt, a, self._arousal.mode,
                                         lambda: self._beat_to_wait_for(frame.t))
 
-        # 5. FAST PATH: A's formulas with the shown emotion and the CURRENT music, + offsets
+        # music is always current; only the shown emotion may lag
         if self.config.planning:
             self.offsets = self.plan.offsets_dict(frame.t)
         target = self._mapping.act(replace(frame, valence=shown_v, arousal=shown_a), current)
@@ -234,10 +224,8 @@ class CreativeAgentController(Controller):
             return
         pc = self.config.planner
 
-        # OBSERVE
-        # "changing" = a change STARTED since the last tick (or is waiting for its beat). If B then
-        # keeps tracking for long (a slow drift, or a false alarm), the agent is not frozen: after
-        # `settle` s it plans again, on top of whatever B shows.
+        # changing = a change started since the last tick or waits for its beat. A long B track
+        # (slow drift or false alarm) does not freeze the agent: after `settle` s it plans again.
         waiting = self._commit_v.release_at is not None or self._commit_a.release_at is not None
         changing = waiting or self.last_change > self.prev_tick
         self.prev_tick = now
@@ -251,7 +239,7 @@ class CreativeAgentController(Controller):
                    and 0 < self.beat.next_beat - now <= self.config.beat_wait_max)
         next_beat = self.beat.next_beat if beat_ok else None
 
-        # MEMORY (C-5): which section are we in? did an emotion with a remembered look come back?
+        # C-5: detect a returning emotion with a remembered look
         if self.config.use_memory:
             beta = self.config.planner.intensity_beta
             if self.memory.observe(now, v, a, neutral_part(offsets, beta)):
@@ -259,7 +247,6 @@ class CreativeAgentController(Controller):
                 far = motif is not None and np.abs(motif - neutral_part(offsets, beta)).max() > self.config.memory.return_min
                 self.pending_motif = motif if far else None
 
-        # GOAL
         goal = choose_goal(pc, now, changing, self.last_change, trend, self.last_move_goal,
                            intensity_size(offsets), self.pending_motif is not None)
         plan_end = self.plan.start + self.plan.duration
@@ -273,7 +260,7 @@ class CreativeAgentController(Controller):
         if goal == "HOLD" or (self.plan.goal == "TRANSITION" and now < plan_end):
             return
 
-        # PREDICT what "no plan" and "do nothing new" look like (the critic compares with them)
+        # critic references: no plan (baseline) and do nothing new (hold)
         hold_plan = Plan("HOLD", "none", now, 0.0, tuple(offsets.tolist()), tuple(offsets.tolist()))
         baseline = self._world.predict(now, current, shown, music)
         hold = self._world.predict(now, current, shown, music, hold_plan)
@@ -289,7 +276,7 @@ class CreativeAgentController(Controller):
         starts = [now] + ([next_beat] if next_beat is not None else [])
 
         def best_for(g):
-            """PLAN + PREDICT + CRITIQUE: all candidates for goal g, the best valid one."""
+            """Best valid candidate for goal g after prediction and critique."""
             pool = candidates(pc, g, now, offsets, starts, self.last_move, self.pending_motif)
             best, best_v, rejected = None, None, 0
             for cand in pool:
@@ -302,10 +289,9 @@ class CreativeAgentController(Controller):
                     self._best_pred = pred
             return best, best_v, len(pool), rejected
 
-        # COMMITMENT: an intention (running move, or its dwell) is kept unless
-        #   - it has become unsafe (re-judged now), or
-        #   - the MUSIC asks for a different goal (BUILD / RELEASE) and that plan is clearly better.
-        # DEVELOP / CONTRAST alternation is decided only when the agent is free.
+        # commitment: keep the running move or its dwell unless it became unsafe (re-judged now)
+        # or the music asks for BUILD or RELEASE and that plan is clearly better. DEVELOP and
+        # CONTRAST alternate only when the agent is free.
         if running or resting:
             cur_v = self._critic.judge(self.plan, self._world.predict(now, current, shown, music, self.plan),
                                        hold, baseline, ctx)
@@ -330,7 +316,7 @@ class CreativeAgentController(Controller):
                                    "plan": "", "score": None, "candidates": n, "rejected": rejected})
             return
         self._adopt(best, best_v.score if best_v else 0.0, now, goal, action, n, rejected)
-        if best_v is not None:                         # what the world model expected (for its error)
+        if best_v is not None:                         # what the world model expected, to measure its error
             self.predictions.append((self._best_pred.times, self._best_pred.controls))
 
     def _adopt(self, plan, score, now, goal, action, n, rejected) -> None:

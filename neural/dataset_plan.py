@@ -1,6 +1,6 @@
 """C-neural, step 3: the plan of the render night (what to render, in which order).
 
-The plan is only a LIST written to runs/neural_plan.json; nothing is rendered here. The render script
+The plan is only a list written to runs/neural_plan.json; nothing is rendered here. The render script
 reads it row by row, so the plan can be checked before the night and a stopped night resumes from the
 first row not done. Two kinds of row:
 
@@ -40,7 +40,6 @@ N_RANDOM, RANDOM_SECONDS = 50, 120
 OVERHEAD, RENDER_SPEED = 11.0, 2.0   # reset + settle per render; render time / sequence time
 
 
-# ---------------------------------------------------------------- the clips (written)
 def available_clips() -> dict:
     """The four decks: {quadrant: [(clip id, seconds), ...]}, sorted (shuffle them with rng)."""
     clips, songs = load_clips(), official_split()
@@ -56,44 +55,41 @@ def available_clips() -> dict:
     return decks
 
 
-# ---------------------------------------------------------------- one playlist 
 def make_playlist(rng: random.Random, decks: dict, target: float = PLAYLIST_SECONDS) -> tuple:
-    playlist = []                                                # the ids of the chosen clips
-    tot = 0.0                                                    # seconds of the playlist
-    last = None                                                  # the deck of the last clip
-    while tot < target:                                          # until about 90 s
+    playlist = []
+    tot = 0.0
+    last = None                                                  # deck of the previous clip, never repeated
+    while tot < target:
         options = [q for q in decks if q != last and decks[q]]   # another emotion, deck not empty
-        if not options:                                          # no deck left: stop
+        if not options:
             break
-        q = rng.choice(options)                                  # one deck at random
-        clip_id, dur = decks[q].pop()                            # the top card, taken out of the deck
+        q = rng.choice(options)
+        clip_id, dur = decks[q].pop()                            # pop: each clip at most once in the plan
         playlist.append(clip_id)
         tot += dur
         last = q
     return playlist, tot
 
 
-# ---------------------------------------------------------------- the plan 
 def make_plan(rng: random.Random, decks: dict) -> list:
     rows = []
-    for c in CONTROLLERS:                                        # for each controller
+    for c in CONTROLLERS:
         tot_c = 0.0
-        while tot_c < PER_CONTROLLER:                            # until 27 minutes (in seconds)
+        while tot_c < PER_CONTROLLER:
             playlist, dur = make_playlist(rng, decks)
-            if not playlist:                                     # decks empty: no more playlists
+            if not playlist:
                 break
             n = len(rows) + 1
             rows.append({"id": f"p{n:03d}", "kind": "controller", "controller": c,
                          "playlist": playlist, "seed": PLAN_SEED + n, "seconds": round(dur, 1)})
             tot_c += dur
-    for k in range(N_RANDOM):                                    # the random sequences
+    for k in range(N_RANDOM):
         rows.append({"id": f"r{k + 1:03d}", "kind": "random", "seed": PLAN_SEED + 1000 + k,
                      "seconds": RANDOM_SECONDS})
     rng.shuffle(rows)                                            # mixed order: a short night still has all kinds
     return rows
 
 
-# ---------------------------------------------------------------- checks, summary, save (written)
 def summary(rows: list) -> None:
     used = [cid for r in rows if r["kind"] == "controller" for cid in r["playlist"]]
     assert len(used) == len(set(used)), "a clip is used twice"

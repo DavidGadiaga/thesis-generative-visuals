@@ -1,24 +1,22 @@
-"""Hand-built world model: what will the visuals do if the agent follows this plan?  (C-4, piece 2)
+"""Hand-built world model: what will the visuals do under this plan? (C-4, piece 2)
 
-The agent never acts blindly: before choosing, it SIMULATES each candidate plan a few seconds
-ahead and the critic judges the simulated result. For C-single / C-multi this simulation is
-built by hand from what we know exactly about the system (C-neural will learn it instead):
+Each candidate plan is simulated a few seconds ahead and the critic judges the result. For
+C-single and C-multi the simulation is exact knowledge of the system, built by hand
+(C-neural learns it instead):
 
     for every future step:
         target  = A's mapping(shown emotion, expected music) + plan offsets   (clipped to [0, 1])
         visuals = the shared smoother gliding towards the target              (same glide times)
 
-Assumptions over the horizon (5 s): the emotion stays as B currently accepts it, and the music
-stays at its recent average (mean loudness and mean onset envelope of the last second). The
-world model does not try to predict single notes: it only needs the plan's consequences
-(limits, readability, smoothness). The fast music adds wobble around the prediction; how much
-is measured in check_world_model.py.
+Over the 5 s horizon the emotion stays as B accepts it and the music stays at its last
+second average (mean loudness, mean onset envelope). Single notes are not predicted: only
+the plan's consequences matter (limits, readability, smoothness). The wobble the fast
+music adds is measured in check_world_model.py.
 
-Output (Prediction): the predicted controls at every step and the emotion they would express
-(decoded), so the critic can check the emotion rule along the whole plan, not only at its end.
-Note: the controls glide with DIFFERENT glide times (palette 0.4 s, speed 0.2 s, ...), so even a
-neutral direction can briefly change the decoded emotion while it moves. The world model shows
-this; assuming the end point is enough would hide it.
+Prediction holds the controls at every step and the emotion they decode to, so the critic
+checks the emotion rule along the whole plan. Controls glide with different times
+(palette 0.4 s, speed 0.2 s), so even a neutral direction can briefly shift the decoded
+emotion mid-move; checking only the end point would hide it.
 """
 
 import math
@@ -31,7 +29,7 @@ from core.smoothing import DEFAULT_TAU
 from controllers.reactive import ReactiveController
 from .decoder import CONTROLS, decode
 
-ALL = tuple(DEFAULT_TAU)              # the six controls, smoother order
+ALL = tuple(DEFAULT_TAU)              # every smoothed control, smoother order
 
 
 @dataclass(frozen=True)
@@ -54,16 +52,15 @@ class WorldModel:
 
     def __init__(self, horizon: float = 5.0, step: float = 0.1, tau: dict | None = None,
                  naive: bool = False):
-        """naive=True is the ABLATION "no world model": it assumes the visuals JUMP to every
-        target at once (no smoother, no glide), i.e. it only looks at what the plan asks for,
-        not at what the system will actually do."""
+        """naive=True is the "no world model" ablation: visuals jump to every target at once,
+        so only what the plan asks for is judged, not what the system will do."""
         self.horizon, self.step, self.naive = horizon, step, naive
         self.tau = {**DEFAULT_TAU, **(tau or {})}
         self._mapping = ReactiveController()
 
     def predict(self, now: float, current: VisualAction, emotion, music, plan=None) -> Prediction:
-        """emotion = (v, a) shown; music = (mean loudness, mean onset); current = what is on
-        screen now (the smoother's state); plan = None means offsets stay at 0."""
+        """emotion = shown (v, a); music = (mean loudness, mean onset); current = the
+        smoother's state; plan None keeps the offsets at 0."""
         v, a = emotion
         loudness, onset = music
         base = self._mapping.act(PerformanceFrame(t=now, valence=v, arousal=a, loudness=loudness,

@@ -22,7 +22,7 @@ movie file to write. /load reads both, /start <run> plays them.
   play_frames  every frame: the caches' reset; stops by itself after the last row and writes one line
                to runs/play_log.tsv: run, frames, seconds, how it ended
 It also removes the earlier test helpers (tmp_probe, tmp_mov, snap_exec, snap_frames) and sets the
-timing of the original patch (22 Oct): cook rate 60, Realtime OFF. The particle loop works per frame,
+timing of the original patch (22 Oct): cook rate 60, Realtime off. The particle loop works per frame,
 the field and the rotation per second: the look of Design 2 depends on this ratio (6 Dec). Realtime
 off = every frame is computed; the rows are written at 60 per second.
 """

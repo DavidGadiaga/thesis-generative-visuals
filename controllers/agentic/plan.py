@@ -1,13 +1,11 @@
 """A plan of the agent (step C-4, piece 2).
 
-A plan says how the agent's OFFSETS on the five emotion-driven controls should move:
-from `begin` (the offsets when the plan is made) to `end`, starting at `start` and taking
-`duration` seconds, along a smooth S-curve. After that it holds `end`.
+Moves the agent's offsets on the five emotion-driven controls from `begin` (offsets when the
+plan is made) to `end`, starting at `start`, over `duration` s along a smoothstep, then
+holds `end`. Smoothstep 3u^2 - 2u^3 has zero speed at both ends, so a plan never jerks the
+visuals on its first or last frame; peak speed is 1.5x the mean.
 
-Why an S-curve (smoothstep 3u^2 - 2u^3): it starts and ends with zero speed, so a plan never
-jerks the visuals at its first or last frame; its top speed is 1.5 x the average speed.
-
-`goal` and `direction` are names for the decision log ("DEVELOP along motion_trade").
+`goal` and `direction` only label the decision log ("DEVELOP along motion_trade").
 """
 
 from dataclasses import dataclass

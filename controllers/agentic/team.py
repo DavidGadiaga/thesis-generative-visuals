@@ -1,51 +1,49 @@
-"""C-multi v1: a TEAM of specialist agents that negotiate around a SHARED emotion budget.
+"""C-multi v1: a team of specialist agents negotiating around a shared emotion budget.
 
-THE AGENTS. Three specialists, each owning some of the five emotion-driven controls:
+Agents, each owning some of the five emotion-driven controls:
   COLOUR  palette                    composer
   FORM    deformation, turbulence    composer
-  MOTION  speed, density             composer + INTENSITY specialist (BUILD / RELEASE / RESOLVE)
-Each has its own state (its plan, its last move, DEVELOP / CONTRAST alternation, when it last led).
-Perception (B), beat timing, the world model, the critic, episodic memory and the fast path are C v1's.
+  MOTION  speed, density             composer and intensity specialist (BUILD, RELEASE, RESOLVE)
+Each keeps its own plan, last move, DEVELOP/CONTRAST alternation and last lead time.
+Perception (B), beat timing, world model, critic, episodic memory and fast path are C v1's.
 
-WHY THEY MUST COOPERATE. The emotion that A's mapping expresses is decoded from ALL controls together
-(decoder.py). Alone, only MOTION can move without changing it (speed up / density down). A colour move
-always shifts the decoded valence; a form move shifts valence and arousal. The decoded emotion is a
-SHARED resource: a creative move of one agent needs a COMPLEMENT from others to keep the emotion.
-Who can cancel whom (exactly, with the decoder): COLOUR <- FORM; FORM turbulence <- MOTION;
-FORM deformation <- COLOUR + MOTION; MOTION's small valence side effect <- FORM.
+Why they must cooperate: the expressed emotion is decoded from all controls together
+(decoder.py). Alone only MOTION can move without changing it (speed up, density down); a
+colour move always shifts decoded valence, a form move shifts valence and arousal. The
+decoded emotion is a shared resource, so a creative move needs a complement from partners.
+Exact cancellations: COLOUR by FORM; FORM turbulence by MOTION; FORM deformation by COLOUR
+plus MOTION; MOTION's small valence side effect by FORM.
 
-ONE TICK (every second, after C v1's perception / music / memory steps):
-  TRANSITION  B starts accepting a change -> the conductor BROADCASTS it: every agent removes its share
-              of the intensity layer on the same beat, the composition is kept (as in C v1).
-  HOLD        settle s after a change: nobody proposes.
-  PROPOSE     every agent that is free to lead (not moving, not resting after its own move) picks a goal
-              (RETURN if the emotion came back with a remembered motif - one lead, the others join;
-              MOTION: BUILD / RELEASE / RESOLVE from the music, else DEVELOP / CONTRAST; COLOUR, FORM:
-              DEVELOP / CONTRAST) and builds candidates in ITS OWN controls. For each, the shift it would
-              cause beyond what the goal intends is computed; if not ~0 the candidate carries a
-              COMPLEMENT: the smallest change in ONE partner's controls that cancels it (smallest first),
-              or in both partners only if no single partner can. Its critic judges each candidate on the
-              JOINT predicted state (shared budget: C v1's hard rules on everything that will be on screen).
-  NEGOTIATE   the lead sends its best valid candidate as REQUESTs; each partner answers from its own state:
-              DECLINE if it is busy with its own move, if the complement would push its controls out of
-              range, or if it would undo most of its own recent move; else ACCEPT. On a decline the lead
-              tries its next candidate (another partner, a smaller move), up to max_tries.
-  CONDUCTOR   gets the fully accepted proposals, AWARDS one per tick (highest bid: waiting time + RETURN /
-              music urgency) and DEFERS the rest. It never designs a plan.
-  EXECUTE     the lead and its partners start their parts together (same start, same duration).
+One tick (each second, after C v1's perception, music and memory steps):
+  TRANSITION  B starts accepting a change: the conductor broadcasts it, every agent removes
+              its share of the intensity layer on the same beat, the composition stays.
+  HOLD        `settle` s after a change nobody proposes.
+  PROPOSE     every agent free to lead (not moving, not resting after its own move) picks a
+              goal (RETURN with one lead while the others join; MOTION: BUILD, RELEASE or
+              RESOLVE from the music, else DEVELOP or CONTRAST; COLOUR, FORM: DEVELOP or
+              CONTRAST) and builds candidates in its own controls. Any unintended decoded
+              shift gets a complement: the smallest change in one partner's controls that
+              cancels it, both partners only if no single one can. The critic judges each
+              candidate on the joint predicted state, so C v1's hard rules cover everything
+              on screen.
+  NEGOTIATE   the lead sends its best valid candidate as requests. A partner declines if busy
+              with its own move, if the complement would leave its range, or if it would undo
+              most of its own recent move; on a decline the lead tries its next candidate, up
+              to max_tries.
+  CONDUCTOR   awards one fully accepted proposal per tick (highest bid: waiting time plus
+              RETURN or music urgency) and defers the rest. It never designs a plan.
+  EXECUTE     lead and partners start their parts together, same start and duration.
 
-ABLATION "no negotiation" (negotiation=False): no complements; each agent may only cause a small
-PRIVATE emotion shift (private_budget, its own controls' decoded effect) - three small C-singles.
-C-MULTI v1.1 (intensity_layer=True; follow-up, developed on TRAINING songs only). In v1 MOTION had ONE
-plan slot for two jobs: teammate (its own creative moves, complements for others, the rest after its
-moves) and intensity specialist (BUILD / RELEASE / RESOLVE), so the music often found it busy. v1.1
-separates them as C-4.1 separated the two layers: the agents' negotiated plans are the CREATIVE layer
-(emotion-neutral); ONE shared INTENSITY layer holds the temporary music-driven arousal, managed by
-MOTION with C v1's rules (the music's goal; C v1's pure-arousal moves over all controls; a running
-intensity move is kept unless the music asks for the other direction and that plan is clearly
-better). The two layers ADD; the critic judges the sum (one shared budget, the same hard rules), so
-nothing the team agreed is interrupted. TRANSITION keeps the composition and brings the intensity
-layer to 0, as before.
+Ablation "no negotiation" (negotiation=False): no complements; each agent may cause only a
+small private emotion shift (private_budget), i.e. three small C-singles.
+
+v1.1 (intensity_layer=True, training songs only): in v1 MOTION had one plan slot for two jobs,
+teammate and intensity specialist, so the music often found it busy. As C-4.1 split the
+layers, v1.1 keeps the negotiated plans as the emotion-neutral creative layer and adds one
+shared intensity layer, run by MOTION with C v1's rules (a running intensity move is kept
+unless the music asks for the other direction and that plan is clearly better). The layers
+add and the critic judges the sum under the same hard rules, so nothing the team agreed is
+interrupted. TRANSITION keeps the composition and zeroes the intensity layer.
 """
 
 from dataclasses import dataclass, fields, replace
@@ -115,8 +113,8 @@ class TeamConfig(AgentConfig):
     max_tries: int = 6                 # candidates a lead may put up for negotiation per tick
     undo_share: float = 0.5            # a partner declines if a complement would undo more of its last move
     intensity_layer: bool = False      # v1.1: BUILD / RELEASE / RESOLVE on a separate shared layer
-    composition_range: bool = False    # v1.2 (F64): the composition must fit the range BY ITSELF too, so
-                                       # the intensity layer can always be removed (RESOLVE)
+    composition_range: bool = False    # v1.2 (F64): the composition must fit the range by itself too,
+                                       # so the intensity layer stays removable (RESOLVE)
 
 
 class TeamPlan:
@@ -143,7 +141,7 @@ class JointPlan:
     duration: float
     begin: tuple                       # all offsets now
     end: tuple                         # all offsets once every part has finished
-    parts: tuple                       # ((agent, Plan), ...) for ALL agents
+    parts: tuple                       # ((agent, Plan), ...) for all agents
     lead: str = ""
     partners: tuple = ()
 
@@ -160,9 +158,9 @@ class JointPlan:
 
 
 class LayerPlan:
-    """v1.1: an intensity-layer proposal as the critic and the world model see it. goal / begin / end are
-    the LAYER's own (what the move is: its size, its effort, RESOLVE's target); offsets_at is what will
-    be on screen (the creative plans as they are + this layer), so every hard rule judges the sum."""
+    """v1.1: an intensity-layer proposal as critic and world model see it. goal, begin and end are
+    the layer's own (size, effort, RESOLVE's target); offsets_at is what will be on screen, the
+    creative plans plus this layer, so every hard rule judges the sum."""
 
     def __init__(self, plan: Plan, creative: tuple):
         self.plan, self.creative = plan, creative
@@ -180,7 +178,7 @@ class _Agent:
         self.plan = Plan("HOLD", "none", 0.0, 0.0)
         self.led = False               # the current plan is its own move (it then rests `dwell` s)
         self.last_move = None          # its own last creative change (5 controls)
-        self.last_dir = None           # ... and its direction name (CONTRAST keeps it)
+        self.last_dir = None           # its direction name, kept for CONTRAST
         self.last_goal = None          # DEVELOP / CONTRAST alternation
         self.last_lead = -1e9          # when it last led a move
 
@@ -208,13 +206,11 @@ class TeamController(CreativeAgentController):
         self.return_todo = set()       # agents whose share still differs from the remembered motif
         self.awards = []               # every awarded joint move: time, goal, lead, partners, change
 
-    # ---- one tick -----------------------------------------------------------------------------
     def _slow_tick(self, now: float, v: float, a: float, current) -> None:
         cfg, pc = self.config, self.config.planner
         self.beat = self._beats.estimate(now)
         self.beat_log.append(self.beat)
 
-        # OBSERVE (as C v1)
         waiting = self._commit_v.release_at is not None or self._commit_a.release_at is not None
         changing = waiting or self.last_change > self.prev_tick
         self.prev_tick = now
@@ -235,7 +231,7 @@ class TeamController(CreativeAgentController):
             diff = (motif - neutral_part(total, beta)) if far else np.zeros(len(CONTROLS))
             self.return_todo = {n for n in AGENTS if np.abs(diff[IDX[n]]).max() > 1e-6}
 
-        # TRANSITION: broadcast, everyone on the same beat (the conductor's only "order")
+        # transition is broadcast, everyone on the same beat: the conductor's only order
         layer = cfg.intensity_layer and cfg.negotiation
         if changing:
             if not any(ag.plan.goal == "TRANSITION" and ag.moving(now) for ag in self.team.values()):
@@ -261,7 +257,7 @@ class TeamController(CreativeAgentController):
                 ag.plan.goal == "TRANSITION" and ag.moving(now) for ag in self.team.values()):
             return                                            # HOLD
 
-        # PREDICT "no plan" and "everyone just continues" (the critic compares with them)
+        # critic references: no plan, and everyone continuing
         current_team = JointPlan("HOLD", "none", now, 0.0, tuple(total), tuple(self.plan.offsets_at(now + 1e6)),
                                  tuple(self.plan.parts.items()))
         baseline = self._world.predict(now, current, shown, music)
@@ -270,7 +266,7 @@ class TeamController(CreativeAgentController):
             cfg.use_memory and self.memory.current is not None) else ()
         starts = [now] + ([next_beat] if next_beat is not None else [])
         
-        # INTENSITY (v1.1): the music is answered on its own layer, whatever the agents are doing
+        # v1.1: the music is answered on its own layer, whatever the agents are doing
         if layer and self._intensity_step(now, trend, current, shown, music, hold, baseline, starts,
                                           Context(now=now, accepted=(v, a), next_beat=next_beat,
                                                   idle={d: now - t for d, t in self.last_used.items()},
@@ -279,10 +275,9 @@ class TeamController(CreativeAgentController):
                                      tuple(self.plan.parts.items()))
             hold = self._world.predict(now, current, shown, music, current_team)
 
-        # PROPOSE + NEGOTIATE
         proposals = []
-        # RETURN: with negotiation ONE lead returns the whole composition, the others join (they wait
-        # for it); without negotiation every agent returns its own share on its own
+        # RETURN: with negotiation one lead returns the whole composition while the others wait to
+        # join; without it every agent returns its own share
         return_lead = self._return_lead(total) if (self.return_todo and cfg.negotiation) else None
         for name, ag in self.team.items():
             if not ag.free_to_lead(now, pc.dwell):
@@ -310,7 +305,7 @@ class TeamController(CreativeAgentController):
                     self.messages.append((now, name, "conductor", "NO AGREEMENT",
                                           f"{goal}: {min(len(judged), cfg.max_tries)} candidates declined"))
 
-        # CONDUCTOR: award one proposal per tick, defer the others
+        # conductor: one award per tick, the rest deferred
         if not proposals:
             return
         proposals.sort(key=lambda p: (-round(p[0], 9), AGENTS.index(p[1])))
@@ -323,7 +318,6 @@ class TeamController(CreativeAgentController):
         self._log(now, cand.goal, "award", cand.describe(), score, len(proposals), 0)
 
         
-    # ---- goals, candidates, negotiation ---------------------------------------------------------
     def _intensity(self, total) -> np.ndarray:
         """The emotion the offsets show (decoded). With negotiation every creative move is neutral, so
         this is the intensity layer; without it (ablation) MOTION only counts its own controls."""
@@ -355,7 +349,7 @@ class TeamController(CreativeAgentController):
         """Joint candidates: the lead's own change + (if needed) a partner complement."""
         cfg, pc, ag = self.config, self.config.planner, self.team[name]
         own_now = part_of(name, total)
-        if cfg.intensity_layer and cfg.negotiation:          # v1.1: range with the intensity layer's END
+        if cfg.intensity_layer and cfg.negotiation:          # v1.1: range with the intensity layer's end
             own_now = part_of(name, total - self.iplan.offsets_at(now) + np.asarray(self.iplan.end))
         if cfg.composition_range:                             # v1.2: the composition alone, without the layer
             own_comp = part_of(name, total - self.iplan.offsets_at(now))
@@ -364,7 +358,7 @@ class TeamController(CreativeAgentController):
             change = np.asarray(self.pending_motif) + intensity_part(total, pc.intensity_beta) - total
             if cfg.negotiation:                               # the whole composition, together
                 changes = {n: part_of(n, change) for n in AGENTS if n in self.return_todo}
-            else:                                             # ABLATION: only its own share, if it fits
+            else:                                             # ablation: only its own share, if it fits
                 own = self._fit_private(name, own_now, part_of(name, change))
                 if own is None:
                     return
@@ -394,7 +388,7 @@ class TeamController(CreativeAgentController):
             if cfg.composition_range and np.abs(own_comp + own).max() > pc.max_offset + 1e-9:
                 continue                                      # v1.2: the layer must stay removable
             unintended = DECODER @ own - intended
-            if not cfg.negotiation:                           # ABLATION: private budget, no partners
+            if not cfg.negotiation:                           # ablation: private budget, no partners
                 own = self._fit_private(name, own_now, own)
                 if own is None:
                     continue
@@ -408,9 +402,9 @@ class TeamController(CreativeAgentController):
                     yield from self._joint(name, goal, dname, now, total, starts, changes)
 
     def _fit_private(self, name, own_now, own):
-        """ABLATION: shrink the move until the agent's own controls show at most private_budget of
-        decoded emotion (MOTION: of VALENCE only - its arousal is the intensity it is there for, limited
-        by the shared budget like everyone's)."""
+        """Ablation: shrink the move until the agent's own controls show at most private_budget of
+        decoded emotion. For MOTION only valence counts: its arousal is the intensity it exists for,
+        limited by the shared budget like everyone's."""
         for scale in (1.0, 0.5, 0.25, 0.125):
             shift = DECODER @ (own_now + scale * own)
             shown = abs(float(shift[0])) if name == "MOTION" else float(np.linalg.norm(shift))
@@ -439,7 +433,7 @@ class TeamController(CreativeAgentController):
                             lead, tuple(n for n in changes if n != lead))
 
     def _negotiate(self, now, cand) -> bool:
-        """REQUEST each partner; True if all ACCEPT (each answers from its own state)."""
+        """Request each partner; True if all accept, each answering from its own state."""
         ok = True
         new = dict(cand.parts)
         for p in cand.partners:
@@ -503,7 +497,7 @@ class TeamController(CreativeAgentController):
             parts["INTENSITY"] = self.iplan
         self.plan = TeamPlan(parts)
 
-    # ---- v1.1: the shared intensity layer ------------------------------------------------------
+    # v1.1: the shared intensity layer
     def _intensity_step(self, now, trend, current, shown, music, hold, baseline, starts, ctx) -> bool:
         """BUILD / RELEASE / RESOLVE with C v1's rules, on the intensity layer only. True if adopted."""
         pc, ip = self.config.planner, self.iplan
@@ -520,7 +514,7 @@ class TeamController(CreativeAgentController):
         running = now < end
         resting = not running and now < end + pc.dwell and ip.goal not in ("HOLD", "TRANSITION")
         action = "adopt"
-        if running or resting:                        # COMMITMENT, as C v1
+        if running or resting:                        # commitment as in C v1
             if goal not in ("BUILD", "RELEASE") or goal == ip.goal:
                 return False
             action = "switch: music asks, clearly better"
@@ -531,7 +525,7 @@ class TeamController(CreativeAgentController):
         for p in pool:
             cand = LayerPlan(p, creative)
             if np.abs(cand.total_end).max() > pc.max_offset + 1e-9:
-                rejected += 1                         # the SUM must stay in range
+                rejected += 1                         # the sum must stay in range
                 continue
             pred = self._world.predict(now, current, shown, music, cand)
             verdict = self._critic.judge(cand, pred, hold, baseline, ctx)
@@ -562,7 +556,7 @@ class TeamController(CreativeAgentController):
 C_MULTI = TeamConfig(**{f.name: getattr(C_MEMORY, f.name) for f in fields(C_MEMORY)})
 C_MULTI_NO_NEGOTIATION = replace(C_MULTI, negotiation=False)
 C_MULTI_V11 = replace(C_MULTI, intensity_layer=True)
-# v1.2 (F64): + the composition stays in range by itself (with a larger intensity layer the specialists
-# could fill the room left by a RELEASE, and the layer could then not be removed)
+# v1.2 (F64): the composition must also fit the range alone; with a larger intensity layer the
+# specialists could fill the room a RELEASE left, and the layer could no longer be removed
 C_MULTI_V12 = replace(C_MULTI_V11, composition_range=True)
 TeamConfig.controller = TeamController

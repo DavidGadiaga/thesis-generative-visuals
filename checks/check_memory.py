@@ -3,7 +3,7 @@
     python -m checks.check_memory        # ~20 s
 
 1. MOTIF = the look on screen the longest. Two made-up sections: one with a dominant look, one with
-   four looks of equal length (a WEAK motif: it still picks one; its share is the diagnostic that
+   four looks of equal length (a weak motif: it still picks one; its share is the diagnostic that
    "motif confidence" would use later, see conditionC_design.md).
 2. SECTIONS. A scripted performance Q1 20 s -> Q3 spike 5 s -> Q1 15 s -> Q3 20 s -> Q1: which
    sections are stored, and which motif a returning emotion gets. The 5-s spike (a false alarm) is

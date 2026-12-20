@@ -12,7 +12,7 @@ Same controllers, same smoother and same simulated Part I (2 Hz, noise sd 0.1) a
 What is new: the MUSIC is real (loudness and onsets from the MIDI) and the emotion follows the
 real EMOPIA labels (quadrant -> (+-0.5, +-0.5), our encoding, see F40).
 
-The IDEAL target now includes the real music: ideal(t) = A's mapping of the TRUE emotion and the
+The ideal target now includes the real music: ideal(t) = A's mapping of the true emotion and the
 music at t. So a control that moves with the music is not penalised; only errors are.
 
 1. STEADY: every clean clip alone (1,019, label constant). From 5 s on (warm-up excluded):
@@ -25,10 +25,10 @@ music at t. So a control that moves with the music is not penalised; only errors
      cross_song  clips of different songs, 10 per ordered quadrant pair (120, constructed, seed 0)
    On the channel whose emotion changes (palette if valence changes, speed if arousal changes):
      t50      time after the boundary to reach 50% of the change (progress measured against the
-              ideal with the SAME real music, so only the emotion part counts)
+              ideal with the same real music, so only the emotion part counts)
      follow5  share of transitions reaching 50% within 5 s
      IAE10    mean |sent - ideal| in the 10 s after the boundary (lower = followed sooner and closer)
-   Note: the label jumps instantly while real music changes gradually (F40); the instant step is the
+   The label jumps instantly while real music changes gradually (F40); the instant step is the
    only ground truth we have, and it is the same target for every condition.
 
 Seeds never used before: 2000+ for the steady clips, 3000+ for the transitions.
@@ -61,7 +61,7 @@ BOOT = 10_000
 
 def cross_song_pairs(per_pair=10, seed=0):
     """Constructed transitions: for each ordered quadrant pair (12), `per_pair` random clean clip
-    pairs from DIFFERENT songs. Seeded, so the set is fixed."""
+    pairs from different songs. Seeded, so the set is fixed."""
     clips = [c for c in load_clips().values() if not c.conflict]
     by_q = {q: sorted((c for c in clips if c.quadrant == q), key=lambda c: c.id) for q in "1234"}
     rng = random.Random(seed)
@@ -170,7 +170,7 @@ def _init_worker(factors, level):
 
 
 def run_one(job):
-    """One playlist, all conditions on the SAME frames (same music, same noise)."""
+    """One playlist, all conditions on the same frames (same music, same noise)."""
     kind, playlist, seed = job
     src = EmopiaSource(playlist, seed=seed, level=_LEVEL)
     frames, truth, ideals = frames_of(src)
