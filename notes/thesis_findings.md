@@ -1808,3 +1808,23 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
   MiniRocket below them; opening below R2 0.30 for every candidate; on F67, R2 a few hundredths lower than
   on the controller rows of the cross-validation, more for jerk and evolution.
 - Fixed during F68: engine v2, the nine measures, the dataset, the folds.
+- Addendum (20 Dec, 21:20 UTC), written while neural/tune.py was running and before any tuned result
+  of the competing candidates was read: default or tuned settings, per candidate.
+  - Read at this point: the full default cross-validation (all nine candidates, per-row analysis:
+    cneural_log.md) and the tuned MLP only (mean R2 0.580 against 0.590 with default settings, lower in
+    every fold). Nothing of the tuned TemporalCNN, GRU, LSTM, Transformer, SSM or LightGBM.
+  - Why: the tuned MLP is worse than the default one. The search trains on half the fit windows for at
+    most 60 epochs and prunes slow starters, so it can favour settings that learn fast but overfit with
+    full training; and it selects on about 14 stop rows. The tuned result is therefore not automatically
+    the better one, and choosing between default and tuned by looking at the test rows would break the
+    rule above.
+  - Rule: for every tuned candidate, the settings used in the choice rule are those with the lower stop
+    error after full training: mean squared error on the normalised qualities of the stop rows, mean
+    over the 5 folds and the seeds. Networks: the saved fold models of both runs (cv and cv_tuned)
+    predict the stop rows of their fold (neural.cv.fold_data, deterministic). LightGBM: both settings
+    refitted with seed 0 on each fold (deterministic, about a minute) to read the stop error. A tie keeps
+    the default settings. MiniRocket and the linear window have no tuning and enter as they are.
+  - Known bias: the tuned settings were selected on these same stop rows, which favours them slightly.
+    Accepted, because the only alternative would be the test rows.
+  - Then the choice rule above is applied unchanged to the out-of-fold test predictions of the chosen
+    settings. The default and the tuned results are both reported for every candidate.
