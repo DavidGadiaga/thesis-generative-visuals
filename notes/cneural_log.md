@@ -287,3 +287,65 @@ a pre-registered evaluation.
   cannot see is the earlier history and the state it left in the particle field. A meaningful ceiling:
   render sequences that share the same last 5 s of controls after different earlier histories, and measure
   how much the qualities still differ. Optional.
+- Cross-validation of the six networks (20 Dec, cv.py, 5 folds of 23 rows x 3 seeds = 90 trainings, default
+  settings, 184 min on the GPU; R2 on the out-of-fold rows, mean over seeds; +-fold and +-seed are spreads of
+  the mean R2):
+                    bright  density  warmth  folds  opening  depth  motion  jerk   evolution   mean   +-fold  +-seed  best epochs
+    TemporalCNN      0.901   0.759   0.965  0.562   0.091  0.404  0.732  0.453    0.678    0.616   0.012   0.002    36-65
+    SSM              0.904   0.765   0.967  0.568   0.078  0.407  0.722  0.424    0.711    0.616   0.012   0.001    17-36
+    Transformer      0.901   0.761   0.967  0.562   0.083  0.399  0.736  0.424    0.697    0.614   0.010   0.001    15-42
+    MLP              0.900   0.760   0.963  0.562   0.087  0.408  0.735  0.200    0.693    0.590   0.011   0.002    13-94
+    GRU              0.899   0.761   0.963  0.558   0.098  0.407  0.693  0.081    0.669    0.570   0.010   0.003    17-28
+    LSTM             0.896   0.760   0.958  0.558   0.092  0.408  0.650  0.056    0.606    0.554   0.009   0.002     9-23
+    linear window    0.849   0.722   0.915  0.486   0.092  0.382  0.512  0.086    0.324    0.485   0.011
+  1. The first split is confirmed: same order, same gaps. Three networks tie at the top (TemporalCNN and SSM
+     0.616, Transformer 0.614); the differences are 1-2 thousandths, the size of the seed spread and far below
+     the 0.02 margin of F68.
+  2. Inside the tie each has its own strength: the TemporalCNN on jerk (0.45 against 0.42), the SSM on
+     evolution (0.71 against 0.68-0.70), consistent with its slow lags.
+  3. The fold spread (about 0.01) is shared: fold 2 is the hardest for every network (0.59 for the top three,
+     0.57 for the MLP) and fold 4 the easiest. The paired per-row comparison of analysis.py is therefore the
+     fair test, not the overlap of the fold spreads.
+  4. Brightness, density, warmth, folds, opening and depth agree within 0.01 across all six networks: the
+     architectures separate only on the movement qualities, mostly jerk.
+  5. GRU and LSTM again stop early (best epochs 9-28) and stay last on jerk (0.06-0.08, below the linear
+     window): the tuning will say whether they are poorly tuned or unable.
+  6. Opening stays at 0.08-0.10 for every model, linear included; depth at about 0.40, just above the 0.30
+     threshold of F68.
+- Non-deep baselines on the same 5 folds (20 Dec, classic.py, default settings, seed 0; R2 as above):
+                    bright  density  warmth  folds  opening  depth  motion  jerk   evolution   mean   folds 0-4
+    LightGBM         0.911   0.770   0.980  0.568   0.102  0.420  0.763  0.495    0.673    0.631   0.636 0.628 0.612 0.635 0.646
+    MiniRocket       0.860   0.731   0.943  0.532   0.068  0.392  0.645  0.075    0.536    0.531   0.528 0.528 0.515 0.539 0.546
+  LightGBM trains in about 1 min for all five folds (the six networks x 3 seeds took 184 min); MiniRocket about
+  3 min per fold, ridge alpha 10^4.5 in every fold (inside the grid). On Windows with the Microsoft Store
+  Python, numba could not write its cache (path of 261 characters, over the 260 limit): fixed by setting
+  NUMBA_CACHE_DIR to a short folder, no change to the code.
+- Per-row comparison (analysis.py, 115 rows, error = MSE over the variance of each quality, mean over the 9
+  qualities and the seeds; 95% bootstrap interval over rows; Wilcoxon signed-rank):
+    LightGBM against   difference   95% interval     Wilcoxon p   rows better
+    SSM                   0.014     [0.009, 0.018]    1.4e-07        69%
+    TemporalCNN           0.014     [0.010, 0.018]    3.6e-10        75%
+    Transformer           0.015     [0.010, 0.020]    5.5e-07        66%
+    MLP                   0.039     [0.030, 0.049]    2.4e-13        80%
+    MiniRocket            0.093     [0.075, 0.112]    1.7e-19        95%
+    linear window         0.139     [0.119, 0.159]    1.3e-20       100%
+  Among the networks, SSM against TemporalCNN: 0.000 [-0.002, 0.003], p 0.36; against the Transformer 0.001
+  [-0.001, 0.004], p 0.053.
+  Error per row by kind:          A      B v1    C v1   C-multi v1   random
+    LightGBM                    0.285   0.285   0.272     0.299      0.458
+    SSM                         0.287   0.282   0.274     0.297      0.490
+    TemporalCNN                 0.289   0.287   0.276     0.302      0.486
+    MLP                         0.288   0.286   0.275     0.303      0.544
+    linear window               0.335   0.332   0.341     0.356      0.704
+  1. With default settings, LightGBM on 70 multi-scale summaries is the best model: ahead of every network
+     in every fold, better or equal on 8 qualities of 9 (largest gains on jerk 0.49 and motion 0.76), behind
+     only on evolution (0.67 against 0.71 for the SSM, whose slow lags fit that quality).
+  2. The whole gain is on the random rows (abrupt hold-and-jump sequences). On the controllers' rows, the
+     realistic ones, LightGBM and the networks (even the MLP) are equal within 0.01; only the linear window
+     is clearly worse there.
+  3. MiniRocket, the reference method of TSER benchmarks, is below every network and almost blind to jerk
+     (0.08): its features count how often a pattern occurs in the window (proportion of positive values),
+     not when, so a change now and one 4 s ago look alike.
+  4. Provisional reading of F68 (the rule applies after the tuning): LightGBM best; SSM and TemporalCNN
+     non-inferior (upper limits 0.018 < 0.02), the Transformer at the limit (0.020); the choice among them
+     would then go to the fastest in C. Tuning of all candidates, LightGBM included, launched on 20 Dec.

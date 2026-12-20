@@ -123,10 +123,12 @@ crescents, spirals, vortices) rather than settle into one.
   5 s of controls it predicts nine qualities measured on the rendered frames (brightness, density,
   warmth, folds, opening, depth, motion, jerk, evolution). The dataset is one night of renders (115
   rows, about 3.5 hours: random sequences for coverage, the controllers' own playlists for realism).
-  Six architectures, each a different hypothesis on how the artwork works, are compared; a first
-  split already shows the gain over a linear model where history and thresholds matter (R² for jerk
-  0.07 → 0.48, evolution 0.28 → 0.69, mean 0.48 → 0.62), while opening and depth stay out of reach of
-  any network. The 5-fold cross-validation is running.
+  Six architectures, each a different hypothesis on how the artwork works, are compared in a 5-fold,
+  3-seed cross-validation: the gain over a linear model is where history and thresholds matter (R² for
+  jerk 0.09 → 0.45, evolution 0.32 → 0.68, mean 0.49 → 0.62), three networks (temporal CNN, state
+  space model, Transformer) tie at the top, and opening stays out of reach of every model. A
+  gradient-boosted tree model on 70 multi-scale summaries of the window edges them out (0.63), with the
+  whole gain on the random rows: on the controllers' rows all the good models are equal.
 
 | Before: cook rate 30 and a broken colour cache | After: the final engine |
 |---|---|
@@ -218,7 +220,7 @@ python -m neural.cv --summary                 # R² per quality, spread over fol
 - [x] Blind comparisons of the controllers on music: one after the other, then side by side
 - [x] Artistic analysis closed: [results, in Italian](docs/analisi_artistica_design2.pdf)
 - [x] C-neural: nine perceptual qualities, checked by eye; a night of renders (115 rows) measured
-- [x] C-neural: six networks and a first comparison; cross-validation in progress
+- [x] C-neural: six networks compared in a 5-fold, 3-seed cross-validation
 - [ ] C-neural: tuning, uncertainty (ensembles), interpretation, then integration into C
 - [ ] Real emotion estimator and a study with viewers
 
