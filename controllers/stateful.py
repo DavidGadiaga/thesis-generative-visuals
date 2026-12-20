@@ -60,7 +60,9 @@ def _mean(values):
 
 
 def _fit(points):
-    """Least-squares line through (t, x) points -> (slope per s, residual spread)."""
+    """Least-squares line through (t, x) points: (slope per s, residual spread).
+    (0, 0) with fewer than 3 points or no spread in time.
+    """
     n = len(points)
     if n < 3:
         return 0.0, 0.0
@@ -96,6 +98,23 @@ class _Dimension:
         self.info = {}
 
     def update(self, t: float, x: float) -> float:
+        """Feed one reading and return the value B believes in.
+
+        HOLD keeps `state` fixed. A reading farther than the threshold (max of min_threshold and
+        noise_k times the learned noise) starts a pending deviation; it becomes a change after
+        `confirm` s with the same sign, or at once if the history fits a smooth ramp in that
+        direction (a build-up rather than a jump). TRACK then follows the windowed level until the
+        trend stays below exit_factor x threshold for quiet_exit s (hysteresis), and HOLD resumes at
+        the mean of the last settle_window s. Noise is learned only after calm_before_learning s
+        without deviations, so real changes never inflate it.
+
+        Args:
+            t: time in s; frames may be irregular, every duration uses the real dt.
+            x: raw reading of this dimension, e.g. estimated valence in [-1, 1].
+
+        Returns:
+            The believed value: unchanged in HOLD, the level in TRACK. Diagnostics go to self.info.
+        """
         c = self.cfg
         dt = 0.0 if self.last_t is None else max(t - self.last_t, 0.0)
         self.last_t = t

@@ -92,6 +92,9 @@ def get_data(W: int) -> dict:
 
 
 def main() -> None:
+    """Print rows per kind, the v1 split, the cross-validation folds and the window shapes for
+    W = 20, 50 and 100.
+    """
     rows, names = load_rows()
     train, val = split_rows(rows)
     assert not {r["id"] for r in train} & {r["id"] for r in val}, "a row is in both sets"

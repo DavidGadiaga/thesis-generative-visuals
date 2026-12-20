@@ -80,8 +80,24 @@ class PlannerConfig:
 
 def choose_goal(cfg: PlannerConfig, now, changing, last_change, trend, last_move_goal,
                 intensity: float = 0.0, returning: bool = False) -> str:
-    """intensity = decoded size of the current intensity layer (only used when cfg.layered).
-    returning = the emotion came back and memory holds its motif (C-5): RETURN first."""
+    """Goal of this slow tick, by fixed priority.
+
+    TRANSITION while a change starts or waits for its beat, HOLD for `settle` s after it, RETURN
+    when a remembered motif is armed, BUILD or RELEASE when the loudness trend passes
+    +-trend_threshold, RESOLVE (layered agent only) while intensity is left with no trend,
+    otherwise DEVELOP and CONTRAST alternating.
+
+    Args:
+        changing: a change started since the last tick or waits for its beat.
+        last_change: start time of the last accepted change, s.
+        trend: loudness slope per s over trend_window.
+        last_move_goal: goal of the last creative move, for the alternation.
+        intensity: decoded size of the intensity layer; used only when cfg.layered.
+        returning: memory holds the motif of a returning emotion (C-5).
+
+    Returns:
+        The goal name.
+    """
     if changing:
         return "TRANSITION"
     if now - last_change < cfg.settle:
@@ -133,9 +149,29 @@ def intensity_size(offsets) -> float:
 
 
 def candidates(cfg: PlannerConfig, goal, now, offsets, starts, last_move, motif=None):
-    """All plans proposed for `goal`. offsets = current offsets (array of 5); starts = possible
-    start times (now, and the next trusted beat if soon); last_move = (direction, change) or None;
-    motif = the remembered composition for RETURN (C-5)."""
+    """All plans proposed for `goal`, each repeated for every allowed start time.
+
+    Every plan moves the offsets from their current value to an end point; ends beyond max_offset
+    on any control are dropped.
+        TRANSITION  keep only the neutral layer, in transition_time s
+        HOLD        keep the offsets, start now
+        BUILD       plus each build_step along the intensity direction
+        RETURN      neutral layer to the motif, intensity kept, slowed to return_rate
+        RESOLVE     intensity layer to 0, neutral layer kept
+        RELEASE     layered: minus each build_step; C-4: remove half or all of the offsets
+        CONTRAST    undo (x1) or mirror (x2) the last creative move
+        DEVELOP     every neutral direction, both signs, every amplitude; also the CONTRAST
+                    fallback when there is no move to contrast
+
+    Args:
+        offsets: current offsets of the five controls.
+        starts: allowed start times: now, plus the next trusted beat if it comes soon.
+        last_move: (direction, change vector) of the last creative move, or None.
+        motif: remembered neutral composition for RETURN (C-5).
+
+    Returns:
+        List of Plan, possibly empty.
+    """
     o = np.asarray(offsets, dtype=float)
     beta = cfg.intensity_beta
     w = intensity_direction(beta)

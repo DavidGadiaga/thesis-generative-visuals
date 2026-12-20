@@ -116,7 +116,13 @@ def tune_fold(name: str, f: int, d: dict, device: str) -> dict:
 
 
 def run(name: str, folds: list, names: list, device: str) -> None:
-    """Search in every fold, then the final models of every fold with the best settings, saved as in cv."""
+    """Tune one candidate in every fold, then train its final models with the chosen settings.
+
+    The searches run first in all K folds (resumable through the Optuna storage). Then, for each
+    seed (only seed 0 for LightGBM), the final model of every fold is trained on the full fit
+    windows, scored on the fold's test rows and saved to cv_tuned in the neural.cv format, with
+    the chosen settings. Seeds already saved are skipped.
+    """
     seeds = (0,) if name == "LightGBM" else SEEDS
     if all((CV_TUNED / f"{name}_seed{s}.json").exists() for s in seeds):
         print(f"{name}: already done")

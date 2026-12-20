@@ -30,6 +30,14 @@ from sources import ScenarioSource, SCENARIOS
 
 
 def main() -> None:
+    """Play one scripted scenario live through a controller at --fps, in wall-clock time.
+
+    Each frame reads the source at the real elapsed time, lets the controller act, smooths
+    (unless --no-smooth), sends over OSC (unless --dry) and logs the sent and the raw controller
+    output to runs/<date>_<scenario>_<controller>.csv. The frame clock is absolute
+    (start + i * dt), so slow frames do not accumulate drift. Ctrl+C stops; the end sends the
+    neutral state.
+    """
     p = argparse.ArgumentParser()
     p.add_argument("scenario", choices=list(SCENARIOS))
     p.add_argument("--controller", default="A", choices=list(CONTROLLERS))

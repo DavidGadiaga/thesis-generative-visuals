@@ -59,8 +59,23 @@ class WorldModel:
         self._mapping = ReactiveController()
 
     def predict(self, now: float, current: VisualAction, emotion, music, plan=None) -> Prediction:
-        """emotion = shown (v, a); music = (mean loudness, mean onset); current = the
-        smoother's state; plan None keeps the offsets at 0."""
+        """Simulate the next `horizon` s at `step` resolution.
+
+        At each step the target is A's mapping of the shown emotion and the mean music plus the
+        plan's offsets, clipped to [0, 1]; the visual state follows it with the smoother's
+        exponential glide per control, or jumps there in the naive ablation. Emotion and music are
+        held constant over the horizon.
+
+        Args:
+            now: decision time, s.
+            current: what is on screen now, the smoother's state.
+            emotion: shown (valence, arousal).
+            music: (mean loudness, mean onset envelope) of the last second.
+            plan: candidate plan; None keeps the offsets at 0.
+
+        Returns:
+            Prediction: times (n,), controls (n, 5) in CONTROLS order, decoded emotion (n, 2).
+        """
         v, a = emotion
         loudness, onset = music
         base = self._mapping.act(PerformanceFrame(t=now, valence=v, arousal=a, loudness=loudness,

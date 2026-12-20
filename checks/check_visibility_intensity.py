@@ -62,6 +62,9 @@ def f64_verdict(rows: list) -> None:
 
 
 def main() -> None:
+    """Same runner as check_visibility.main for the F64 moves: live blocks or --summary, answers
+    written to runs/ after every trial, scored with the F64 rule per beta.
+    """
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--block", type=int, choices=(1, 2, 3, 4), help="run only this block")
     p.add_argument("--summary", nargs="+", metavar="CSV", help="only print the summary of these runs")
@@ -100,9 +103,9 @@ def main() -> None:
                           f"{'b%d' % args.block if args.block else 'all'}.csv")
     out.parent.mkdir(exist_ok=True)
     print(__doc__.split("\n\n")[0])
-    print(f"\nProve: {total} in {len(chosen)} blocchi. Risposte salvate in {out} (non aprirlo prima della fine).")
+    print(f"\nTrials: {total} in {len(chosen)} blocks. Answers saved to {out} (do not open it before the end).")
     if auto is None:
-        input("TouchDesigner a schermo intero, poi premi Invio per iniziare... ")
+        input("TouchDesigner full screen, then press Enter to start... ")
 
     rows, n = [], 0
     try:
@@ -112,12 +115,12 @@ def main() -> None:
                 block = blocks[b - 1]
                 look = V.base_look(*V.QUADRANTS[block[0]["base"]])
                 follow = V.follow_time(look.deformation)
-                print(f"\n=== Blocco {b}: nuovo aspetto di partenza, lascialo assestare ===")
+                print(f"\n=== Block {b}: new starting look, let it settle ===")
                 player.hold(look, max(20.0, 4 * follow))        # long settle after the change of base
                 for i, trial in enumerate(block, 1):
                     n += 1
                     row = V.run_trial(player, trial, items, look, max(8.0, 2.5 * follow),
-                                      f"Prova {n}/{total}", auto)
+                                      f"Trial {n}/{total}", auto)
                     row.update(seed=SEED, block=b, trial_in_block=i)
                     if writer is None:
                         writer = csv.DictWriter(f, fieldnames=list(row))
@@ -126,14 +129,14 @@ def main() -> None:
                     f.flush()                                    # nothing lost if stopped
                     rows.append(row)
                 if b != chosen[-1] and auto is None:
-                    input("\nFine blocco. Pausa: premi Invio per continuare (Ctrl+C per fermarti)... ")
+                    input("\nEnd of block. Pause: press Enter to continue (Ctrl+C to stop)... ")
     except KeyboardInterrupt:
-        print("\nTest interrotto: le prove finite sono salvate.")
+        print("\nTest stopped: finished trials are saved.")
     finally:
         player.move(player.smoother.state, VisualAction(), 1.0)  # back to neutral (all 0.5)
     V.summarize(rows)
     f64_verdict(rows)
-    print(f"\nRisultati: {out}\nRiepilogo di piu' sessioni:  "
+    print(f"\nResults: {out}\nSummary of several sessions:  "
           f"python -m checks.check_visibility_intensity --summary runs/visibility_intensity_*.csv")
 
 

@@ -35,6 +35,9 @@ WIN = {"motion": 3.0, "jerk": 3.0, "evolution": 8.0}
 
 
 def measure() -> None:
+    """Measure the four versions of every F67 grid video with a Meter each and cache the rows
+    plus one thumbnail per second to CACHE.
+    """
     data = {}
     for video in sorted(GRIDS.glob("g*.mp4")):
         gid = video.stem
@@ -63,6 +66,13 @@ def label(img: Image.Image, text: str) -> Image.Image:
 
 
 def strips() -> None:
+    """Build the eye-check strips from the cache.
+
+    Still qualities: six thumbnails at the 2nd, 20th, 40th, 60th, 80th and 98th percentile of the
+    quality, value under each. Time qualities: the windows at the 3rd and 97th percentile of the
+    window value (from 5 s on, when every quality is defined), saved to time_windows.json for
+    clips().
+    """
     data = pickle.load(open(CACHE, "rb"))
     OUT.mkdir(parents=True, exist_ok=True)
     for qname in STATIC:

@@ -27,6 +27,9 @@ QUADRANT_NAME = {"1": "Q1 happy/excited", "2": "Q2 tense/angry",
 
 
 def main():
+    """Build the chosen playlist (--kind and --index, or --clips), draw the four input panels of
+    the module docstring and save the figure to runs/figures/; --list only counts the pairs.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--kind", choices=["natural", "same_song"], default="natural")
     ap.add_argument("--index", type=int, default=0)

@@ -177,6 +177,10 @@ def same_as_f60(rows):
 
 
 def main():
+    """Run the F64 beta grid on training songs, check the F60 reproduction, write
+    runs/f64_train_<date>.csv and print the tables, the pre-specified checks per beta and the
+    reported differences.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))

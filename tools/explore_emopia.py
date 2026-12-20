@@ -47,6 +47,9 @@ def describe(values):
 
 
 def main():
+    """Answer the four questions of the module docstring on the EMOPIA folder and write one row
+    per clip to runs/emopia_clips.csv.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     root = ap.parse_args().root

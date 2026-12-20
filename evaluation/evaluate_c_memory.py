@@ -111,7 +111,15 @@ def natural_runs(split):
 
 
 def sections(frames, truth):
-    """[(quadrant, measured frame indices every 0.5 s)] and the emotion-change times."""
+    """Split a run into emotion sections and pick the frames to measure.
+
+    Measured frames are taken every 0.5 s, from 5 s in the first section and 6 s after each change
+    otherwise (the controllers have settled), to the section end (0.5 s before the run end).
+    Sections with fewer than 6 measured frames (3 s) are dropped.
+
+    Returns:
+        ([(quadrant as (v > 0, a > 0), frame indices)], times of the emotion changes).
+    """
     t = np.array([f.t for f in frames])
     q = [(v > 0, a > 0) for v, a in truth]
     starts = [0] + [j for j in range(1, len(q)) if q[j] != q[j - 1]]
@@ -135,6 +143,17 @@ def recall_distinct(means, quads):
 
 
 def run_long(job):
+    """All conditions on one long playlist (A-B-A or a natural run) with identical input.
+
+    Per condition: recall and distinct distances between section means of the neutral offset layer
+    (off) and of the visible controls (vis); identity = distinct_off minus recall_off, above 0 when
+    the same emotion looks more alike than different ones; readability in the sections and 4 to
+    10 s after each change; music correlation, palette jitter, Vendi, offset size; with memory,
+    the number of RETURN plans and the mean share of its section each motif was on screen.
+
+    Returns:
+        One metrics row per condition.
+    """
     kind, playlist, seed, conditions = job
     src = EmopiaSource(playlist, seed=seed)
     frames, truth, ideals = frames_of(src)
@@ -173,6 +192,9 @@ def run_long(job):
 
 
 def main():
+    """Run E4 on one split (--split, training by default; held-out once for the confirmation),
+    write runs/c5_<split>_<date>.csv and print the per-kind tables and the A-B-A hypothesis tests.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=tuple(SPLITS), default="train")
     ap.add_argument("--quick", action="store_true")

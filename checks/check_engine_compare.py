@@ -52,7 +52,7 @@ def main() -> None:
         frames, secs = stage.render(stream, raw, run=5000 + i)
         side_by_side(R.OUT / f"{pid}.mp4", v1_start, raw, S.audio_path(x["clips"]), seconds, OUT / f"compare_{pid}.mp4")
         raw.unlink()
-        print(f"  compare_{pid}: {seconds:.0f} s, {frames} frames in {secs:.0f} s  (sinistra v1, destra v2)", flush=True)
+        print(f"  compare_{pid}: {seconds:.0f} s, {frames} frames in {secs:.0f} s  (left v1, right v2)", flush=True)
     print(f"\nVideo in {OUT}")
 
 

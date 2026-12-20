@@ -167,6 +167,16 @@ class CreativeAgentController(Controller):
 
     def act(self, frame: PerformanceFrame, current: VisualAction) -> VisualAction:
         # perception is B's, unchanged
+        """One frame of C: B's perception, beat tracking, a slow decision when due, then the fast path.
+
+        Args:
+            frame: performance state at frame.t (estimated emotion, loudness, onset envelope).
+            current: visual state Z_t, i.e. the smoother's output; read only by the world model.
+
+        Returns:
+            Target action: A's mapping of the shown emotion and the current music plus the active
+            plan's offsets, kept in [0, 1]. Diagnostics go to self.info.
+        """
         v = self._valence.update(frame.t, frame.valence)
         a = self._arousal.update(frame.t, frame.arousal)
         modes = (self._valence.mode, self._arousal.mode)
@@ -217,7 +227,26 @@ class CreativeAgentController(Controller):
         return beat.next_beat
 
     def _slow_tick(self, now: float, v: float, a: float, current: VisualAction) -> None:
-        """The agent's decision point. C-null / C-beat: only look at the beat, decide nothing."""
+        """One slow decision, every replan_every s.
+
+        Reads the situation (a change starting or waiting for its beat, loudness trend, shown
+        emotion, last second's mean music, a trusted beat within beat_wait_max), updates episodic
+        memory and arms RETURN when the remembered motif is farther than return_min, then picks a
+        goal. TRANSITION is adopted at once, on the beat if trusted; HOLD and a running transition
+        change nothing. Otherwise every candidate is simulated by the world model and judged against
+        two references, baseline (zero offsets) and hold (current offsets kept). A running move or
+        its dwell is kept while still safe, unless the music asks for BUILD or RELEASE and the best
+        such plan beats the current score by commit_margin; an unsafe plan is replaced, falling back
+        to releasing all offsets when nothing is valid.
+
+        Args:
+            now: tick time, s.
+            v, a: B's accepted valence and arousal; the shown values may still wait for a beat.
+            current: visual state Z_t, the world model's starting point.
+
+        Returns:
+            Nothing; updates self.plan and logs to self.decisions and self.predictions.
+        """
         self.beat = self._beats.estimate(now)
         self.beat_log.append(self.beat)
         if not self.config.planning:

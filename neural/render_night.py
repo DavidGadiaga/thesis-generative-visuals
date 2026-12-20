@@ -67,6 +67,12 @@ def compress(raw, out) -> None:
 
 
 def main() -> None:
+    """Render every row of the plan whose final video is missing.
+
+    Per row: build the control sequence, let TouchDesigner record the raw movie, save the controls,
+    compress to the final square H.264 and delete the raw file. --check only reports progress,
+    --limit renders a few rows as a test.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="list done / missing, render nothing")
     ap.add_argument("--limit", type=int, default=0, help="render at most this many rows (a test)")

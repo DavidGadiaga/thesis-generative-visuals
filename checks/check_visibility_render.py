@@ -87,7 +87,7 @@ def render() -> None:
         S.to_mp4(raw, mp4)
         raw.unlink()
         print(f"  t{t['n']:02d}: {frames} frames in {secs:.0f} s")
-    print(f"\nVideo pronti: {OUT}  (soluzione in {PLAN.name}: non aprirlo)")
+    print(f"\nVideos ready: {OUT}  (answer key in {PLAN.name}: do not open it)")
 
 
 def player():
@@ -98,33 +98,39 @@ def player():
                                              "--no-osd", str(f)])
     def default(f):
         os.startfile(str(f))
-        input("  (il video si apre nel lettore: a fine video chiudilo e premi Invio) ")
+        input("  (the video opens in the player: close it at the end and press Enter) ")
     return default
 
 
 def test(auto: bool) -> None:
+    """Play the rendered trials in the fixed order and record the answers.
+
+    Requires every trial video (made by --render); --auto answers at random for a mechanics test.
+    Each answer row holds the trial, the true change of the controls and the answer, written to
+    runs/visibility_f66_<date>.csv after every trial; the summary is check_visibility's.
+    """
     trials, items = plan()
     missing = [t["n"] for t in trials if not (OUT / f"t{t['n']:02d}.mp4").exists()]
     if missing and not auto:
-        raise SystemExit(f"Mancano i video {missing}: prima  python -m checks.check_visibility_render --render")
+        raise SystemExit(f"Missing videos {missing}: first run  python -m checks.check_visibility_render --render")
     play = (lambda f: None) if auto else player()
     rng = random.Random(0) if auto else None
     out = S.HERE / "runs" / f"visibility_f66_{datetime.now():%Y%m%d_%H%M%S}.csv"
     print(__doc__.split("\n\n")[1])
-    print(f"\n{len(trials)} prove. Risposte in {out.name} (non aprire {PLAN.name} prima della fine).")
+    print(f"\n{len(trials)} trials. Answers in {out.name} (do not open {PLAN.name} before the end).")
     if not auto:
-        input("Premi Invio per la prima prova... ")
+        input("Press Enter for the first trial... ")
     rows = []
     try:
         with open(out, "w", newline="", encoding="utf-8") as f:
             writer = None
             for t in trials:
-                print(f"\nProva {t['n']}/{len(trials)}: OSSERVA (20 s)")
+                print(f"\nTrial {t['n']}/{len(trials)}: WATCH (20 s)")
                 play(OUT / f"t{t['n']:02d}.mp4")
                 group, change = (("catch", np.zeros(len(V.CONTROLS))) if t["item"] == "catch"
                                  else (items[t["item"]][0], t["sign"] * items[t["item"]][1]))
-                seen = V.ask("  E' cambiato qualcosa?  s si'  f forse  n no  (q esci) > ", V.SEEN, rng)
-                what = "" if seen == "n" else V.ask(f"  Che cosa? una o piu' lettere: {V.WHAT_HELP} > ",
+                seen = V.ask("  Did anything change?  s yes  f maybe  n no  (q quit) > ", V.SEEN, rng)
+                what = "" if seen == "n" else V.ask(f"  What? one or more letters: {V.WHAT_HELP} > ",
                                                      V.WHAT, rng, several=True)
                 named = {V.WHAT[ch] for ch in what}
                 row = {"time": datetime.now().isoformat(timespec="seconds"), "seed": SEED, "n": t["n"],
@@ -139,9 +145,9 @@ def test(auto: bool) -> None:
                 f.flush()
                 rows.append(row)
     except KeyboardInterrupt:
-        print("\nTest interrotto: le prove finite sono salvate.")
+        print("\nTest stopped: finished trials are saved.")
     V.summarize(rows)
-    print(f"\nRisultati: {out}")
+    print(f"\nResults: {out}")
 
 
 def main() -> None:

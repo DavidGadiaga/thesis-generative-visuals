@@ -74,6 +74,10 @@ def compare(Ea: np.ndarray, Eb: np.ndarray, rng: np.random.Generator) -> dict:
 
 
 def main() -> None:
+    """Read the out-of-fold predictions and print the ranking, the paired per-row tests against
+    the best model and the error by kind of row; --plots also draws one row of every kind,
+    --tuned reads cv_tuned instead of cv.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--plots", action="store_true")
     ap.add_argument("--tuned", action="store_true", help="the results of neural.tune instead of neural.cv")

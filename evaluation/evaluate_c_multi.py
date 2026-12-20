@@ -96,6 +96,9 @@ def job(args):
 
 
 def main():
+    """Run E5 on one split (--split), write runs/c6_<split>_<date>.csv and print the steady,
+    A-B-A and negotiation tables and the hypothesis tests.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=tuple(SPLITS), default="train")
     ap.add_argument("--quick", action="store_true")

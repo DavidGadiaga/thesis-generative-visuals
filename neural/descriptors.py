@@ -84,6 +84,20 @@ class Meter:
         self.rows = []
 
     def add(self, rgb_u8: np.ndarray) -> dict:
+        """Measure one frame and append its qualities to self.rows.
+
+        Static qualities come from this frame alone (luma, lit mask, gradients, blurred disk). Time
+        qualities compare a half-size luma image with the one 0.5 s back (motion) and a blurred copy
+        with the one 5 s back (evolution); they are nan until that much history exists. jerk here is
+        the change of `step` (mean absolute change between consecutive frames) from one frame to the
+        next; jerk_ratio turns it into the window measure.
+
+        Args:
+            rgb_u8: square RGB frame, uint8, of the Meter's size.
+
+        Returns:
+            The row: the nine qualities plus `step`.
+        """
         rgb = rgb_u8.astype(np.float32) / 255.0
         luma = rgb @ W709
         lit = luma > LIT
@@ -115,6 +129,12 @@ class Meter:
         return row
 
     def opening(self, rgb: np.ndarray) -> float:
+        """How far the white light reaches: 0 gathered at the centre, about 0.8 spread to the edge.
+
+        The minimum over RGB ignores the coloured halo and a morphological opening removes thin lines;
+        then for each of N_DIR directions the radius holding half of that light is found. The 25th
+        percentile over directions keeps light that reaches the edge on one side only low.
+        """
         white = cv2.morphologyEx(rgb.min(-1), cv2.MORPH_OPEN, self.k_open).ravel()
         reach = []
         for idx, rr in zip(self.dir_idx, self.dir_r):

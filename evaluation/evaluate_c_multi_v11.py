@@ -111,6 +111,9 @@ def job(args):
 
 
 def main():
+    """Run the F60 follow-up on training songs, write runs/c6b_train_<date>.csv and print the
+    tables and the pre-specified checks.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))

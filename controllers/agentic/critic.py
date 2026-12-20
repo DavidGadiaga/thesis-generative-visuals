@@ -107,6 +107,27 @@ class Critic:
         self.cfg = config or CriticConfig()
 
     def judge(self, plan, pred, hold, baseline, ctx: Context) -> Verdict:
+        """Accept or reject a candidate from its predicted consequences, then score it.
+
+        Hard rules, the first broken one rejects with its reason:
+          emotion  (not for TRANSITION) decoded emotion along the plan within radius_neutral of hold
+                   for HOLD, DEVELOP, CONTRAST, RETURN, or radius_intensity for BUILD, RELEASE,
+                   RESOLVE; within radius_intensity of baseline; B's clear signs kept.
+          limits   no control pushed past [limit_low, limit_high] further than baseline already is.
+          speed    (not for TRANSITION) no offset faster than max_rate per s.
+        A valid plan is scored on goal realisation, starting on the trusted beat, balance (idle time
+        of its direction), effort, reversal of the running move and, with memory, identity.
+
+        Args:
+            plan: the candidate.
+            pred: world-model prediction with the plan.
+            hold: prediction keeping the current offsets; isolates what this plan changes.
+            baseline: prediction with zero offsets, B's own look; bounds the total drift.
+            ctx: accepted emotion, trusted beat, idle times, running plan, other motifs, beta.
+
+        Returns:
+            Verdict(ok, score, reason, parts); a rejection has ok False and score -inf.
+        """
         c = self.cfg
 
         # hard rules

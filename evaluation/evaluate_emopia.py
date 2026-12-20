@@ -101,6 +101,12 @@ def drive(frames, make_controller, tau):
 
 
 def steady_metrics(frames, ideals, sent, modes):
+    """Metrics of one steady clip after WARMUP s.
+
+    Palette fluctuation and bias against the ideal mapping (palette carries no music), MAE and CCC
+    of speed and density, and B's false HOLD->TRACK entries per minute and share of time in TRACK
+    (nan for A and A_strong, which have no modes).
+    """
     keep = [i for i, f in enumerate(frames) if f.t >= WARMUP]
     m = {}
     pal = [sent[i].palette for i in keep]
@@ -192,6 +198,9 @@ def boot_ci(diffs, rng):
 
 
 def main():
+    """Run E1 (--quick, --level for the quadrant encoding, --workers), write the per-run csv to
+    runs/ and print the steady and transition tables and the paired B v1 differences.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="small subset to test the script")
     ap.add_argument("--level", type=float, default=0.5, help="quadrant encoding (+-level, +-level)")

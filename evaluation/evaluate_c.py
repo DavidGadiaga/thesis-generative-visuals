@@ -133,7 +133,21 @@ def energy_coupling(frames, keep, o, lag=4.0, window=4.0):
     return float(np.corrcoef(ia, sl)[0, 1])
 
 def agent_metrics(ctrl, frames, sent, src, rng, minutes):
-    """Plans, switches, starts on a note, world-model error (C conditions only)."""
+    """Behaviour of a planning agent over one run; empty for B and C-beat.
+
+    Per minute: adopted plans, switches, switches because the plan became unsafe, ticks with no
+    valid plan, and BUILD, RELEASE, RESOLVE plans. start_on_note is the share of creative plan
+    starts that fall on a note attack, start_chance the same with starts jittered by up to 0.5 s
+    (the chance level). wm_err_{1,3,5}s is the mean absolute difference between what the world
+    model predicted at adoption and what was sent 1, 3 and 5 s later.
+
+    Args:
+        ctrl: the controller after the run, with its decisions and predictions.
+        frames, sent: the run's input frames and sent actions.
+        src: the EmopiaSource, for the attack times.
+        rng: seeded, for the chance jitter.
+        minutes: run length.
+    """
     m = {}
     if not hasattr(ctrl, "decisions") or not ctrl.config.planning:
         return m
@@ -167,7 +181,14 @@ def agent_metrics(ctrl, frames, sent, src, rng, minutes):
 
 
 def run_one(job):
-    """job = (kind, playlist, seed) or (kind, playlist, seed, conditions)."""
+    """Run every condition on one job with identical input; one metrics row per condition.
+
+    job = (kind, playlist, seed[, conditions]). Steady clips are measured from 5 s to 0.5 s before
+    the end: Vendi on the controls every 0.5 s, readability (decoded quadrant within 0.25 of the
+    truth), palette jitter, effort, offset size and path, intensity time, energy coupling, music
+    correlation of speed and density, agent metrics. Transitions get the E1 transition metrics
+    plus readability 4 to 10 s after the boundary.
+    """
     kind, playlist, seed, *rest = job
     src = EmopiaSource(playlist, seed=seed)
     frames, truth, ideals = frames_of(src)
@@ -212,6 +233,9 @@ def boot_ci(d, rng):
 
 
 def main():
+    """Run E3 in parallel (--quick for a subset, --workers), write runs/c4_eval_<date>.csv and
+    print the steady, agent and transition tables and the pre-registered hypothesis tests.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))

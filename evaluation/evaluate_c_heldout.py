@@ -78,6 +78,9 @@ def check_against_e3(rows, path):
 
 
 def main():
+    """Run E3b on one split (--split, held-out by default), optionally check it against the E3 csv
+    (--e3), write runs/c4b_<split>_<date>.csv and print the tables and the hypothesis tests.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=tuple(SPLITS), default="heldout")
     ap.add_argument("--quick", action="store_true")

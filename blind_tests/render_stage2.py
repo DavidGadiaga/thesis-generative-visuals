@@ -51,6 +51,10 @@ def write_plan(ps) -> None:
 
 
 def main() -> None:
+    """Render every missing blind pair: both versions recorded by TouchDesigner (a catch pair is
+    rendered once and shown twice), joined with the piano, black and silence by make_pair; raw
+    movies are deleted after. The answer key goes to PLAN first. --check only reports progress.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="only list what is done and what is missing")
     args = ap.parse_args()
@@ -81,7 +85,7 @@ def main() -> None:
         print(f"  {x['pid']} ({seconds:.0f} s of music{', catch: rendered once' if same else ''}) "
               f"- {n}/{len(todo)}, {timedelta(seconds=int(done))} so far, about {timedelta(seconds=int(left))} left",
               flush=True)
-    print(f"\nTutte le coppie sono pronte in {OUT}. Soluzione in {PLAN.name}: non aprirlo prima della fine del test.")
+    print(f"\nAll pairs ready in {OUT}. Answer key in {PLAN.name}: do not open it before the end of the test.")
 
 
 if __name__ == "__main__":

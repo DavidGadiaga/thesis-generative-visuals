@@ -80,6 +80,9 @@ def y_limits(rows):
 
 
 def grid(rows, params, title, out):
+    """One panel per metric (rows) and parameter (columns): the metric against the swept values,
+    default dotted, shared y range per metric so parameters compare directly. Saved to `out`.
+    """
     limits = y_limits(rows)
     fig, axes = plt.subplots(len(METRICS), len(params), figsize=(2.5 * len(params) + 1.2, 1.55 * len(METRICS)),
                              sharey="row", squeeze=False, facecolor="white")
@@ -107,6 +110,9 @@ def grid(rows, params, title, out):
 
 
 def tradeoff(rows, params, title, out):
+    """Per parameter, false alarms per minute against small real changes followed, one point per
+    value (the default circled), i.e. B's main trade-off. Saved to `out`.
+    """
     fig, axes = plt.subplots(1, len(params), figsize=(3.0 * len(params), 3.4), sharex=True, sharey=True,
                              squeeze=False, facecolor="white")
     fx = METRICS[2][1]          # false alarms / min
@@ -166,6 +172,9 @@ def pareto_and_knee(points):
 
 
 def grid_report(rows, path):
+    """Report of a grid sweep (S5): print the Pareto front with its knee and the default, and
+    plot all settings with the front to figures/<csv name>_pareto.png beside the csv.
+    """
     names = [k for k in ("trend_window", "noise_k", "min_threshold", "ramp_fit", "confirm") if k in rows[0]]
     points = [(r, summary(r)) for r in rows]
     front, knee = pareto_and_knee(points)

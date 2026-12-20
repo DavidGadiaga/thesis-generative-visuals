@@ -97,6 +97,9 @@ def job(args):
 
 
 def main():
+    """Run C v1 with each engineering number at its low and high value on training songs, write
+    runs/sensitivity_c_<date>.csv and print which of the six claims hold in every setting.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))

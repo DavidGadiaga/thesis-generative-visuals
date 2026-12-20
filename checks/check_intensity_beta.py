@@ -63,6 +63,10 @@ def resolve_removes_all():
 
 
 def on_songs():
+    """Check 4: C v1 with beta 1.0 on three training A-B-A playlists. Prints the largest intensity
+    left at the end of every RESOLVE (should be about 0) and the largest decoded emotion of a
+    stored motif (should be about 0: motifs are neutral).
+    """
     print("4. Training songs, C v1 with beta 1.0: temporary layer at the end of each RESOLVE; memory")
     from dataclasses import replace
     import re
@@ -90,6 +94,10 @@ def on_songs():
 
 
 def team_range():
+    """Check 5: C-multi v1.1 and v1.2 with beta 1.0 on three training playlists, frame by frame.
+    Prints the largest composition offset (offsets minus intensity layer); asserts v1.2 keeps it
+    within max_offset 0.20 so the layer stays removable.
+    """
     print("5. Training songs, beta 1.0: largest composition (offsets - intensity layer); range 0.20")
     from dataclasses import replace
     from evaluation import evaluate_c as E

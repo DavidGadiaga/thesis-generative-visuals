@@ -24,11 +24,11 @@ from checks.check_visibility import SEEN, ask
 from checks.check_visibility_render import player
 
 WHICH = {"1": "1", "2": "2", "=": "="}
-QUESTIONS = (("music", "Quale segue meglio la musica (energia, cambi)?        1 prima  2 seconda  = uguali > "),
-             ("develop", "Quale si sviluppa di piu', con cambi che sembrano voluti?  1 / 2 / = > "),
-             ("fluid", "Quale e' piu' fluida?                                   1 / 2 / = > "),
-             ("like", "Quale preferisci come opera?                            1 / 2 / = > "))
-RECALL = ("recall", "Quando torna la prima emozione (ultima parte), in quale somiglia di piu' alla PRIMA parte?  1 / 2 / = > ")
+QUESTIONS = (("music", "Which follows the music best (energy, changes)?        1 first  2 second  = same > "),
+             ("develop", "Which develops more, with changes that look intended?    1 / 2 / = > "),
+             ("fluid", "Which is more fluid?                                    1 / 2 / = > "),
+             ("like", "Which do you prefer as an artwork?                      1 / 2 / = > "))
+RECALL = ("recall", "When the first emotion returns (last part), which looks more like the FIRST part?  1 / 2 / = > ")
 
 
 def verdict(score: float) -> str:
@@ -36,27 +36,34 @@ def verdict(score: float) -> str:
 
 
 def run_block(block: int, auto: bool) -> None:
+    """Play the pairs of one block and record the answers.
+
+    Per pair: were the two versions different (r replays), then the preference questions (and
+    the recall question for stage 2b) unless the answer was no, and an optional note. Rows are
+    flushed to runs/stage2_<date>_b<block>.csv after every pair. --auto answers at random for a
+    mechanics test.
+    """
     ps = [x for x in R.pairs() if x["block"] == block]
     missing = [x["pid"] for x in ps if not (R.OUT / f"{x['pid']}.mp4").exists()]
     if missing and not auto:
-        raise SystemExit(f"Mancano le coppie {missing}: prima  python -m blind_tests.render_stage2")
+        raise SystemExit(f"Missing pairs {missing}: first run  python -m blind_tests.render_stage2")
     play = (lambda f: None) if auto else player()
     rng = random.Random(block) if auto else None
     out = S.HERE / "runs" / f"stage2_{datetime.now():%Y%m%d_%H%M%S}_b{block}.csv"
     print(__doc__.split("\n\n")[1])
-    print(f"\nBlocco {block}: {len(ps)} coppie. Risposte in {out.name}.")
+    print(f"\nBlock {block}: {len(ps)} pairs. Answers in {out.name}.")
     if not auto:
-        input("Premi Invio per la prima coppia... ")
+        input("Press Enter for the first pair... ")
     rows = []
     try:
         with open(out, "w", newline="", encoding="utf-8") as f:
             writer = None
             for i, x in enumerate(ps, 1):
                 video = R.OUT / f"{x['pid']}.mp4"
-                print(f"\nCoppia {i}/{len(ps)} ({x['pid']}): OSSERVA - prima versione, nero, seconda versione")
+                print(f"\nCoppia {i}/{len(ps)} ({x['pid']}): WATCH: first version, black, second version")
                 while True:
                     play(video)
-                    seen = ask("  Erano diverse?  s si'  f forse  n no  r rivedi  (q esci) > ",
+                    seen = ask("  Were they different?  s yes  f maybe  n no  r replay  (q quit) > ",
                                {**SEEN, "r": None}, rng)
                     if seen != "r":
                         break
@@ -65,7 +72,7 @@ def run_block(block: int, auto: bool) -> None:
                 questions = QUESTIONS + ((RECALL,) if x["stage"] == "2b" else ())
                 for key, text in questions:
                     row[key] = "=" if seen == "n" else ask("  " + text, WHICH, rng)
-                row["note"] = "" if auto else input("  Nota (Invio per saltare) > ").strip()
+                row["note"] = "" if auto else input("  Note (Enter to skip) > ").strip()
                 if writer is None:
                     writer = csv.DictWriter(f, fieldnames=["time", "block", "pid", "seen", "score",
                                                            *(k for k, _ in QUESTIONS), RECALL[0], "note"])
@@ -74,32 +81,37 @@ def run_block(block: int, auto: bool) -> None:
                 f.flush()
                 rows.append(row)
     except KeyboardInterrupt:
-        print("\nInterrotto: le coppie finite sono salvate; rilancia il blocco per rifarlo da capo.")
-    print(f"\nBlocco {block} salvato: {out}")
+        print("\nStopped: finished pairs are saved; rerun the block to redo it from the start.")
+    print(f"\nBlock {block} saved: {out}")
 
 
 def summary(files) -> None:
+    """Decode the answers with the key and print: false alarm rate on catch pairs (session valid up
+    to 0.25), the mean "different" score and verdict per comparison, preference counts among the
+    pairs judged different (counts, not tests), and the notes. Later answers to a repeated pair
+    replace earlier ones.
+    """
     truth = {r["pid"]: r for r in csv.DictReader(open(R.PLAN, newline="", encoding="utf-8"))}
     answers = {}
     for f in files:
         for r in csv.DictReader(open(f, newline="", encoding="utf-8")):
             answers[r["pid"]] = r                           # a repeated pair: the last answer counts
-    print(f"Risposte: {len(answers)} coppie su {len(truth)}" + ("" if len(answers) == len(truth) else "  (INCOMPLETO)"))
+    print(f"Answers: {len(answers)} pairs of {len(truth)}" + ("" if len(answers) == len(truth) else "  (INCOMPLETE)"))
     by = defaultdict(list)
     for pid, a in answers.items():
         by[truth[pid]["comparison"]].append((truth[pid], a))
     catch = [float(a["score"]) for _, a in by.get("catch", [])]
     if catch:
         fa = sum(catch) / len(catch)
-        print(f"Coppie uguali: {len(catch)}, falsi allarmi {fa:.2f} -> sessione "
-              f"{'VALIDA' if fa <= 0.25 else 'NON VALIDA (troppi falsi allarmi)'}")
-    print(f"\n{'confronto':30s} {'n':>2s} {'diverse':>8s}  esito")
+        print(f"Identical pairs: {len(catch)}, false alarms {fa:.2f} -> session "
+              f"{'VALID' if fa <= 0.25 else 'NOT VALID (too many false alarms)'}")
+    print(f"\n{'comparison':30s} {'n':>2s} {'differ':>8s}  verdict")
     for comp, items in by.items():
         if comp == "catch":
             continue
         score = sum(float(a["score"]) for _, a in items) / len(items)
         print(f"{comp:30s} {len(items):2d} {score:8.2f}  {verdict(score)}")
-    print("\nPreferenze (solo coppie giudicate diverse; conteggi, non test):")
+    print("\nPreferences (only pairs judged different; counts, not tests):")
     for comp, items in by.items():
         if comp == "catch":
             continue
@@ -112,7 +124,7 @@ def summary(files) -> None:
             print(f"  {comp:30s} {key:8s} " + ", ".join(f"{k}: {n}" for k, n in c.most_common()))
     notes = [(pid, a["note"]) for pid, a in sorted(answers.items()) if a.get("note")]
     if notes:
-        print("\nNote:")
+        print("\nNotes:")
         for pid, n in notes:
             t = truth[pid]
             print(f"  {pid} ({t['first']} | {t['second']}): {n}")

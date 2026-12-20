@@ -207,6 +207,26 @@ class TeamController(CreativeAgentController):
         self.awards = []               # every awarded joint move: time, goal, lead, partners, change
 
     def _slow_tick(self, now: float, v: float, a: float, current) -> None:
+        """One team decision per tick: transition broadcast, intensity layer, proposals, award.
+
+        A starting change is broadcast by the conductor: every agent moves to its share of the
+        neutral layer on the same beat (v1.1 keeps the composition as is and takes the shared
+        intensity layer to 0). During `settle` s or a running transition nothing happens. Otherwise
+        baseline and hold (everyone continuing) are predicted, and in v1.1 the music is answered
+        first on the intensity layer. Every agent free to lead picks a goal (RETURN has a single lead,
+        the others wait to join), judges its joint candidates and puts the best valid ones to its
+        partners, up to max_tries. Among fully accepted proposals the conductor awards the highest
+        bid (time since the agent last led, plus music or RETURN urgency; ties by agent order) and
+        defers the rest.
+
+        Args:
+            now: tick time, s.
+            v, a: B's accepted valence and arousal.
+            current: visual state Z_t for the world model.
+
+        Returns:
+            Nothing; updates the agents' plans and logs to self.messages and self.decisions.
+        """
         cfg, pc = self.config, self.config.planner
         self.beat = self._beats.estimate(now)
         self.beat_log.append(self.beat)
@@ -346,7 +366,25 @@ class TeamController(CreativeAgentController):
         return max(sorted(self.return_todo, key=AGENTS.index), key=lambda n: float(np.abs(diff[IDX[n]]).max()))
 
     def _candidates(self, name, goal, now, total, starts):
-        """Joint candidates: the lead's own change + (if needed) a partner complement."""
+        """Joint candidates of one lead: its own change, plus a partner complement when needed.
+
+        The lead's moves follow its goal: BUILD and RELEASE along MOTION's arousal direction, RESOLVE
+        cancelling the decoded intensity, CONTRAST undoing or mirroring its last move, otherwise
+        DEVELOP along its own directions. RETURN moves every agent still away from the remembered
+        motif together. A move leaving max_offset is dropped (v1.1 checks against the intensity
+        layer's end, v1.2 also the composition alone). A decoded shift beyond the intended one is
+        cancelled by the smallest partner complement; without negotiation the move is shrunk to the
+        private budget instead.
+
+        Args:
+            name: the lead agent.
+            goal: its goal this tick.
+            total: current offsets of all five controls.
+            starts: allowed start times.
+
+        Yields:
+            JointPlan per valid move, complement and start time.
+        """
         cfg, pc, ag = self.config, self.config.planner, self.team[name]
         own_now = part_of(name, total)
         if cfg.intensity_layer and cfg.negotiation:          # v1.1: range with the intensity layer's end
@@ -413,6 +451,20 @@ class TeamController(CreativeAgentController):
         return None
 
     def _joint(self, lead, goal, direction, now, total, starts, changes):
+        """Turn per-agent changes into one JointPlan per start time.
+
+        Agents in `changes` get a new plan from their share of the creative layer to that share plus
+        the change; every other agent keeps its running plan, and in v1.1 the intensity layer stays a
+        part. All new parts share start and duration, stretched beyond move_time when needed so the
+        smoothstep peak (1.5x the mean speed) stays within return_rate.
+
+        Args:
+            lead: proposing agent; every other key of `changes` becomes a partner.
+            changes: {agent: change of the five controls, zero outside its own controls}.
+
+        Yields:
+            JointPlan with begin = all offsets now and end = the sum of every part's end.
+        """
         pc = self.config.planner
         step = max(float(np.abs(c).max()) for c in changes.values())
         duration = max(pc.move_time, 1.5 * step / pc.return_rate)
@@ -433,7 +485,14 @@ class TeamController(CreativeAgentController):
                             lead, tuple(n for n in changes if n != lead))
 
     def _negotiate(self, now, cand) -> bool:
-        """Request each partner; True if all accept, each answering from its own state."""
+        """Put a joint candidate to its partners in turn; True only if all accept.
+
+        A partner declines when it is moving, when its part would leave max_offset (with the
+        intensity layer's end in v1.1, and also without it in v1.2), or, within move_time + dwell of
+        leading its own move, when the complement would undo more than undo_share of that move
+        (RETURN excepted). Every request and answer goes to self.messages; the first decline ends
+        the round.
+        """
         ok = True
         new = dict(cand.parts)
         for p in cand.partners:
@@ -499,7 +558,21 @@ class TeamController(CreativeAgentController):
 
     # v1.1: the shared intensity layer
     def _intensity_step(self, now, trend, current, shown, music, hold, baseline, starts, ctx) -> bool:
-        """BUILD / RELEASE / RESOLVE with C v1's rules, on the intensity layer only. True if adopted."""
+        """Answer the music on the shared intensity layer (v1.1) with C v1's rules.
+
+        Goal from the loudness trend (BUILD, RELEASE), or RESOLVE when intensity is left without a
+        trend. A running or resting intensity move is kept unless the music asks for the other
+        direction and the best new plan beats its score by commit_margin. Candidates are judged on
+        the sum of the creative plans and the layer, so every hard rule sees what will be on screen.
+
+        Args:
+            trend: loudness slope per s.
+            hold, baseline: critic references of this tick.
+            ctx: critic context; current_plan is set to the running intensity move.
+
+        Returns:
+            True if a new intensity plan was adopted; the caller then re-predicts hold.
+        """
         pc, ip = self.config.planner, self.iplan
         io = ip.offsets_at(now)
         if trend > pc.trend_threshold:

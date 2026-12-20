@@ -113,7 +113,19 @@ class BeatTracker:
             self.attacks.pop(0)
 
     def tempo(self, attacks) -> float:
-        """Beat period in s from IOI clusters, or 0 if none is plausible."""
+        """Beat period in s from inter-onset-interval clusters, or 0 if none is plausible.
+
+        Every pair of attacks 25 ms to 2.5 s apart gives an IOI. IOIs are clustered, and each cluster
+        inside 0.3 to 1.0 s scores its size plus the RELATION_BONUS weighted sizes of clusters at 2x,
+        3x, 4x or 1/2, 1/3, 1/4 of its length, since notes at half or double speed support the same
+        beat.
+
+        Args:
+            attacks: sorted attack times in s, inside the tracking window.
+
+        Returns:
+            Mean IOI of the best scoring cluster, or 0.0.
+        """
         iois = [b - a for i, a in enumerate(attacks) for b in attacks[i + 1:]
                 if MIN_IOI <= b - a <= MAX_IOI]
         cl = _clusters(iois)
@@ -131,7 +143,22 @@ class BeatTracker:
         return best
 
     def phase(self, attacks, period, now):
-        """(anchor, period, confidence) of the best beat grid; the period is refined too."""
+        """Best beat grid for a known period: (anchor, refined period, confidence).
+
+        Every attack is tried as a grid anchor; the grid with most attacks within TOLERANCE of its
+        points wins, ties going to the latest anchor. A least-squares line through the matched attacks
+        then refines anchor and period (kept only within 10% of the clustered period; with fewer than
+        3 matches only the phase shifts). Confidence is the share of grid points that hit an attack,
+        counted over confidence_window s when set, so it drops quickly when the music changes.
+
+        Args:
+            attacks: sorted attack times in s, inside the window.
+            period: period from tempo(), s.
+            now: current time; grid points after it are not counted.
+
+        Returns:
+            (anchor time or None, period, confidence in [0, 1]).
+        """
         lo = now - self.window
         best = (None, -1, 0)                       # anchor, hits, grid points
         for anchor in attacks:
@@ -182,6 +209,11 @@ class BeatTracker:
         return anchor, period, (rh / rn if rn else 0.0)
 
     def estimate(self, now: float) -> BeatEstimate:
+        """Beat prediction at `now` from the attacks of the last `window` s.
+
+        NO_BEAT with fewer than MIN_ATTACKS attacks or no plausible period; otherwise the period, the
+        first grid point after now and the grid's confidence.
+        """
         attacks = [x for x in self.attacks if now - self.window <= x <= now]
         if len(attacks) < MIN_ATTACKS:
             return NO_BEAT

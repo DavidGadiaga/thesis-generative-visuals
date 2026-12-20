@@ -91,6 +91,9 @@ def make_plan(rng: random.Random, decks: dict) -> list:
 
 
 def summary(rows: list) -> None:
+    """Print the plan by kind and by controller and the estimated render time; fails if any clip
+    appears twice.
+    """
     used = [cid for r in rows if r["kind"] == "controller" for cid in r["playlist"]]
     assert len(used) == len(set(used)), "a clip is used twice"
     for kind in ("random", "controller"):

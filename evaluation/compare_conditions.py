@@ -116,6 +116,18 @@ def time_to(rows, ch, final, level, t0=20.0, t_end=40.0):
                  and (getattr(r[3], ch) - before) / (final - before) >= level), float("nan"))
 
 def measure(rows_sudden, rows_spike, rows_buildup, rows_spike_none, rows_small):
+    """All Evaluation v1 metrics of one seed, for palette (valence) and speed (arousal).
+
+    Each rows_* is the simulate() output of one scenario with the same seed. Stability uses the
+    two calm windows of `sudden` (5 to 19 s, 45 to 59 s), each judged separately; tracking uses
+    `buildup` from 10 s; small changes use `small_steps`. Spike leakage is the largest difference
+    between `spike` and `spike_none` within 4 s of the spike over the full ideal response, the
+    shared seed cancelling the noise. False HOLD->TRACK entries come from `spike_none`, where
+    nothing changes (nan for controllers without modes).
+
+    Returns:
+        {metric_channel: value}, e.g. fluct_palette, mae_speed, spike_palette, falsepm_valence.
+    """
     out = {}
     for ch in ("palette", "speed"):
         # calm phases of `sudden` (same true emotion in both windows), judged per window, so that
@@ -167,6 +179,14 @@ def measure(rows_sudden, rows_spike, rows_buildup, rows_spike_none, rows_small):
 
 
 def run_condition(make_controller, tau, seeds, first_seed=0):
+    """One condition's metrics: measure() averaged over the noise seeds, plus the median and
+    maximum spike leakage and the step response of one noise-free `sudden` run.
+
+    Args:
+        make_controller: factory of a fresh controller.
+        tau: smoother glide times; None for the defaults, slower ones for A_strong.
+        seeds, first_seed: number of noise seeds and the first one (holdout: 1000).
+    """
     acc = {}
     per_seed = {}                                            
     for s in range(first_seed, first_seed + seeds):
@@ -224,6 +244,9 @@ def a_strong_factors(level):
 
 
 def main():
+    """Run A, B draft, B v1, the robust B alternative and the delay-matched A_strong versions
+    over the noise seeds (--seeds, --first-seed) and print the metric tables.
+    """
     p = argparse.ArgumentParser()
     p.add_argument("--seeds", type=int, default=10)
     p.add_argument("--first-seed", type=int, default=0, help="first noise seed (holdout: 1000)")

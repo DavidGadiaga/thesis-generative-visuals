@@ -66,6 +66,9 @@ def song_robust(d, songs):
 
 
 def main():
+    """Run the F61 identity test on training songs, write runs/c6c_identity_train_<date>.csv and
+    print v1.1 minus v1 with the song-sharing robust interval and the pre-specified verdict.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))

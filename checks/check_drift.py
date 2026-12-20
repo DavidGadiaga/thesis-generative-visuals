@@ -28,10 +28,10 @@ CLIPS = (["Q1_e8NQ2NH0nc8_0"], ["Q3_9Xg69XrVaYU_1"])
 DRIFTS = (0.0, 0.5, 1.0)
 CONDITION = "B v1"
 SCALE = {"0": 0, "1": 1, "2": 2, "3": 3}
-QUESTIONS = (("open", "La forma si apre e si chiude?        0 mai  1 poco  2 abbastanza  3 molto > "),
-             ("alive", "L'opera sembra viva, in evoluzione?  0 per niente ... 3 molto > "),
-             ("music", "Si capisce il legame con la musica?  0 per niente ... 3 molto > "),
-             ("like", "Quanto ti piace?                     0 per niente ... 3 molto > "))
+QUESTIONS = (("open", "Does the form open and close?           0 never  1 a little  2 fairly  3 a lot > "),
+             ("alive", "Does the artwork look alive, evolving?  0 not at all ... 3 a lot > "),
+             ("music", "Is the link with the music clear?       0 not at all ... 3 a lot > "),
+             ("like", "How much do you like it?                0 not at all ... 3 a lot > "))
 
 
 def send(out, look: VisualAction) -> None:
@@ -58,7 +58,7 @@ def main() -> None:
     auto = random.Random(0) if args.dry else None
     print(__doc__.split("\n\n")[1])
     if auto is None:
-        input("\nTouchDesigner a schermo intero, poi premi Invio per iniziare... ")
+        input("\nTouchDesigner full screen, then press Enter to start... ")
     rows, n = [], 0
     path = S.HERE / "runs" / f"drift_{datetime.now():%Y%m%d_%H%M%S}.csv"
     try:
@@ -67,12 +67,12 @@ def main() -> None:
             for drift in DRIFTS:
                 n += 1
                 still = replace(stream[0], drift=0.0)
-                print(f"\nRun {n}/{len(CLIPS) * len(DRIFTS)}: clip {clips[0][:2]}, drift {drift}  (reset e assestamento)")
+                print(f"\nRun {n}/{len(CLIPS) * len(DRIFTS)}: clip {clips[0][:2]}, drift {drift}  (reset and settle)")
                 out.message("/reset", 1.0)
                 hold_stream(out, [still] * 30, args.dry)
                 out.message("/reset", 0.0)
                 hold_stream(out, [still] * 270, args.dry)
-                print(f"  OSSERVA ({times[-1]:.0f} s)\a")
+                print(f"  WATCH ({times[-1]:.0f} s)\a")
                 if audio:
                     import winsound
                     winsound.PlaySound(str(S.audio_path(clips)), winsound.SND_FILENAME | winsound.SND_ASYNC)
@@ -86,10 +86,10 @@ def main() -> None:
                        "condition": CONDITION, "drift": drift}
                 for key, text in QUESTIONS:
                     row[key] = int(ask("  " + text, SCALE, auto))
-                row["note"] = "" if auto else input("  Note (Invio per saltare) > ").strip()
+                row["note"] = "" if auto else input("  Notes (Enter to skip) > ").strip()
                 rows.append(row)
     except KeyboardInterrupt:
-        print("\nInterrotto: le risposte date sono salvate.")
+        print("\nStopped: the answers given are saved.")
     finally:
         send(out, VisualAction())
     if rows:
@@ -97,7 +97,7 @@ def main() -> None:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
-        print(f"\nSalvato: {path}")
+        print(f"\nSaved: {path}")
         print(f"{'clip':6s} {'drift':>5s} " + " ".join(f"{k:>6s}" for k, _ in QUESTIONS))
         for r in rows:
             print(f"{r['clip'][:2]:6s} {r['drift']:5.1f} " + " ".join(f"{r[k]:6d}" for k, _ in QUESTIONS))

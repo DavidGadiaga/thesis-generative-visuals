@@ -153,11 +153,11 @@ class Player:
         self.move(look, look, seconds)
 
 
-SEEN = {"s": 1.0, "f": 0.5, "n": 0.0}       # keys from the Italian si / forse / no: yes, maybe, no
+SEEN = {"s": 1.0, "f": 0.5, "n": 0.0}       # s yes, f maybe, n no; keys kept so earlier answer files still read
 WHAT = {"c": "palette", "o": "deformation", "v": "speed", "d": "density", "t": "turbulence",
         "a": "other"}
-WHAT_HELP = "c colore  o forma (sfera aperta/chiusa)  v velocita'  d densita' (quanti punti)  " \
-            "t turbolenza (pieghe)  a altro"
+WHAT_HELP = "c colour  o form (sphere open/closed)  v speed  d density (how many points)  " \
+            "t turbulence (folds)  a other"
 
 
 def ask(prompt: str, valid, auto: random.Random | None, several: bool = False) -> str:
@@ -170,7 +170,7 @@ def ask(prompt: str, valid, auto: random.Random | None, several: bool = False) -
             raise KeyboardInterrupt
         if text and (all(ch in valid for ch in text) if several else text in valid):
             return "".join(dict.fromkeys(text)) if several else text
-        print("  risposta non valida, riprova")
+        print("  invalid answer, try again")
 
 
 def main_controls(change) -> set:
@@ -186,17 +186,17 @@ def run_trial(player: Player, trial: dict, items: dict, look: VisualAction, sett
         else (items[trial["item"]][0], trial["sign"] * items[trial["item"]][1])
     end = shifted(look, change)
 
-    print(f"\n{label}   pausa {settle:.0f} s: guarda altrove")
+    print(f"\n{label}   pause {settle:.0f} s: look away")
     player.hold(look, settle)                              # back to the starting look, let it settle
-    print("  OSSERVA ora (20 s)\a")
+    print("  WATCH now (20 s)\a")
     player.hold(look, trial["onset"])
     player.move(look, end, MOVE_TIME)                      # C's move, or nothing for catch trials
     player.hold(end, OBSERVE - trial["onset"] - MOVE_TIME)
 
-    seen = ask("  E' cambiato qualcosa?  s si'  f forse  n no  (q esci) > ", SEEN, auto)
+    seen = ask("  Did anything change?  s yes  f maybe  n no  (q quit) > ", SEEN, auto)
     what = ""
     if seen != "n":
-        what = ask(f"  Che cosa? una o piu' lettere: {WHAT_HELP} > ", WHAT, auto, several=True)
+        what = ask(f"  What? one or more letters: {WHAT_HELP} > ", WHAT, auto, several=True)
     named = {WHAT[ch] for ch in what}
     row = {"time": datetime.now().isoformat(timespec="seconds"), "seed": SEED, **trial,
            "group": group, "settle_s": round(settle, 1), "seen": seen, "score": SEEN[seen],
@@ -208,23 +208,27 @@ def run_trial(player: Player, trial: dict, items: dict, look: VisualAction, sett
 
 def verdict(score: float) -> str:
     """Pre-registered: mean score >= 0.75 visible, <= 0.25 not visible, otherwise uncertain."""
-    return "VISIBILE" if score >= 0.75 else "NON VISIBILE" if score <= 0.25 else "INCERTO"
+    return "VISIBLE" if score >= 0.75 else "NOT VISIBLE" if score <= 0.25 else "UNCERTAIN"
 
 
 def summarize(rows: list) -> None:
+    """Print the session summary: false alarm rate on catch trials (the session is valid only up
+    to 0.25), the mean score and pre-registered verdict of every move, the mean per group, and
+    how often the changed control was named correctly.
+    """
     rows = [r for r in rows if r.get("seen")]
     if not rows:
-        print("Nessuna risposta.")
+        print("No answers.")
         return
     catch = [float(r["score"]) for r in rows if r["item"] == "catch"]
     false_alarm = float(np.mean(catch)) if catch else float("nan")
-    print(f"\n=== RIEPILOGO ({len(rows)} prove) ===")
+    print(f"\n=== SUMMARY ({len(rows)} trials) ===")
     if not catch:
-        state = "nessuna prova vuota: falsi allarmi non misurabili"
+        state = "no catch trials: false alarms not measurable"
     else:
-        state = "VALIDA" if false_alarm <= 0.25 else "NON VALIDA: troppi falsi allarmi, i si' non sono affidabili"
-    print(f"Prove senza cambiamento: {len(catch)}, falsi allarmi = {false_alarm:.2f} -> sessione {state}")
-    print(f"\n{'mossa':22s} {'prove (base, segno, risposta, che cosa)':58s} punteggio  esito")
+        state = "VALID" if false_alarm <= 0.25 else "NOT VALID: too many false alarms, the yes answers are not reliable"
+    print(f"Trials without a change: {len(catch)}, false alarms = {false_alarm:.2f} -> session {state}")
+    print(f"\n{'move':22s} {'trials (base, sign, answer, what)':58s}     score  verdict")
     by_group = {}
     rank = {g: i for i, g in enumerate(("neutral", "intensity", "team", "single"))}
     names = sorted({(rank.get(r["group"], 9), r["item"]) for r in rows if r["item"] != "catch"})
@@ -235,15 +239,19 @@ def summarize(rows: list) -> None:
                           f"({r['what'] or '-'})" for r in rs)
         print(f"{name:22s} {shown:58s} {score:9.2f}  {verdict(score)}")
         by_group.setdefault(rs[0]["group"], []).append(score)
-    print("\nPer gruppo (media dei punteggi):")
+    print("\nPer group (mean score):")
     for g, scores in by_group.items():
-        print(f"  {g:10s} {np.mean(scores):.2f}  ({len(scores)} mosse)")
+        print(f"  {g:10s} {np.mean(scores):.2f}  ({len(scores)} moves)")
     named = [int(r["what_ok"]) for r in rows if str(r.get("what_ok", "")) in ("0", "1")]
     if named:
-        print(f"Che cosa e' cambiato, indovinato: {sum(named)}/{len(named)}")
+        print(f"What changed, named correctly: {sum(named)}/{len(named)}")
 
 
 def main() -> None:
+    """Run the blind test live (--block for one block, --dry and --auto for tests, --speedup), or
+    only summarise finished runs (--summary). Answers are flushed to runs/visibility_*.csv after
+    every trial, so an interrupted session keeps them.
+    """
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--block", type=int, choices=(1, 2, 3, 4), help="run only this block")
     p.add_argument("--summary", nargs="+", metavar="CSV", help="only print the summary of these runs")
@@ -280,9 +288,9 @@ def main() -> None:
     out = Path("runs") / f"visibility_s{SEED}_{datetime.now():%Y%m%d_%H%M%S}_{'b%d' % args.block if args.block else 'all'}.csv"
     out.parent.mkdir(exist_ok=True)
     print(__doc__.split("\n\n")[1])
-    print(f"\nProve: {total} in {len(chosen)} blocchi. Risposte salvate in {out} (non aprirlo prima della fine).")
+    print(f"\nTrials: {total} in {len(chosen)} blocks. Answers saved to {out} (do not open it before the end).")
     if auto is None:
-        input("TouchDesigner a schermo intero, poi premi Invio per iniziare... ")
+        input("TouchDesigner full screen, then press Enter to start... ")
 
     rows, n = [], 0
     try:
@@ -292,12 +300,12 @@ def main() -> None:
                 block = blocks[b - 1]
                 look = base_look(*QUADRANTS[block[0]["base"]])
                 follow = follow_time(look.deformation)
-                print(f"\n=== Blocco {b}: nuovo aspetto di partenza, lascialo assestare ===")
+                print(f"\n=== Block {b}: new starting look, let it settle ===")
                 player.hold(look, max(20.0, 4 * follow))        # long settle after the change of base
                 for i, trial in enumerate(block, 1):
                     n += 1
                     row = run_trial(player, trial, items, look, max(8.0, 2.5 * follow),
-                                    f"Prova {n}/{total}", auto)
+                                    f"Trial {n}/{total}", auto)
                     row.update(block=b, trial_in_block=i)
                     if writer is None:
                         writer = csv.DictWriter(f, fieldnames=list(row))
@@ -306,13 +314,13 @@ def main() -> None:
                     f.flush()                                    # nothing lost if stopped
                     rows.append(row)
                 if b != chosen[-1] and auto is None:
-                    input("\nFine blocco. Pausa: premi Invio per continuare (Ctrl+C per fermarti)... ")
+                    input("\nEnd of block. Pause: press Enter to continue (Ctrl+C to stop)... ")
     except KeyboardInterrupt:
-        print("\nTest interrotto: le prove finite sono salvate.")
+        print("\nTest stopped: finished trials are saved.")
     finally:
         player.move(player.smoother.state, VisualAction(), 1.0)  # back to neutral (all 0.5)
     summarize(rows)
-    print(f"\nRisultati: {out}\nRiepilogo di piu' sessioni:  python check_visibility.py --summary runs/visibility_*.csv")
+    print(f"\nResults: {out}\nSummary of several sessions:  python check_visibility.py --summary runs/visibility_*.csv")
 
 
 if __name__ == "__main__":

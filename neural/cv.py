@@ -79,6 +79,12 @@ def run_linear(folds: list, names: list) -> None:
 
 
 def run_network(model_name: str, seed: int, folds: list, names: list, device: str) -> None:
+    """Train one network with one seed on all K folds and save its out-of-fold predictions.
+
+    Every fold starts from the same seeded weights, predicts its test rows and saves its weights;
+    predictions go back to original units so the folds can be concatenated. Skipped when the
+    result JSON exists, so an interrupted run resumes.
+    """
     name = f"{model_name}_seed{seed}"
     if (CV / f"{name}.json").exists():
         print(f"{name}: already done")

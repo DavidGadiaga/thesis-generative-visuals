@@ -56,8 +56,24 @@ def predict(model: nn.Module, X: np.ndarray, device: str, batch: int = 4096) -> 
 def train_model(model: nn.Module, Xfit, Yfit, Xstop, Ystop, device: str, lr: float = 1e-3,
                 weight_decay: float = 1e-4, seed: int = 0, verbose: bool = True,
                 max_epochs: int = MAX_EPOCHS, report=None) -> tuple:
-    """Train on the fit windows, early-stop on the stop windows; returns (best model, history, best epoch).
-    report(epoch, fit_loss, stop_loss) runs after every epoch so tuning can prune hopeless trials."""
+    """Train one network with early stopping on separate rows.
+
+    Each epoch shuffles the fit windows (all kept on the device), runs AdamW on the MSE in batches
+    of BATCH with gradients clipped at CLIP, and steps a cosine schedule from lr to 0 over
+    max_epochs. The stop error after each epoch decides when to stop (PATIENCE epochs without
+    improvement) and which weights to keep.
+
+    Args:
+        Xfit, Yfit: fit windows N x W x 5 and normalised targets N x 9, float32.
+        Xstop, Ystop: stop windows and targets, never trained on.
+        seed: fixes dropout masks and batch order; initial weights come from the caller.
+        max_epochs: also the length of the cosine schedule, so a shorter run decays faster.
+        report: optional report(epoch, fit_loss, stop_loss) after every epoch; tuning uses it to
+            prune hopeless trials by raising.
+
+    Returns:
+        (model with the best stop-error weights, per-epoch history dicts, best epoch index).
+    """
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     model.to(device)
@@ -107,6 +123,11 @@ def train_model(model: nn.Module, Xfit, Yfit, Xstop, Ystop, device: str, lr: flo
 
 
 def main() -> None:
+    """Train one network on the v1 split from the command line (--model, --W, --lr, --seed).
+
+    Prints R2 per quality next to the baselines and saves the result and the weights to
+    runs/neural_results/v1_*.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="TemporalCNN", choices=MODELS)
     ap.add_argument("--W", type=int, default=50)

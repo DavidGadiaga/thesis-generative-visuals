@@ -76,6 +76,16 @@ def starts(frames, shown, k, after):
 
 
 def run_one(job):
+    """B v1 and C-beat on one job (kind, playlist, seed) with identical input.
+
+    Steady clips: the E1 steady metrics plus every change start (all false alarms here) and how
+    many fall on a note, against the chance level with starts jittered by up to 0.5 s.
+    Transitions: the E1 transition metrics plus, per dimension that changes, the delay of the
+    first start after the boundary (within 10 s), whether it is on a note, and its chance level.
+
+    Returns:
+        One metrics row per condition.
+    """
     kind, playlist, seed = job
     src = EmopiaSource(playlist, seed=seed)
     frames, truth, ideals = frames_of(src)
@@ -122,6 +132,9 @@ def boot(d, rng):
 
 
 def main():
+    """Run every job in parallel (--workers) and print the three sections of the module docstring:
+    starts on a note, the delay cost, and the timing of false alarms.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     args = ap.parse_args()
