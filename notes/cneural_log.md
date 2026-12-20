@@ -277,3 +277,13 @@ a pre-registered evaluation.
   python -m neural.model); same training run to four decimals; 2-2.5 s per epoch instead of 40-80 s (1.3 min
   instead of 28). Two faces of one model, as in S4: the convolution for training (all instants in parallel), the
   loop for live use (one instant at a time, as the controls arrive).
+- Choice of the model and confirmation on F67 pre-registered as F68 (thesis_findings.md, 20 Dec), while the
+  cross-validation was running and before its results were read: best by mean per-row error; candidates
+  non-inferior within 0.02 (upper limit of the 95% bootstrap interval over rows); among them the fastest
+  in C; qualities usable by the critic if R2 >= 0.30 on the controller rows and on F67; F67 = the 32
+  versions re-rendered with the dataset pipeline, the clip as unit, the linear window as the bar to beat.
+- Correction to the noise ceiling planned on 20 Dec: the engine is frame-exact (a render repeated gives the
+  same frames), so rendering a sequence twice would give a ceiling of 1 and say nothing. What a 5-s window
+  cannot see is the earlier history and the state it left in the particle field. A meaningful ceiling:
+  render sequences that share the same last 5 s of controls after different earlier histories, and measure
+  how much the qualities still differ. Optional.

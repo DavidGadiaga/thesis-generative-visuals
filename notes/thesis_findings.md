@@ -1753,3 +1753,58 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
 - Phase 2 (reveal) NOT run: started once and stopped after g01 with no note
   (runs/f67_20261210_133516_reveal.csv); replaced by the observer's overall artistic synthesis with the
   names known (artistic_analysis.md, 10 Dec), reported separately as an artist's judgement.
+
+### F68 - C-neural: choice of the model and its confirmation on the F67 renders - PRE-REGISTRATION (20 Dec)
+- Written while the cross-validation (neural/cv.py) was running, before any of its results was read.
+  Already seen at that point: the version-1 results on one split (cneural_log.md: TemporalCNN 0.62,
+  Transformer 0.62, SSM 0.61, MLP 0.59, GRU 0.56, LSTM 0.54, linear window 0.48 mean R2; opening about
+  0.08 for every model) and, from a check of the code, the fold-0 results of LightGBM (mean R2 0.64) and
+  MiniRocket (0.52). No cross-validation summary, no per-fold result of the networks, no F67 data.
+- Why: nine candidates and nine qualities leave many ways to name a winner after the fact; the rule that
+  chooses the model C will use, and the test that confirms it on music never used, are fixed here.
+- Candidates: linear window, LightGBM, MiniRocket, MLP, TemporalCNN, GRU, LSTM, Transformer, SSM, as in
+  neural/cv.py and neural/classic.py (window 5 s; 5 folds of rows, stratified by kind; seeds 0-2 for the
+  networks, seed 0 for LightGBM and MiniRocket). If a tuning step with the same budget for every candidate
+  is run before step 4 closes, the rule is applied to the tuned results; the default results are reported too.
+- Error (neural/analysis.py): for every row, quality and candidate, the mean squared error of the
+  out-of-fold predictions divided by the variance of that quality over all rows; seeds averaged; then the
+  mean over the nine qualities, one number per row.
+- Choice rule:
+  1. Best: the lowest mean error over the 115 rows.
+  2. Non-inferior: a candidate whose per-row difference with the best (its error minus the best's) has
+     the upper limit of the 95% bootstrap interval over rows (10,000 resamples, seed 0) below 0.02.
+  3. Among the best and the non-inferior candidates, the fastest to run in C is chosen: the time to
+     predict 1,000 windows, median of 20 repetitions, on the training PC, same script for every candidate
+     (on CPU or GPU, whichever is faster for it). C queries the model for every candidate plan, so speed
+     is part of its usefulness.
+  Reported in any case: the full table, Wilcoxon p and share of rows better against the best, errors by
+  kind of row.
+- Final model: the average of the models of the chosen candidate already trained in the cross-validation
+  (5 folds x its seeds), none of which has seen F67; no retraining. The linear window for the comparison
+  on F67: the average of its 5 fold fits.
+- Qualities C's critic may use: those for which the final model has R2 >= 0.30 both on the controller
+  rows of the cross-validation (A, B v1, C v1, C-multi v1: the kind of data F67 contains; R2 over their
+  instants) and on F67. The others are reported as not predictable from the last 5 s of controls and are
+  not used to judge plans.
+- F67 data: the 32 versions (8 clips x A, B v1, C v1, C-multi v1; plan in runs/f67_plan.csv, which may be
+  read now that F67 is over) re-rendered one by one with the dataset pipeline (neural/render_night.py:
+  same reset and settle, central square, 720 px, crf 18); controls regenerated with
+  blind_tests.stage2.make_stream from the clip, seed and controller of the plan; qualities measured with
+  neural/measure_dataset.py; instants with less than 5 s of history skipped, as in the dataset. Before
+  any prediction is looked at: a few re-rendered frames compared by eye with the same moment in the F67
+  grid, and every quality checked to lie within the range of the dataset.
+- Unit on F67: the clip (8). The four versions of a clip share the music, so they are not independent.
+  Error per version as in the cross-validation (same variance of the dataset as scale), averaged per clip.
+- Criteria on F67:
+  - PRIMARY: the final model has a lower error than the linear window: the 95% bootstrap interval over
+    the 8 clips (10,000 resamples, seed 0) of (linear error - model error) lies above 0.
+  - SECONDARY, transfer to new music: the final model's mean R2 on F67 is not lower than its mean R2 on
+    the controller rows of the cross-validation by more than 0.10.
+  - CONFIRMED if both hold; PARTLY CONFIRMED if only the primary holds; NOT CONFIRMED if the primary fails.
+- If not confirmed: reported as it is. F67 is not used to choose another model or to retrain; a diagnosis
+  may follow on training rows only.
+- Expectations (before any cross-validation result): the best is a network with temporal structure
+  (TemporalCNN, Transformer or SSM) or LightGBM, and at least one other of these is non-inferior to it;
+  MiniRocket below them; opening below R2 0.30 for every candidate; on F67, R2 a few hundredths lower than
+  on the controller rows of the cross-validation, more for jerk and evolution.
+- Fixed during F68: engine v2, the nine measures, the dataset, the folds.
