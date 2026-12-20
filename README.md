@@ -37,6 +37,12 @@ flowchart LR
     E["Emotion estimate<br/>valence · arousal"] --> C
     C{{"Controller<br/>A · B · C · C-multi"}} --> S["Shared smoother"]
     S -- "OSC · 7 controls · 30 fps" --> TD["TouchDesigner<br/>particle sculpture"]
+    subgraph L ["C-neural · learned offline from a night of renders (in progress)"]
+        direction RL
+        Q["9 perceptual qualities<br/>measured on the frames"] --> N["learned world model<br/>controls → what the viewer sees"]
+    end
+    TD -. "rendered frames" .-> Q
+    N -. "judges C's plans" .-> C
 ```
 
 ## Artistic objective
@@ -78,7 +84,7 @@ crescents, spirals, vortices) rather than settle into one.
 <tr><td align="center"><sub>Calm, sad piano (low arousal, negative valence): cool halo, slow veils and spirals</sub></td></tr>
 </table>
 
-## Four controllers, four questions
+## Four controllers, four questions, and a fifth on the way
 
 | | The question it asks | How it answers |
 |---|---|---|
@@ -86,6 +92,7 @@ crescents, spirals, vortices) rather than settle into one.
 | **B** · stateful | *What has been happening lately?* | waits until a change is confirmed, then moves decisively, and holds the look within a section |
 | **C** · agentic | *What should happen next?* | sets goals and plans the visual development (develop, contrast, build, release), predicts the result with a world model, lets a critic reject bad plans, times changes on the music and remembers motifs to bring back when an emotion returns |
 | **C-multi** · team | *What if specialists decide together?* | colour, form and motion agents negotiate complementary moves through a shared state |
+| **C-neural** · learned *(in progress)* | *What will the viewer actually see?* | the same agent as C, with a world model learned from a night of renders: a network predicts nine qualities measured on the frames from the last 5 s of controls, so plans are judged on the image rather than on the control values |
 
 ## Highlights so far
 
