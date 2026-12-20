@@ -1,4 +1,4 @@
-"""Engine v2 check (9 Dec): renders on the revised engine (td/engine_v2.py run in TouchDesigner first).
+"""Engine v2 check (9 Dec): renders on the revised engine (touchdesigner/scripts/engine_v2.py run in TouchDesigner first).
 
     python checks/check_engine_v2.py             # look clips + motion clips (about 10-15 min)
     python checks/check_engine_v2.py --motion    # only the constant-speed motion clips

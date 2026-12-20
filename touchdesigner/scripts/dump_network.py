@@ -1,7 +1,7 @@
 """Write the whole network of the open TouchDesigner project to a JSON file, to compare two versions
 of Design 2 (the original and design2_thesis) parameter by parameter. Run in the Textport:
 
-    exec(open('C:/Users/david/OneDrive/Desktop/Thesis/Codes/td/dump_network.py').read())
+    exec(open('C:/Users/david/OneDrive/Desktop/Thesis/Codes/touchdesigner/scripts/dump_network.py').read())
 
 Output: Codes/runs/td_dump_<project name>.json. Read-only: it changes nothing in the project.
 For every operator under /project1: type, inputs, lock, every parameter (value, or expression and

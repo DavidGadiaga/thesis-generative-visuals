@@ -6,7 +6,7 @@ Two training A-B-A playlists of stage 2b, controller C v1, same seed and same mu
   b02  Q1 -> Q3 -> Q1   excited -> calm -> excited (99 s)
   b04  Q4 -> Q1 -> Q4   calm -> excited -> calm   (89 s)
 LEFT = engine v1 (the C v1 half of the stage 2 pair video, already rendered), RIGHT = engine v2
-(rendered now: run td/engine_v2.py in TouchDesigner first). Both cropped to the square around the
+(rendered now: run touchdesigner/scripts/engine_v2.py in TouchDesigner first). Both cropped to the square around the
 sphere, in sync, with the piano. Output: Videos/thesis_stage2/v2/compare_b02.mp4, compare_b04.mp4.
 """
 

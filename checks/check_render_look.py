@@ -9,7 +9,7 @@ It also shows how much C's development opens and closes the shape compared with 
 
 Renders (not blind, named by what they are) in Videos/thesis_stage2/look/:
   Q1 B v1 drift 0.5, Q1 B v1 drift 1.0, Q1 C-multi v1 drift 1.0, Q3 B v1 drift 1.0, Q3 C-multi v1 drift 1.0
-Needs td/setup_playback.py (version 2) in TouchDesigner and pip install imageio-ffmpeg.
+Needs touchdesigner/scripts/setup_playback.py (version 2) in TouchDesigner and pip install imageio-ffmpeg.
 """
 
 from dataclasses import replace

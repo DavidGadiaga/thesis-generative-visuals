@@ -14,12 +14,12 @@ music. Rendered, every version gets exactly 60 frames per second of music, the t
 patch (cook rate 60, Realtime off: the particle loop works per frame, the field per second, and the
 look depends on their ratio), and two renders of the same rows are identical.
 
-Each version is one file of rows (runs/stage2_play.tsv, read by td/setup_playback.py): 1 s with
+Each version is one file of rows (runs/stage2_play.tsv, read by touchdesigner/scripts/setup_playback.py): 1 s with
 reset 1 (drift and rotation integrators at 0, particles back home, no trails), SETTLE frames with
 the first look and the field still (drift 0), then the clip (rec 1, recorded). Drift is ENGINE_DRIFT
 (1.0, chosen on renders) in every condition during the clip: part of the visual engine, not of the
 controllers. Engine (6-7 Dec): cook rate 60, Realtime off, renders at nominal speed (TIME_SCALE 1),
-top of the speed range slowed to 3/4 in TouchDesigner (td/speed_top.py).
+top of the speed range slowed to 3/4 in TouchDesigner (touchdesigner/scripts/speed_top.py).
 
 Piano audio: data/stage2_audio/<clips>.wav, rendered from the MIDI (FluidR3 GM piano).
 ffmpeg: from imageio-ffmpeg (pip install imageio-ffmpeg) or on the PATH. TouchDesigner writes Motion

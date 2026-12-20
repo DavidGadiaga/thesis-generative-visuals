@@ -449,3 +449,10 @@ controller side (scenarios + controller A).
   stage2_test, f67, render_audio), tools/ (early manual tools). Imports, path roots (HERE) and the commands
   in docstrings and README updated (python -m <package>.<script>); every module checked to import; the
   TouchDesigner files stay at the top level for now. baselines/ keeps its frozen copies as they were.
+- 20 Dec, TouchDesigner files moved into touchdesigner/: design2_thesis.toe, shaders/ (palette_hue*.glsl),
+  scripts/ (the Textport scripts, formerly td/), alternative designs/, Backup/ (TouchDesigner's own
+  incremental saves) and touchdesigner_setup.md. Before the move the palette DAT (palette_shift_pixel) was
+  checked: it still named palette_hue.glsl (the October shader) as its file, but with Sync to File and Load
+  on Start off, so the text saved in the .toe (shader v10) was the one in use, also during the render night;
+  the file reference was cleared and the .toe saved. engine_v2.py now reads the shaders from
+  touchdesigner/shaders/; the Textport commands become exec(open('.../Codes/touchdesigner/scripts/<name>.py').read()).

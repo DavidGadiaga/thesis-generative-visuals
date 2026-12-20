@@ -1,5 +1,5 @@
 """Stage 2, step 0: is a render repeatable? The same clip, controller, input and seed rendered twice
-by TouchDesigner (td/setup_playback.py), then compared frame by frame.
+by TouchDesigner (touchdesigner/scripts/setup_playback.py), then compared frame by frame.
 
     python -m checks.check_repeat            # two renders (about 2-3 min), comparison, movies with audio
     python -m checks.check_repeat --compare  # only compare the two renders already made

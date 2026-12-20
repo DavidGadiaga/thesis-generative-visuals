@@ -152,7 +152,7 @@ pip install numpy matplotlib pretty_midi python-osc imageio-ffmpeg
 # no TouchDesigner, no dataset: a scripted 60 s scenario through B, controls printed and logged
 python -m tools.run_live sudden --controller B1 --dry
 
-# live: open design2_thesis.toe in TouchDesigner, then
+# live: open touchdesigner/design2_thesis.toe in TouchDesigner, then
 python -m tools.run_live sudden --controller B1
 ```
 
@@ -176,9 +176,7 @@ python -m evaluation.evaluate_c_multi --split train --quick   # C vs C-multi on 
 | `blind_tests/` | frame-exact renders and the blind comparisons on music (`stage2.py`, `render_stage2.py`, `stage2_test.py`: pairs; `f67.py`: 2 × 2 grids); piano audio from the MIDI clips (`render_audio.py`, FluidSynth) |
 | `neural/` | C-neural: perceptual qualities measured on the renders, the render night, the dataset and the world model |
 | `tools/` | early manual tools: live runs, OSC control of single knobs, plots of clips and scenarios |
-| `td/` | scripts run in the TouchDesigner Textport (playback, engine v1 / v2 settings, network dump) |
-| `design2_thesis.toe`, `palette_hue*.glsl` | the artwork in TouchDesigner and its palette shader |
-| `touchdesigner alternative designs/` | earlier TouchDesigner designs, not used now |
+| `touchdesigner/` | the artwork: `design2_thesis.toe`; `shaders/` (palette shader, v10 in use); `scripts/` run in the Textport (playback, engine v1 / v2 settings, network dump); `alternative designs/` (earlier designs, not used now); `touchdesigner_setup.md` |
 | `baselines/` | frozen snapshots of earlier evaluation states |
 | `notes/` | research log: findings, design notes, literature |
 | `docs/` | the artistic analysis results (Italian PDF) and the images of this page |

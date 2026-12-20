@@ -4,7 +4,7 @@
     python -m blind_tests.render_stage2 --check    # list what is done / missing, render nothing
 
 The plan is stage2.plan() (seed 65, training songs only, no song used twice). For every pair both
-versions are rendered by TouchDesigner on the final engine (td/setup_playback.py + td/speed_top.py:
+versions are rendered by TouchDesigner on the final engine (touchdesigner/scripts/setup_playback.py + touchdesigner/scripts/speed_top.py:
 cook rate 60, Realtime off, nominal speed, drift 1.0, speed top at 3/4) and assembled as ONE video:
 first version with the piano, 2 s of black, second version with the same piano. A catch pair (the
 same condition twice) is rendered once and shown twice: two renders of the same rows are identical

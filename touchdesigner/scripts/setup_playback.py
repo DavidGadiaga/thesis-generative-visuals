@@ -1,6 +1,6 @@
 """Frame-locked playback and rendering for stage 2. Run inside TouchDesigner, in the Textport:
 
-    exec(open('C:/Users/david/OneDrive/Desktop/Thesis/Codes/td/setup_playback.py').read())
+    exec(open('C:/Users/david/OneDrive/Desktop/Thesis/Codes/touchdesigner/scripts/setup_playback.py').read())
 
 Safe to run again: it rebuilds its own pieces. It does not change the look of Design 2.
 

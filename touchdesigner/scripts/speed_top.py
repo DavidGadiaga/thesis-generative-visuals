@@ -1,7 +1,7 @@
 """Slow down only the top of the speed range (excited music), keep the calm end as it is.
 Run in the TouchDesigner Textport:
 
-    exec(open('C:/Users/david/OneDrive/Desktop/Thesis/Codes/td/speed_top.py').read())
+    exec(open('C:/Users/david/OneDrive/Desktop/Thesis/Codes/touchdesigner/scripts/speed_top.py').read())
 
 Why (6 Dec): at the nominal speed of the original timing the calm clip (speed about 0.2-0.35) looks
 right, the excited one (speed about 0.6-0.8, Q1 / Q2 in A's mapping) looks right only at 3/4 speed.

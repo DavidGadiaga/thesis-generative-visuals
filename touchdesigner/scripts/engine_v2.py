@@ -1,6 +1,6 @@
 """Engine v2 (9 Dec): artistic revision of Design 2 after stage 2 (F65). Run in the Textport:
 
-    exec(open('C:/Users/david/OneDrive/Desktop/Thesis/Codes/td/engine_v2.py').read())
+    exec(open('C:/Users/david/OneDrive/Desktop/Thesis/Codes/touchdesigner/scripts/engine_v2.py').read())
 
 Three changes, the same for every condition (the controllers and every control-space result are
 unchanged; F62-F66 and F65 describe engine v1, kept in the git history of design2_thesis.toe):
@@ -74,7 +74,7 @@ set_expr(rate_par, RATE + ('' if UNDO else ' * ' + K_LOW))
 
 # 1. colour
 shader = root.op('palette_shift_pixel')
-shader.text = open(CODES + ('/palette_hue_v9.glsl' if UNDO else '/palette_hue_v10.glsl'), encoding='utf-8').read()
+shader.text = open(CODES + ('/touchdesigner/shaders/palette_hue_v9.glsl' if UNDO else '/touchdesigner/shaders/palette_hue_v10.glsl'), encoding='utf-8').read()
 
 print('ENGINE', 'v1 (undo)' if UNDO else 'v2')
 print('shader       :', shader.text.splitlines()[0])
