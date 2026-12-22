@@ -37,7 +37,7 @@ flowchart LR
     E["Emotion estimate<br/>valence · arousal"] --> C
     C{{"Controller<br/>A · B · C · C-multi"}} --> S["Shared smoother"]
     S -- "OSC · 7 controls · 30 fps" --> TD["TouchDesigner<br/>particle sculpture"]
-    subgraph L ["C-neural · learned offline from a night of renders (in progress)"]
+    subgraph L ["C-neural · learned offline from a night of renders"]
         direction RL
         Q["9 perceptual qualities<br/>measured on the frames"] --> N["learned world model<br/>controls → what the viewer sees"]
     end
@@ -128,7 +128,13 @@ crescents, spirals, vortices) rather than settle into one.
   jerk 0.09 → 0.45, evolution 0.32 → 0.68, mean 0.49 → 0.62), three networks (temporal CNN, state
   space model, Transformer) tie at the top, and opening stays out of reach of every model. A
   gradient-boosted tree model on 70 multi-scale summaries of the window edges them out (0.63), with the
-  whole gain on the random rows: on the controllers' rows all the good models are equal.
+  whole gain on the random rows: on the controllers' rows all the good models are equal. A rule written
+  before the results (best error, non-inferior within a margin, then the fastest inside the agent) chose
+  the temporal CNN: an average of 15 fold models, 66 ms for 1,000 windows on the GPU. Confirmed on music
+  it never saw (the 32 versions of the blind side-by-side test, re-rendered): better than the linear model
+  on 8 clips of 8, and as accurate as in the cross-validation (mean R² 0.61). Seven qualities are
+  predictable enough to judge plans; opening turns out to be the engine's own breathing, smooth and fast
+  but set by none of the controls.
 
 | Before: cook rate 30 and a broken colour cache | After: the final engine |
 |---|---|
@@ -192,6 +198,14 @@ python -m neural.model                        # the six networks: shapes, weight
 python -m neural.train --model TemporalCNN    # one network on one split, with early stopping
 python -m neural.cv                           # 5-fold cross-validation of every network, 3 seeds
 python -m neural.cv --summary                 # R² per quality, spread over folds and seeds
+python -m neural.classic                      # non-deep baselines: LightGBM and MiniRocket
+python -m neural.tune                         # hyperparameter search nested in the folds (Optuna)
+python -m neural.select_settings              # default or tuned settings, per candidate, on the stop rows
+python -m neural.analysis --chosen            # per-row comparison of all candidates (the choice rule)
+python -m neural.final_model --build LightGBM SSM TemporalCNN Transformer   # final models: fold averages
+python -m neural.speed                        # time of the final models inside the agent
+python -m neural.confirm_f67                  # confirmation on new music (needs render_night --f67)
+python -m neural.interpret                    # what the model learned: control importance, memory
 ```
 
 ## Repository layout
@@ -205,7 +219,7 @@ python -m neural.cv --summary                 # R² per quality, spread over fol
 | `evaluation/` | offline evaluations on EMOPIA: `evaluate_*.py`, `compare_conditions.py`, `sensitivity_*.py`, `stats_holdout.py` |
 | `checks/` | focused checks and the blind visibility tests |
 | `blind_tests/` | frame-exact renders and the blind comparisons on music (`stage2.py`, `render_stage2.py`, `stage2_test.py`: pairs; `f67.py`: 2 × 2 grids); piano audio from the MIDI clips (`render_audio.py`, FluidSynth) |
-| `neural/` | C-neural, the perceptual world model: the nine qualities measured on the frames (`descriptors.py`, eye-check strips in `strips.py`); the render night (`random_streams.py`, `dataset_plan.py`, `render_night.py`, `measure_dataset.py`); windows, split and folds (`dataset.py`); baselines (`baselines.py`); six networks (`model.py`); training (`train.py`) and cross-validation (`cv.py`) |
+| `neural/` | C-neural, the perceptual world model: the nine qualities measured on the frames (`descriptors.py`, eye-check strips in `strips.py`); the render night (`random_streams.py`, `dataset_plan.py`, `render_night.py`, `measure_dataset.py`); windows, split and folds (`dataset.py`); baselines (`baselines.py`, `classic.py`); six networks (`model.py`); training (`train.py`), cross-validation (`cv.py`), tuning (`tune.py`) and per-row analysis (`analysis.py`); the choice of the model (`select_settings.py`, `final_model.py`, `speed.py`), its confirmation on new music (`confirm_f67.py`) and its interpretation (`interpret.py`, `ssm_lags.py`) |
 | `tools/` | early manual tools: live runs, OSC control of single knobs, plots of clips and scenarios |
 | `touchdesigner/` | the artwork: `design2_thesis.toe`; `shaders/` (palette shader, v10 in use); `scripts/` run in the Textport (playback, engine v1 / v2 settings, network dump); `alternative designs/` (earlier designs, not used now); `touchdesigner_setup.md` |
 | `baselines/` | frozen snapshots of earlier evaluation states |
@@ -220,8 +234,9 @@ python -m neural.cv --summary                 # R² per quality, spread over fol
 - [x] Blind comparisons of the controllers on music: one after the other, then side by side
 - [x] Artistic analysis closed: [results, in Italian](docs/analisi_artistica_design2.pdf)
 - [x] C-neural: nine perceptual qualities, checked by eye; a night of renders (115 rows) measured
-- [x] C-neural: six networks compared in a 5-fold, 3-seed cross-validation
-- [ ] C-neural: tuning, uncertainty (ensembles), interpretation, then integration into C
+- [x] C-neural: six networks and three baselines compared in a 5-fold, 3-seed cross-validation, with tuning
+- [x] C-neural: model chosen by a pre-registered rule and confirmed on new music
+- [ ] C-neural: the learned model inside C, plans judged on the predicted image
 - [ ] Real emotion estimator and a study with viewers
 
 ## Data
