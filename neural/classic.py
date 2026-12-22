@@ -54,8 +54,11 @@ LGB_DEFAULT = {"n_estimators": 2000, "learning_rate": 0.05, "num_leaves": 31, "s
                "subsample_freq": 1, "colsample_bytree": 0.8}
 
 
-def fit_lightgbm(d: dict, seed: int, predict_on: str = "Xte", **params) -> tuple:
-    """(predictions on the windows d[predict_on], mean number of trees); params replace LGB_DEFAULT values."""
+def fit_lightgbm(d: dict, seed: int, predict_on: str = "Xte", models: list = None, **params) -> tuple:
+    """(predictions on the windows d[predict_on], mean number of trees); params replace LGB_DEFAULT values.
+
+    models, if a list, receives the 9 fitted models (one per quality): neural.final_model keeps them.
+    """
     import lightgbm as lgb
     Ffit, Fstop, Fte = (summary_features(d[k]) for k in ("Xfit", "Xstop", predict_on))
     P, trees = np.empty((len(Fte), d["Yfit"].shape[1]), np.float32), []
@@ -66,6 +69,8 @@ def fit_lightgbm(d: dict, seed: int, predict_on: str = "Xte", **params) -> tuple
                   callbacks=[lgb.early_stopping(50, verbose=False)])
         P[:, q] = model.predict(Fte)
         trees.append(model.best_iteration_)
+        if models is not None:
+            models.append(model)
     return P, float(np.mean(trees))
 
 

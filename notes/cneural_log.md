@@ -369,3 +369,85 @@ a pre-registered evaluation.
   3. SSM and LightGBM are essentially unchanged; LightGBM stays first (0.630 against 0.619).
   4. Default or tuned per candidate is decided on the stop rows (F68 addendum, written before these
      results of the competing candidates were read); not yet computed.
+- Default or tuned settings per candidate (22 Dec, neural/select_settings.py, F68 addendum): stop error
+  (mean squared error on the normalised qualities of the stop rows, mean over 5 folds x 3 seeds; LightGBM
+  refitted with seed 0, 5 folds). Saved in runs/neural_results/settings_choice.json.
+                    default   tuned   tuned lower   chosen
+    MLP              0.4299   0.4384      1/15       default
+    TemporalCNN      0.3969   0.4041      3/15       default
+    GRU              0.4512   0.4395     15/15       tuned
+    LSTM             0.4673   0.4495     15/15       tuned
+    Transformer      0.3979   0.4066      1/15       default
+    SSM              0.3959   0.3926      9/15       tuned
+    LightGBM         0.3825   0.3811       4/5       tuned
+  1. The stop rows agree with the test rows on the direction for six candidates of seven: tuning helps GRU
+     and LSTM in every fold and seed, hurts MLP, TemporalCNN and Transformer. LightGBM is the exception
+     (tuned slightly lower on the stop rows, slightly higher on the test rows: 0.630 against 0.631 R2),
+     consistent with the known bias of the addendum (tuned settings picked on these stop rows).
+  2. SSM and LightGBM are close calls (9/15 and 4/5); the rule is applied as written. Next: the choice
+     rule of F68 on these settings (neural.analysis --chosen).
+- Choice rule of F68 on the chosen settings (22 Dec, neural.analysis --chosen; * = tuned settings).
+  Mean R2 over all instants and mean per-row error: LightGBM* 0.631 / 0.361, SSM* 0.620 / 0.371,
+  TemporalCNN 0.617 / 0.374, Transformer 0.616 / 0.375, MLP 0.590 / 0.399, GRU* 0.582 / 0.407,
+  LSTM* 0.567 / 0.421, MiniRocket 0.532 / 0.454, linear window 0.486 / 0.499.
+  LightGBM* against the others (per-row error difference, 95% bootstrap interval over the 115 rows,
+  Wilcoxon p, share of rows where LightGBM* is better):
+    SSM*            0.010  [0.005, 0.015]  2e-05    68%
+    TemporalCNN     0.013  [0.009, 0.017]  2.6e-10  77%
+    Transformer     0.014  [0.009, 0.019]  3e-08    71%
+    MLP             0.038  [0.029, 0.048]  3.9e-14  82%
+    GRU*            0.046  [0.035, 0.058]  2.4e-15  83%
+    LSTM*           0.060  [0.047, 0.073]  1.6e-17  90%
+    MiniRocket      0.092  [0.074, 0.111]  1.4e-19  94%
+    linear window   0.138  [0.118, 0.158]  1.3e-20  99%
+  Error per row by kind (A, B v1, C v1, C-multi v1, random): LightGBM* 0.286 0.284 0.270 0.298 0.461;
+  SSM* 0.287 0.282 0.274 0.298 0.484; TemporalCNN 0.289 0.287 0.276 0.302 0.486; Transformer 0.288
+  0.284 0.272 0.298 0.492.
+  1. Step 1, best: LightGBM (tuned).
+  2. Step 2, non-inferior (upper limit below 0.02): SSM (tuned), TemporalCNN, Transformer (0.019, at the
+     edge). Out: MLP, GRU, LSTM, MiniRocket, linear window.
+  3. As before, the four are equal on the controllers' rows (within 0.005 per kind); LightGBM's lead
+     comes from the random rows.
+  4. Step 3 (the fastest in C) decides among the four: timing of the final models, interpretation fixed
+     in thesis_findings.md F68 before any timing.
+- Why opening is not predictable (22 Dec, exploratory, training data only: the 115 rows of the dataset,
+  same 5 folds; numpy checks, scripts not kept). Every model stays at R2 0.07-0.11 for opening.
+  1. Not measurement noise: within a row, opening is smooth. The mean of its 1 s neighbours (the instant
+     itself left out) explains R2 0.95 of it (depth 0.97, folds 0.98, brightness 0.99).
+  2. Fast: its correlation with itself is 0.98 after 0.1 s, 0.67 after 1 s, 0.27 after 3 s, 0.09 after
+     5 s, -0.02 after 10 s. The sphere opens and closes on a 1-3 s scale.
+  3. Not set by the controls, even on average: linear window (W = 50) R2 0.09 for opening at the
+     instant, 0.11 for its mean over the last 2 s, 0.13 over the last 5 s (depth: 0.38, 0.44, 0.52).
+  4. Not set by the engine's integrated state either. Every row starts from the same state (reset, then
+     settle with drift 0: field position and rotation at 0), so the field position is a function of the
+     time since the start (drift fixed at 1.0) and the rotation of the integral of the speed control.
+     Mean opening of the training rows at the same time since the start: R2 0.095; at the same rotation
+     integral: 0.05 (depth 0.03 and 0.02, folds 0.03 and -0.01).
+  Reading: opening is the engine's own fast breathing (the particle flow in the noise field), real and
+  visible, but not driven by the five controls nor by the time since the start. A longer window would not
+  help (its memory is gone by 5 s and the window adds 0.01 over the instant). It stays out of the critic
+  under the F68 rule (R2 < 0.30). Ways to use it would need a change outside the model: a control of the
+  engine that sets the opening (engine v2 is frozen: future work), or a live measure of the opening that
+  C reacts to (it predicts the next second, correlation 0.67), analogous to a performer listening to the
+  instrument.
+- Step 3 of the F68 rule, speed (22 Dec, neural/final_model.py builds the final models, neural/speed.py
+  times them as fixed in thesis_findings.md F68 before any timing). Time to predict 1,000 windows, median
+  of 20 after 3 warm-up calls, milliseconds (one fold model / final model = average of all fold models):
+                    device   one model   final model
+    LightGBM*        cpu        52.8        256.6      (5 members)
+    SSM*             cpu       165.6       2705.1      (15 members)
+    SSM*             cuda       37.4        602.4
+    TemporalCNN      cpu        36.6        344.4      (15 members)
+    TemporalCNN      cuda       10.0         65.9
+    Transformer      cpu        49.2       1003.6      (15 members)
+    Transformer      cuda       27.5        202.1
+  1. Chosen by the rule: TemporalCNN (default settings), on the GPU: 65.9 ms against 202.1 (Transformer),
+     256.6 (LightGBM) and 602.4 (SSM); no tie (the next is 3 times slower).
+  2. Final model of C-neural: the average of the 15 TemporalCNN fold models (5 folds x 3 seeds, neural.cv,
+     default settings), in runs/neural_results/final/. Per-row error 0.374 against 0.361 for LightGBM
+     (difference 0.013, interval [0.009, 0.017], inside the 0.02 margin); equal on the controllers' rows.
+  3. What it means for C: about 66 ms per 1,000 windows; a decision that scores 64 plans over a 5 s horizon
+     (64 x 50 windows) costs about 0.2 s with the full ensemble, within the slow agent's 1 s tick.
+  4. The SSM is slow despite its convolution form: at every call it rebuilds its kernel from the time
+     constants and applies it as a full W x W matrix per channel (neural/model.py, DiagonalSSM.forward).
+  Next: confirmation on F67 (neural.render_night --f67, neural.measure_dataset --f67, then the criteria).

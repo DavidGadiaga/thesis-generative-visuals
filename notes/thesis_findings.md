@@ -1828,3 +1828,14 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
     Accepted, because the only alternative would be the test rows.
   - Then the choice rule above is applied unchanged to the out-of-fold test predictions of the chosen
     settings. The default and the tuned results are both reported for every candidate.
+- Clarification of step 3 (22 Dec), written after the per-row results of the chosen settings and before
+  any timing was run.
+  - Best and non-inferior: LightGBM (tuned settings), SSM (tuned), TemporalCNN (default), Transformer
+    (default; upper limit 0.019).
+  - "The time to predict 1,000 windows" is measured on the final model as C will run it: the average of
+    all its fold models (networks: 5 folds x 3 seeds = 15 models; LightGBM: 5 fold models of 9 boosters,
+    seed 0), including LightGBM's summary features and the return to original units. Same 1,000 real
+    windows for every candidate, 3 warm-up calls, median of 20 repetitions; networks on CPU and GPU,
+    LightGBM on CPU; each candidate keeps its faster device. One fold model is timed too and reported.
+  - Times within 10% of each other count as a tie; a tie goes to the candidate with the lower per-row
+    error.

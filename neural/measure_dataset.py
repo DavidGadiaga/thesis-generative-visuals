@@ -12,6 +12,7 @@ delete the _qualities files (or use --force) and run it again; the night does no
 
     python -m neural.measure_dataset --limit 1    # a test on one row
     python -m neural.measure_dataset              # every rendered row not measured yet
+    python -m neural.measure_dataset --f67        # the F67 versions (neural.render_night --f67), same measures
 """
 
 import argparse
@@ -56,8 +57,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0, help="measure at most this many rows (a test)")
     ap.add_argument("--force", action="store_true", help="measure again rows already measured")
+    ap.add_argument("--f67", action="store_true", help="the F67 versions, from their own folders")
     a = ap.parse_args()
-    plan = json.load(open(PLAN, encoding="utf-8"))
+    global DATA, VIDEOS
+    if a.f67:                                                 # kept apart from the training data
+        DATA, VIDEOS = HERE / "runs" / "neural_f67", VIDEOS.parent / "neural_f67"
+        plan = json.load(open(HERE / "runs" / "neural_f67_plan.json", encoding="utf-8"))
+    else:
+        plan = json.load(open(PLAN, encoding="utf-8"))
     rendered = [r for r in plan if (VIDEOS / f"{r['id']}.mp4").exists()]
     print(f"{len(plan)} rows, {len(rendered)} rendered")
     done = 0

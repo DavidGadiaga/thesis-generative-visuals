@@ -16,9 +16,16 @@ The 9 qualities are measured later, by a separate script, so they can be measure
     python -m neural.render_night --check      # what is done / missing, render nothing
     python -m neural.render_night --limit 2    # a test: only the first 2 missing rows
     python -m neural.render_night              # the night (TouchDesigner open, as for F67)
+    python -m neural.render_night --f67        # the 32 versions of F67 instead, for the confirmation of F68
+
+--f67 renders the F67 versions (runs/f67_plan.csv: 8 clips x A, B v1, C v1, C-multi v1, same clip and seed as
+the blind test) with the same pipeline, into their own folders, so that they never mix with the training data:
+runs/neural_f67/ (controls, then qualities) and Videos/thesis_stage2/neural_f67/. The plan used is written to
+runs/neural_f67_plan.json, which neural.measure_dataset --f67 reads.
 """
 
 import argparse
+import csv
 import json
 import time
 from datetime import timedelta
@@ -33,6 +40,19 @@ DATA = S.HERE / "runs" / "neural_data"           # controls (small, in the proje
 OUT = S.VIDEOS / "neural"                         # videos (large, outside OneDrive)
 RAW = OUT / "raw"
 SIDE = 720                                        # pixels of the kept square video (the full central square)
+F67_CSV = S.HERE / "runs" / "f67_plan.csv"
+F67_PLAN = S.HERE / "runs" / "neural_f67_plan.json"
+
+
+def f67_rows() -> list:
+    """The 32 F67 versions as plan rows: one per clip and controller, with the clip's seed."""
+    rows = []
+    with open(F67_CSV, newline="", encoding="utf-8") as fh:
+        for g in csv.DictReader(fh):
+            for slot in "WXYZ":                       # the four blind positions of the grid
+                rows.append({"id": f"f67_{g['gid']}_{slot}", "kind": "controller", "controller": g[slot],
+                             "playlist": [g["clip"]], "seed": int(g["seed"]), "seconds": None})
+    return rows
 
 
 def final_video(row) -> object:
@@ -76,10 +96,18 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="list done / missing, render nothing")
     ap.add_argument("--limit", type=int, default=0, help="render at most this many rows (a test)")
+    ap.add_argument("--f67", action="store_true", help="the F67 versions, into their own folders")
     a = ap.parse_args()
-    plan = json.load(open(PLAN, encoding="utf-8"))
+    global DATA, OUT, RAW
+    if a.f67:
+        DATA, OUT = S.HERE / "runs" / "neural_f67", S.VIDEOS / "neural_f67"
+        RAW = OUT / "raw"
+        plan = f67_rows()
+        F67_PLAN.write_text(json.dumps(plan, indent=1), encoding="utf-8")
+    else:
+        plan = json.load(open(PLAN, encoding="utf-8"))
     todo = [r for r in plan if not final_video(r).exists()]
-    hours = sum(2 * (r["seconds"] + 11) for r in todo) / 3600
+    hours = sum(2 * ((r["seconds"] or 30) + 11) for r in todo) / 3600     # F67 clips: about 30 s each
     print(f"{len(plan)} rows, {len(plan) - len(todo)} done, {len(todo)} to do (about {hours:.1f} h)")
     if a.check or not todo:
         return
@@ -91,7 +119,8 @@ def main() -> None:
     for n, row in enumerate(todo, 1):
         times, sent = make_sequence(row)
         raw = RAW / f"{row['id']}.mov"
-        stage.render(sent, raw, run=9000 + plan.index(row))
+        stage.render(sent, raw, run=(9500 if a.f67 else 9000) + plan.index(row))
+        row["seconds"] = row["seconds"] or round(float(times[-1] - times[0]))
         save_controls(row, times, sent)
         compress(raw, final_video(row))
         raw.unlink()

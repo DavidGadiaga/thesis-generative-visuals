@@ -52,22 +52,22 @@ def network_stop_error(name: str, seed: int, f: int, d: dict, folder, settings: 
     net_hp = split_hp(settings)[0] if settings else {}
     net = make_model(name, W, **net_hp).to(device)
     path = folder / f"{name}_seed{seed}_fold{f}.pt"
-    # [A] load the weights saved in path into net, predict the stop windows of d, return their mse
-    #     with the stop targets of d (both normalised, like the training)
-    raise NotImplementedError("[A]")
+    net.load_state_dict(torch.load(path, map_location=device, weights_only=True))   # tensors only; any device
+    P = predict(net, d["Xstop"], device)
+    return mse(P, d["Ystop"])
 
 
 def lightgbm_stop_error(d: dict, settings: dict) -> float:
     """Stop error of LightGBM refitted with seed 0 on fold d; settings {} means LGB_DEFAULT."""
-    # [B] fit with fit_lightgbm so that it predicts the stop windows instead of the test ones,
-    #     then return their mse with the stop targets of d
-    raise NotImplementedError("[B]")
+    P, _ = fit_lightgbm(d, 0, predict_on="Xstop", **settings)     # same fit as neural.classic, scored on the stop rows
+    return mse(P, d["Ystop"])
 
 
 def choose(default: float, tuned: float) -> str:
     """'tuned' or 'default' from the two mean stop errors; a tie keeps the default."""
-    # [C]
-    raise NotImplementedError("[C]")
+    if tuned < default:                                            # strict: a tie keeps the default
+        return "tuned"
+    return "default"
 
 
 def main() -> None:
