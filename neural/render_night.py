@@ -73,10 +73,21 @@ def save_controls(row, times, sent) -> None:
              names=np.array(S.CONTROLS), kind=row["kind"], controller=row.get("controller", "random"))
 
 
+def readable_size(raw, tries: int = 40) -> tuple:
+    """(width, height) once ffmpeg can read the movie. render() returns as soon as the file is not empty, but
+    TouchDesigner may still be closing it (the index is written last): F67 g08_W failed once that way."""
+    for _ in range(tries):
+        try:
+            return S.video_size(raw)
+        except RuntimeError:
+            time.sleep(0.5)
+    return S.video_size(raw)                      # still unreadable after 20 s: let its error through
+
+
 def compress(raw, out) -> None:
     """Central square, SIDE px, H.264, 60 frames a second. Written under a temporary name and renamed at the
     end: a half-written file never looks like a finished row."""
-    w, h = S.video_size(raw)
+    w, h = readable_size(raw)
     side = min(w, h)
     x0, y0 = (w - side) // 2, (h - side) // 2
     part = out.with_suffix(".part.mp4")

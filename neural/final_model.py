@@ -65,13 +65,15 @@ class FinalModel:
         name: a candidate built with build().
         device: "cpu" or "cuda" (LightGBM always runs on the CPU).
         limit: use only the first `limit` members; timing one fold model uses limit=1.
+        folds: keep only the members of these folds; neural.interpret scores each fold's members on
+            that fold's test rows, which they never saw.
     """
 
-    def __init__(self, name: str, device: str = "cpu", limit: int = None):
+    def __init__(self, name: str, device: str = "cpu", limit: int = None, folds: list = None):
         info = json.loads((FINAL / f"{name}.json").read_text())
         self.name, self.device = name, device
         self.mu, self.sd = np.array(info["mu"], np.float32), np.array(info["sd"], np.float32)   # K x 9 each
-        members = info["members"][:limit]
+        members = [m for m in info["members"] if folds is None or m["fold"] in folds][:limit]
         if name == "LightGBM":
             import lightgbm as lgb
             self.members = [(m["fold"], [lgb.Booster(model_file=str(FINAL / f"LightGBM_fold{m['fold']}_q{q}.txt"))

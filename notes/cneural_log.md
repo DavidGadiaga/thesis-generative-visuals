@@ -451,3 +451,59 @@ a pre-registered evaluation.
   4. The SSM is slow despite its convolution form: at every call it rebuilds its kernel from the time
      constants and applies it as a full W x W matrix per channel (neural/model.py, DiagonalSSM.forward).
   Next: confirmation on F67 (neural.render_night --f67, neural.measure_dataset --f67, then the criteria).
+- F67 confirmation data (22 Dec): the 32 versions (8 clips x A, B v1, C v1, C-multi v1; runs/f67_plan.csv)
+  re-rendered with the dataset pipeline (neural.render_night --f67; one compression started before
+  TouchDesigner had closed the movie, fixed by waiting until the movie is readable, the version rendered
+  again) and measured (neural.measure_dataset --f67): 11,400 instants in runs/neural_f67/.
+  Checks fixed in F68 before any prediction was looked at:
+  1. By eye: six frames (g01 W 12 s, g03 Z 20 s, g05 Y 8 s, g08 X 25 s, g06 X 30 s, g02 Z 15 s) next to the
+     same moment of the F67 grid videos (runs/neural_f67/eyecheck.jpg): the same image in every pair.
+  2. Range: every quality of every F67 instant lies within the range of the dataset (0% outside for all
+     nine); means close to the dataset's (evolution 0.084 against 0.104, the largest gap).
+- F68 confirmation on F67 (22 Dec, neural/confirm_f67.py; final model = average of the 15 TemporalCNN fold
+  models; linear window = average of its 5 fold fits; 32 versions, 8 clips, 9,800 instants with 5 s of past).
+  Error per clip (mean of its 4 versions), model / linear: g01 0.343 / 0.366, g02 0.056 / 0.185,
+  g03 0.061 / 0.159, g04 0.156 / 0.197, g05 0.343 / 0.379, g06 0.227 / 0.265, g07 0.163 / 0.186,
+  g08 0.220 / 0.256.
+  PRIMARY: linear - model 0.053, 95% bootstrap interval over the clips [0.032, 0.080]; the model is better
+  in 8 of 8 clips. Holds.
+  SECONDARY: mean R2 0.601 on the controllers' rows of the cross-validation (out of fold, seeds averaged),
+  0.605 on F67: no drop (margin 0.10). Holds.
+  VERDICT: CONFIRMED.
+                           bright  density  warmth  folds  opening  depth  motion  jerk  evolution  mean
+    controllers' rows (CV)  0.90    0.74     0.98    0.57   0.12     0.42   0.80    0.26   0.61     0.601
+    F67, TemporalCNN        0.92    0.81     0.99    0.55   0.15     0.42   0.84    0.15   0.62     0.605
+    F67, linear window      0.85    0.75     0.97    0.49   0.08     0.39   0.74   -0.28   0.36     0.482
+  Qualities C's critic may use (R2 >= 0.30 on both): brightness, density, warmth, folds, depth, motion,
+  evolution. Out: opening (see the diagnosis above) and jerk (0.26 and 0.15).
+  Error by controller (model): A 0.194, B v1 0.197, C v1 0.176, C-multi v1 0.217.
+  Not pre-registered, for step 5: correlation between the spread of the 15 members and the absolute error,
+  per quality: brightness 0.14, density 0.12, warmth 0.06, folds 0.33, opening 0.26, depth 0.30, motion
+  -0.05, jerk 0.11, evolution -0.04. On new music played by the same controllers the spread says little
+  about the error: the error there comes mostly from the engine's own variation, which members trained on
+  the same kind of data share. Whether the spread rises for control sequences unlike the training data (the
+  case it is meant for in step 5) is not tested here; step 5 measures the chosen plans directly.
+- What the model has learned (22 Dec, neural/interpret.py; TemporalCNN, out of fold, seeds averaged: mean
+  R2 0.630 over all rows; training data only).
+  1. Drop in R2 when one control is shuffled between windows (random rows, where the controls are
+     independent | controllers' rows). Largest per control:
+       density      brightness 0.86 | 1.31, evolution 0.87 | 1.21, density 0.65 | 0.79, motion 0.56 | 0.51
+       palette      warmth 1.91 | 1.76, brightness 0.63 | 1.07, evolution 0.62 | 0.66, jerk 0.56 | 1.67
+       deformation  folds 0.40 | 0.30, depth 0.25 | 0.32
+       speed        folds 0.30 | 0.33, motion 0.24 | 0.35, depth 0.21 | 0.38
+       turbulence   folds 0.16 | 0.09, everything else 0.06 or less
+     (A drop above 1 means the prediction becomes worse than the mean.) As expected from the engine:
+     palette sets warmth, density sets density and brightness, deformation and speed set the form (folds,
+     depth), speed the motion. Palette and density also drive the time qualities: a change of colour or of
+     the amount of light is change of the image. Not expected: turbulence moves none of the nine qualities
+     much. In F67 the observer's preference followed turbulence (C v1 the most turbulent in every clip):
+     what the eye responded to may be only partly inside the nine measures. Not tested.
+  2. Memory curve (R2 when only the last k s are kept and older instants are held at the value k s ago):
+       k (s)        0.5   1     2     3     4     5
+       brightness   0.90  0.90  0.91  0.91  0.91  0.91   (density, warmth, folds, depth: flat the same way)
+       motion       0.67  0.74  0.75  0.75  0.75  0.75
+       jerk         0.48  0.49  0.48  0.48  0.48  0.48
+       evolution    0.16  0.20  0.28  0.40  0.55  0.69
+     The look of the image depends on the last half second (the engine's lags are short: turbulence 0.5 s
+     rising, 1.5 s falling); motion needs about 1 s (the inertia of the particles); evolution needs the whole
+     window, because it is itself a change measured over 5 s. The 5 s window is set by evolution.

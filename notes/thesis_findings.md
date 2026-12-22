@@ -1839,3 +1839,22 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
     LightGBM on CPU; each candidate keeps its faster device. One fold model is timed too and reported.
   - Times within 10% of each other count as a tie; a tie goes to the candidate with the lower per-row
     error.
+
+### F68 - C-neural: choice of the model and its confirmation on the F67 renders - RESULT (22 Dec)
+- Settings (addendum): tuned for GRU, LSTM, SSM, LightGBM; default for MLP, TemporalCNN, Transformer (stop
+  error; the stop rows agree with the test rows on the direction for six candidates of seven).
+- Choice rule: best LightGBM (tuned, per-row error 0.361); non-inferior SSM (tuned, 0.371, upper limit
+  0.015), TemporalCNN (0.374, 0.017), Transformer (0.375, 0.019). Fastest final model on 1,000 windows:
+  TemporalCNN 65.9 ms (GPU), Transformer 202.1, LightGBM 256.6 (CPU), SSM 602.4. Chosen: TemporalCNN with
+  default settings; final model the average of its 15 fold models.
+- F67 (32 versions re-rendered, eye check and range check passed before any prediction): PRIMARY holds
+  (linear - model 0.053, 95% interval over the 8 clips [0.032, 0.080], better in 8 of 8 clips); SECONDARY
+  holds (mean R2 0.601 on the controllers' rows of the cross-validation, 0.605 on F67). CONFIRMED.
+- Critic qualities (R2 >= 0.30 on both): brightness, density, warmth, folds, depth, motion, evolution. Not
+  usable: opening (0.12 / 0.15: the engine's own fast variation, not set by the controls; cneural_log.md)
+  and jerk (0.26 / 0.15).
+- Expectations written before the cross-validation, checked: the best is LightGBM and other candidates are
+  non-inferior (as expected); MiniRocket below them (yes); opening below 0.30 for every candidate (yes); on
+  F67 R2 a few hundredths lower than on the controllers' rows, more for jerk and evolution (no: equal on
+  average; jerk lower, 0.15 against 0.26; evolution equal).
+- Details, tables and the interpretation of the model: cneural_log.md (22 Dec).
