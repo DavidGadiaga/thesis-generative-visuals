@@ -349,3 +349,23 @@ a pre-registered evaluation.
   4. Provisional reading of F68 (the rule applies after the tuning): LightGBM best; SSM and TemporalCNN
      non-inferior (upper limits 0.018 < 0.02), the Transformer at the limit (0.020); the choice among them
      would then go to the fastest in C. Tuning of all candidates, LightGBM included, launched on 20 Dec.
+- Hyperparameter tuning (20-21 Dec, neural/tune.py: Optuna TPE + MedianPruner, 15 trials per candidate and
+  fold, nested in the 5 folds; during the search half the fit windows and at most 60 epochs; final models
+  on the full fit windows, seeds 0-2, LightGBM seed 0; about 9 h). Mean R2 over folds and seeds:
+                    default   tuned    diff     jerk default -> tuned   evolution default -> tuned
+    MLP              0.590    0.580   -0.010         0.20 -> 0.16              0.69 -> 0.69
+    TemporalCNN      0.616    0.610   -0.007         0.45 -> 0.40              0.68 -> 0.68
+    GRU              0.570    0.581   +0.011         0.08 -> 0.15              0.67 -> 0.68
+    LSTM             0.554    0.566   +0.012         0.06 -> 0.16              0.61 -> 0.63
+    Transformer      0.614    0.608   -0.006         0.42 -> 0.39              0.70 -> 0.70
+    SSM              0.616    0.619   +0.002         0.42 -> 0.46              0.71 -> 0.71
+    LightGBM         0.631    0.630   -0.001         0.49 -> 0.48              0.67 -> 0.67
+  1. Tuning helps the two recurrent networks, which stopped very early with the default settings (higher
+     learning rates, little dropout), but they stay well below the top group.
+  2. It slightly hurts the MLP, the TemporalCNN and the Transformer. The search chose higher learning rates
+     (TemporalCNN: 1.2e-3 to 2.5e-3 in 4 of 5 folds) and the final trainings stopped sooner: a low-fidelity
+     search (half the data, 60 epochs, which also shortens the cosine schedule, pruning after 5 epochs)
+     rewards settings that learn fast rather than those that generalise best with full training.
+  3. SSM and LightGBM are essentially unchanged; LightGBM stays first (0.630 against 0.619).
+  4. Default or tuned per candidate is decided on the stop rows (F68 addendum, written before these
+     results of the competing candidates were read); not yet computed.

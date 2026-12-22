@@ -15,6 +15,7 @@ Why rows and not instants, why paired: see the research dossier, section 4.5.
     python -m neural.analysis                  # tables
     python -m neural.analysis --plots          # and the figures
     python -m neural.analysis --tuned          # the same for the tuned networks (neural.tune)
+    python -m neural.analysis --chosen         # per candidate, default or tuned (neural.select_settings): F68
 Needs scipy (pip install scipy) for the Wilcoxon test.
 """
 
@@ -44,6 +45,21 @@ def load_oof(folder=CV) -> tuple:
         preds[model].append(z["P"])
     names = json.loads((folder / "linear_window.json").read_text())["names"]
     return dict(preds), Y, ids, names
+
+
+def load_chosen() -> tuple:
+    """load_oof of neural.cv, with every candidate whose tuned settings won on the stop rows taken from
+    cv_tuned instead (neural.select_settings). Those are renamed with a trailing * so the tables show it.
+    """
+    from neural.select_settings import CHOICE
+    preds, Y, ids, names = load_oof(CV)
+    tuned, _, tuned_ids, _ = load_oof(CV_TUNED)
+    assert (tuned_ids == ids).all(), "cv and cv_tuned: instants in a different order"
+    for model, c in json.loads(CHOICE.read_text()).items():
+        if c["choice"] == "tuned":
+            del preds[model]
+            preds[model + "*"] = tuned[model]
+    return preds, Y, ids, names
 
 
 def row_errors(P: np.ndarray, Y: np.ndarray, ids: np.ndarray, scale: np.ndarray) -> tuple:
@@ -76,13 +92,19 @@ def compare(Ea: np.ndarray, Eb: np.ndarray, rng: np.random.Generator) -> dict:
 def main() -> None:
     """Read the out-of-fold predictions and print the ranking, the paired per-row tests against
     the best model and the error by kind of row; --plots also draws one row of every kind,
-    --tuned reads cv_tuned instead of cv.
+    --tuned reads cv_tuned instead of cv, --chosen the settings chosen per candidate.
     """
     ap = argparse.ArgumentParser()
     ap.add_argument("--plots", action="store_true")
-    ap.add_argument("--tuned", action="store_true", help="the results of neural.tune instead of neural.cv")
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--tuned", action="store_true", help="the results of neural.tune instead of neural.cv")
+    which.add_argument("--chosen", action="store_true", help="per candidate, as chosen by neural.select_settings")
     args = ap.parse_args()
-    preds, Y, ids, names = load_oof(CV_TUNED if args.tuned else CV)
+    if args.chosen:
+        preds, Y, ids, names = load_chosen()
+        print("* tuned settings (lower stop error); the others default")
+    else:
+        preds, Y, ids, names = load_oof(CV_TUNED if args.tuned else CV)
     scale = Y.var(0)                                           # variance of each quality over all rows
     rng = np.random.default_rng(BOOT_SEED)
 
@@ -116,7 +138,8 @@ def main() -> None:
         print(f"{m:18s}" + "".join(f"{errors[m][kinds == k].mean():12.3f}" for k in KINDS))
 
     if args.plots:
-        plot_rows(preds, Y, ids, names, [best, "linear_window"], kind_of, "_tuned" if args.tuned else "")
+        suffix = "_tuned" if args.tuned else "_chosen" if args.chosen else ""
+        plot_rows(preds, Y, ids, names, [best, "linear_window"], kind_of, suffix)
 
 
 def plot_rows(preds: dict, Y: np.ndarray, ids: np.ndarray, names: list, models: list, kind_of: dict,
