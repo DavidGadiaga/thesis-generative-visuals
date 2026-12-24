@@ -507,3 +507,24 @@ a pre-registered evaluation.
      The look of the image depends on the last half second (the engine's lags are short: turbulence 0.5 s
      rising, 1.5 s falling); motion needs about 1 s (the inertia of the particles); evolution needs the whole
      window, because it is itself a change measured over 5 s. The 5 s window is set by evolution.
+- Time constants learned by the SSM (24 Dec, neural/ssm_lags.py; tuned SSM, 15 fold models, not the chosen
+  model). Share of the weight (|C x B| of each lag; first layer split by control through the embedding,
+  a rough reading) by time constant, and the weighted median:
+                      direct  < 0.3 s  0.3-0.7  0.7-2   2-5   > 5 s   median
+    at the start       0.00    0.25     0.19    0.19   0.19   0.19    0.86 s
+    1st, density       0.10    0.33     0.22    0.12   0.10   0.12    0.47 s
+    1st, speed         0.11    0.32     0.22    0.13   0.11   0.12    0.47 s
+    1st, turbulence    0.10    0.31     0.21    0.13   0.11   0.13    0.55 s
+    1st, palette       0.11    0.47     0.14    0.10   0.08   0.10    0.30 s
+    1st, deformation   0.11    0.29     0.23    0.13   0.11   0.13    0.53 s
+    2nd layer          0.09    0.27     0.26    0.13   0.10   0.16
+  1. Training moved the weight towards short lags for every control (median 0.86 s -> about 0.5 s; lags
+     over 2 s from 38% to about 22%), in agreement with the memory curve (the look depends on the last
+     half second).
+  2. Palette is clearly the fastest (47% under 0.3 s, median 0.30 s): the engine applies it through the
+     shader at once.
+  3. Turbulence and deformation are the slowest (0.55 and 0.53 s against 0.47 for density and speed), in
+     the direction of turbulence's Lag (0.5 s rising, 1.5 s falling), but the differences are small and
+     there is no separate peak near 1.5 s. A partial rediscovery of the engine: the fast-slow order is
+     right, the exact constants are not recovered (the first layer mixes the controls, and the window
+     restarts every lag at its first value).

@@ -28,9 +28,8 @@ BANDS = ("direct", "< 0.3 s", "0.3-0.7", "0.7-2", "2-5", "> 5 s")
 def lag_weights(layer) -> tuple:
     """(time constants, weights), channels x states each, of one DiagonalSSM layer."""
     tau = layer.time_constants().numpy()
-    # [A] the weight of each lag, |C * B| (channels x states), as a numpy array: layer.C and layer.B are
-    #     parameters, so take .detach() before .numpy()
-    raise NotImplementedError("[A]")
+    w = (layer.C * layer.B).abs().detach().numpy()          # element by element: each lag its own gain
+    return tau, w
 
 
 def shares(tau: np.ndarray, w: np.ndarray, direct: np.ndarray) -> np.ndarray:
@@ -58,9 +57,7 @@ def main() -> None:
         tau, w = lag_weights(first)
         D = first.D.abs().detach().numpy()
         for k, control in enumerate(CONTROLS):
-            # [B] the weight control k puts on each lag of the first layer: its embedding into the channel,
-            #     E[:, k] (one value per channel), times w (channels x states); [:, None] lines the shapes up
-            wk = None
+            wk = w * E[:, k][:, None]                        # [:, None]: one value per channel, spread on its lags
             per_control[control].append(shares(tau, wk, E[:, k] * D))
             medians[control].append(weighted_median(tau, wk))
         tau2, w2 = lag_weights(net.ssms[1])
