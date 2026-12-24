@@ -1858,3 +1858,83 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
   F67 R2 a few hundredths lower than on the controllers' rows, more for jerk and evolution (no: equal on
   average; jerk lower, 0.15 against 0.26; evolution equal).
 - Details, tables and the interpretation of the model: cneural_log.md (22 Dec).
+
+### F69 - C-neural: C judges its plans on the predicted image (step 5) - PRE-REGISTRATION (24 Dec)
+- Status: FIXED on 24 Dec after review, before anything of C-neural was built or run. A change before the
+  first run is recorded here as a dated amendment.
+- Question (RQ6): when C judges its plans on what the viewer will see (the learned model of F68) instead of
+  on the control values, do its development moves reach the eye, without losing what C v1 keeps (emotion
+  readable from the controls, coupling with the music)?
+- Why: on the final engine some of C's moves are not visible (F66: palette alone, density alone, speed
+  alone, the intensity layer at C's sizes). C v1's critic counts a DEVELOP or CONTRAST as fully realised
+  when the controls move by 0.10 (critic.py, desired_change), whatever the image does.
+- C-neural v1 = C v1 (C_MEMORY, every number copied; frozen files unchanged; new code in its own module)
+  with only these changes:
+  1. Prediction of the image: for every candidate, the control trajectory the hand-built world model
+     already computes over the plan is appended to the last 5 s of controls sent (10 per second); the
+     final model of F68 (average of the 15 TemporalCNN fold models) predicts the 7 critic qualities
+     (brightness, density, warmth, folds, depth, motion, evolution) at the end of the plan, for the plan
+     and for hold (current offsets kept), member by member.
+  2. Goal of DEVELOP and CONTRAST, the visible change V = max over the 7 qualities of
+     max(0, |D_q| - S_q) / sigma_q, where D_q is the mean over the 15 members of (plan - hold), S_q their
+     standard deviation (prudence: only the change the members agree on counts), sigma_q the engine's
+     own variation of the quality: the residual standard deviation of the model on the controllers' rows
+     of the cross-validation (out of fold, seeds averaged): brightness 0.0155, density 0.0797, warmth
+     0.0123, folds 0.0076, depth 0.0937, motion 0.0093, evolution 0.0184. goal = min(1, V): full when the
+     change stands one sigma_q above the image's own variation in at least one quality. It replaces
+     min(1, |change of controls| / 0.10).
+  3. Image limits, a hard rule like the control limits: a plan is rejected if it pushes a predicted
+     quality outside the 5-95% range of that quality on the controllers' rows of the dataset further than
+     hold already is (upper: "too full"; lower: "empty"). Ranges: brightness 0.077-0.237, density
+     0.356-0.849, warmth -0.108-0.113, folds 0.026-0.064, depth 0.608-0.995, motion 0.020-0.086,
+     evolution 0.045-0.144.
+  4. Everything else identical: perception (B v1), goals and their triggers, candidates, beat timing,
+     memory, the emotion, control-limit and speed rules, the other score terms and their weights.
+  No free parameter is tuned: 1 sigma_q, one standard deviation of prudence and the 5-95% range are fixed
+  here from training data only.
+- Conditions: C v1 (reference); C-neural (TemporalCNN). Exploratory, for the visual test only:
+  C-neural-LGBM (the same with the LightGBM final model of F68, its own sigma_q and ranges computed the
+  same way) and, if decided at the checkpoint of 15 January, C-multi-neural (C-multi v1 with changes 1-3).
+- Procedure: smoke test (training, a few clips); the control-level evaluation on training songs (the E5
+  inputs and code: steady clips seeds 2000+, A-B-A playlists seeds 4000+); T1. Changes allowed after the
+  training run: bug fixes only, recorded here before the held-out run; any other change gets a new name.
+  Then the held-out evaluations ONCE (T2-T4), then the visual test (T5).
+- T1, verification on training songs (the check against a planner that exploits the model's errors): 16
+  training steady clips (4 per quadrant, seed 69) run with C-neural, rendered with the dataset pipeline
+  and measured. Criteria: (a) the model's per-row error on these renders, computed as in neural.analysis,
+  is not higher than on the controllers' rows of the cross-validation (0.284) by more than 0.05; (b) for
+  the accepted DEVELOP and CONTRAST moves, the correlation between the predicted and the measured change
+  over the move (max over the 7 qualities, in sigma_q) is above 0. If T1 fails, C-neural is not frozen:
+  diagnosis on training songs only, a new name, this entry amended before any held-out run.
+- T2, control level, held-out (val + test songs, the E5 inputs), H11: non-inferiority of C-neural against
+  C v1 with the margins of E5 (F58 H8): steady readable 1 pp, music r speed / density 0.02, palette jitter
+  +0.001; A-B-A readable 1 pp, readable 4-10 s after a change 2 pp. Paired bootstrap, 10,000 resamples,
+  seed 0. Reported, not tested: Vendi, identity, offset size and path, effort, moves per minute by goal,
+  share of DEVELOP / CONTRAST plans rejected by the image limits.
+- T3, image level, held-out, H12 (PRIMARY): 24 held-out steady clips (6 per quadrant, seed 69), run with
+  C v1 and C-neural (same clip, seed and inputs), rendered and measured. For each accepted DEVELOP or
+  CONTRAST move, the measured change over the move (max over the 7 qualities, in sigma_q, measured at the
+  start and at the end of the move); one mean per clip and condition. H12: C-neural - C v1 > 0, the 95%
+  bootstrap interval over the 24 clips (paired, 10,000 resamples, seed 0) above 0.
+- T4, blind visibility test on the final engine at drift 1, H13: 12 accepted development moves of each
+  condition, drawn at random (seed 69) from the T3 runs, plus 6 catch trials (the same moment without the
+  move), 30 trials, random order, named only by number. Each trial is 14 s, rendered with the look and the
+  music-driven part of the controls held at their values of that moment, so that only the move changes
+  the controls (the engine keeps its own motion at drift 1); the move starts at 4 s. Same format as F66, so
+  that the result compares directly with it. Question and scoring as F62 / F66 ("did the image change?":
+  s 1, f 0.5, n 0). Valid if at most 1 of the 6 catch trials is scored above 0. H13: mean score of
+  C-neural's moves > C v1's (95% bootstrap interval over the trials above 0). It measures the move in
+  isolation, not the whole artwork with its music (that is T5).
+- T5, blind visual comparison (exploratory): 8 new held-out clips (not in the dataset, not in F67, 25-45
+  s, two per quadrant, seed 69), each rendered with C v1, C-neural, C-neural-LGBM and a fourth condition
+  (C-multi-neural if decided on 15 January, else C-multi v1), in 2 x 2 grids with random positions, ranked
+  on the five F67 criteria. Reported: mean ranks, Friedman p, share of grids where C-neural ranks above
+  C v1 on "develop" and on "like".
+- Expectations, written before anything is run: T1 passes (the error on C-neural's renders close to the
+  cross-validation's); H11 holds (the emotion rules are unchanged); H12 holds, with fewer moves of palette
+  or density alone; H13 holds but with a modest difference (one observer, 12 moves each); in T5 C-neural
+  and C-neural-LGBM rank close to each other (their predictions differ little).
+- Known caveats, fixed in advance: a larger visible change may come with larger moves (offset size and path
+  reported next to H12, as in F58); the image limits may reduce the number of development moves (reported);
+  sigma_q contains the model's error as well as the engine's variation, so the threshold is conservative;
+  T4 removes the music-driven part to isolate the move, so it measures the move, not the whole artwork.

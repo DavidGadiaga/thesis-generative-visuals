@@ -526,5 +526,24 @@ a pre-registered evaluation.
   3. Turbulence and deformation are the slowest (0.55 and 0.53 s against 0.47 for density and speed), in
      the direction of turbulence's Lag (0.5 s rising, 1.5 s falling), but the differences are small and
      there is no separate peak near 1.5 s. A partial rediscovery of the engine: the fast-slow order is
-     right, the exact constants are not recovered (the first layer mixes the controls, and the window
-     restarts every lag at its first value).
+     right, the exact constants are not recovered.
+  4. Why not, in order of evidence: (a) the measured qualities depend little on turbulence (shuffling it
+     costs at most 0.16 of R2, folds; the other controls cost up to 1.9), so the targets carry little of
+     its lag to learn from; (b) the first layer mixes the controls, so a lag is rarely one control's
+     alone; (c) every window restarts each lag at its first value, so lags longer than the window are
+     not separable from a slow drift. (a) is measured; (b) and (c) are plausible, not tested. A direct
+     test (an SSM trained on a signal passed through a known Lag) is left as a possible check.
+- Mixing different models (24 Dec, exploratory, after the F68 choice; not a candidate of F68 and not tested
+  on F67). Average of the out-of-fold predictions already saved (seeds averaged inside each model):
+                              R2 mean   row error   controllers' rows   random rows
+    TemporalCNN                 0.630      0.363           0.284            0.465
+    LightGBM (tuned)            0.631      0.361           0.284            0.461
+    TemporalCNN + LightGBM      0.644      0.350           0.280            0.440
+    + SSM + Transformer         0.647      0.347           0.278            0.436
+  TemporalCNN + LightGBM against TemporalCNN alone: 0.013 lower error per row, 95% bootstrap interval over
+  rows [0.011, 0.016], better on 90% of rows (all four: 0.016 [0.013, 0.019], 94%). A tree model and a
+  convolutional network make partly different errors, so their average is better than either; the gain is
+  mostly on the random rows (unusual control sequences), little on the controllers' rows. Cost inside C:
+  about 0.32 s per 1,000 windows instead of 0.07. Kept out of C, which uses the TemporalCNN chosen and
+  confirmed under F68; reported as a direction for future work (and possibly a better uncertainty: the
+  disagreement between two different kinds of model, not tested).
