@@ -1965,3 +1965,10 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
 - T1 result (25 Dec): PASSES. (a) per-row error 0.196 against the limit 0.334; (b) correlation 0.43 between
   the predicted and the measured change over 30 development moves (means 1.75 and 2.37 sigma_q). C-neural v1
   is frozen for T2-T5.
+- T2 result (25 Dec, held-out, run once): H11 NON-INFERIOR on all six guard rails. Reported: Vendi +1.91
+  [+1.45, +2.37], offset path +0.27 [+0.22, +0.32] per minute, identity +0.0009 [-0.0116, +0.0136], contrast
+  moves -0.10 per minute, image rejections 7.7 per minute.
+- T3 result (25 Dec, held-out, run once): H12 SUPPORTED. Measured change over a development move, mean per
+  clip, C-neural - C v1 +0.338 sigma_q [+0.088, +0.576] over 22 clips (2 without measurable moves in either
+  condition, left out); C-neural larger in 77% of clips. Moves above 1 sigma_q: 96% for C-neural, 83% for
+  C v1. T4 (H13, by eye) follows.

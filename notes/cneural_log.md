@@ -613,3 +613,19 @@ a pre-registered evaluation.
   C-neural chooses the model is more accurate than on the controllers' rows, and the moves change the image
   more than predicted (the prudence term discounts the change the members disagree on). C-neural v1 goes to
   the held-out tests unchanged.
+- F69 T2 / E6 held-out (25 Dec, evaluation/evaluate_c_neural.py --split heldout, run once; 192 steady clips +
+  120 A-B-A playlists; runs/c7_heldout_20261225_1741.csv). H11: all six guard rails NON-INFERIOR (steady
+  readable +0.0006, music r speed +0.0001, music r density -0.0010, jitter +0.0001; A-B-A readable +0.0016,
+  readable after a change +0.0003). Reported, C-neural - C v1: Vendi +1.91 [+1.45, +2.37] (16.79 -> 18.70);
+  offset size +0.0073 [+0.0038, +0.0106]; offset path +0.27 [+0.22, +0.32] per minute; effort +0.40 per
+  minute; identity +0.0009 [-0.0116, +0.0136] (the small loss seen on training does not appear on held-out
+  songs); develop moves -0.03 per minute (n.s.), contrast moves -0.10 [-0.18, -0.03] per minute. Image
+  rejections 7.7 per minute (5.8 on training); V median 0.48; V >= 1 for 25% of development plans.
+- F69 T3 / H12 (25 Dec, neural/verify_t3.py, run once; 24 held-out clips x {C v1, C-neural}, rendered and
+  measured). Development moves with 0.5 s of defined qualities around them: C v1 52 (2.2 per clip), measured
+  change mean 1.97 sigma, median 1.73, 83% above 1 sigma; C-neural 47 (2.0 per clip), mean 2.29, median 2.23,
+  96% above 1 sigma. H12: C-neural - C v1 +0.338 [+0.088, +0.576] over 22 clips, C-neural larger in 77%:
+  SUPPORTED. 2 clips (both Q2) had no measurable development move in either condition.
+  Descriptive only, after the test: the quality that changes most over a move is brightness for 21 of
+  C-neural's 47 moves (C v1: brightness 14, evolution 14 of 52); mean paired difference by quadrant Q1 +0.47
+  (6 clips), Q2 +0.70 (4), Q3 +0.09 (6), Q4 +0.21 (6), too few clips per quadrant to read as a pattern.
