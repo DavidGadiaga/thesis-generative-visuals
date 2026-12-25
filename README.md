@@ -178,7 +178,7 @@ pip install numpy matplotlib pretty_midi python-osc imageio-ffmpeg
 # no TouchDesigner, no dataset: a scripted 60 s scenario through B, controls printed and logged
 python -m tools.run_live sudden --controller B1 --dry
 
-# live: open touchdesigner/design2_thesis.toe in TouchDesigner, then
+# live: open the TouchDesigner project (not included, see Inspiration and credits), then
 python -m tools.run_live sudden --controller B1
 ```
 
@@ -221,7 +221,7 @@ python -m neural.interpret                    # what the model learned: control 
 | `blind_tests/` | frame-exact renders and the blind comparisons on music (`stage2.py`, `render_stage2.py`, `stage2_test.py`: pairs; `f67.py`: 2 × 2 grids); piano audio from the MIDI clips (`render_audio.py`, FluidSynth) |
 | `neural/` | C-neural, the perceptual world model: the nine qualities measured on the frames (`descriptors.py`, eye-check strips in `strips.py`); the render night (`random_streams.py`, `dataset_plan.py`, `render_night.py`, `measure_dataset.py`); windows, split and folds (`dataset.py`); baselines (`baselines.py`, `classic.py`); six networks (`model.py`); training (`train.py`), cross-validation (`cv.py`), tuning (`tune.py`) and per-row analysis (`analysis.py`); the choice of the model (`select_settings.py`, `final_model.py`, `speed.py`), its confirmation on new music (`confirm_f67.py`) and its interpretation (`interpret.py`, `ssm_lags.py`) |
 | `tools/` | early manual tools: live runs, OSC control of single knobs, plots of clips and scenarios |
-| `touchdesigner/` | the artwork: `design2_thesis.toe`; `shaders/` (palette shader, v10 in use); `scripts/` run in the Textport (playback, engine v1 / v2 settings, network dump); `alternative designs/` (earlier designs, not used now); `touchdesigner_setup.md` |
+| `touchdesigner/` | the artwork's parts written for the thesis (the `.toe` project files are not included, see Inspiration and credits): `shaders/` (palette shader, v10 in use); `scripts/` run in the Textport (playback, engine v1 / v2 settings, network dump); `touchdesigner_setup.md` |
 | `baselines/` | frozen snapshots of earlier evaluation states |
 | `notes/` | research log: findings, design notes, literature |
 | `docs/` | the artistic analysis results (Italian PDF) and the images of this page |
@@ -267,9 +267,11 @@ either.
 
 ## Inspiration and credits
 
-The particle sculpture (Design 2) is inspired by the TouchDesigner work of **supermarket sallad (Simon
-David Ryden)**. The control mapping, the engine changes and the controllers studied here were built for
-this thesis.
+The particle sphere started from a TouchDesigner file by **supermarket sallad (Simon David Ryden)**,
+distributed on his Patreon. The seven controls and their mapping, the changes to the engine (palette
+shader, compensations, drift control, engine v2) and the controllers studied here were built for this
+thesis. For this reason the TouchDesigner project files (`.toe`) are not included in this repository:
+the original network is available from its author.
 
 - Patreon: [patreon.com/supermarketsallad](https://www.patreon.com/supermarketsallad)
 - Instagram: [@simondavidryden](https://www.instagram.com/simondavidryden/)

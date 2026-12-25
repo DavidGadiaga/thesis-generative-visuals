@@ -1938,3 +1938,17 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
   reported next to H12, as in F58); the image limits may reduce the number of development moves (reported);
   sigma_q contains the model's error as well as the engine's variation, so the threshold is conservative;
   T4 removes the music-driven part to isolate the move, so it measures the move, not the whole artwork.
+- Amendment (25 Dec, after the smoke test on two training clips, before any evaluation run): the image
+  limits (change 3) apply when a new plan is chosen, not when the running plan is re-judged every second.
+  Reason: in the smoke test (checks/check_c_neural.py, cneural_log.md) the running plan was declared
+  unsafe and replaced 4 times by the image limits in a 33 s clip (C v1: 0), because the predicted image
+  moves a little from second to second and a hard rule re-checked every second on a value that moves cuts
+  moves short. The limits exist to avoid choosing a "too full" or "empty" plan; the emotion, control-limit
+  and speed rules still re-judge the running plan, as in C v1.
+- Expectation added (25 Dec, from the same smoke test, before any run): C-neural rarely chooses the
+  turbulence move (texture_motion), because the seven qualities barely see turbulence (folds is the best,
+  rank correlation 0.37; no simple image statistic isolates it, cneural_log.md), while the observer does
+  see those moves (F63) and preferred the more turbulent versions in F67. In T4 C v1's turbulence moves may
+  be visible; in T5 C-neural may lose on "like" for this reason. T3 measures change with the same seven
+  qualities the critic uses, so it tests that the predicted change comes true on the renders, not that it
+  is seen; T4 is the test by eye.

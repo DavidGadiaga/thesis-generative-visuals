@@ -547,3 +547,36 @@ a pre-registered evaluation.
   about 0.32 s per 1,000 windows instead of 0.07. Kept out of C, which uses the TemporalCNN chosen and
   confirmed under F68; reported as a direction for future work (and possibly a better uncertainty: the
   disagreement between two different kinds of model, not tested).
+- Step 5, smoke test of C-neural (25 Dec, checks/check_c_neural.py; two training steady clips, seed 691,
+  not those of T1; not a test of F69, used only to find bugs). Q1_ANZf1QXsNrY_4 and Q3_9Xg69XrVaYU_1:
+  1. It runs; about 0.1-0.3 s per decision on the CPU (C v1: 15-30 ms), inside the 1 s tick.
+  2. Development directions adopted: C v1 texture_motion 2 + motion_trade 1 / texture_motion 2; C-neural
+     motion_trade 2 + colour_form 1 / motion_trade 3 + colour_form 2. C-neural stops choosing the
+     turbulence move: the nine measures barely see turbulence (interpretation, 22 Dec), so for the critic
+     those moves are nearly invisible. Expectation written now, before any run: in T5 C-neural may lose
+     on "like" for this reason, since the F67 preference followed turbulence.
+  3. Development plans judged on the image: 54 and 60; V median 0.44 and 0.26; V >= 1 for 15% and 13%.
+     Rejected by the image limits: brightness 10, warmth 4 / brightness 16, evolution 2, motion 4,
+     folds 4 (the Q3 clip is dark already; plans that would darken it further are refused).
+  4. In the Q3 clip the running plan was declared unsafe 5 times (4 by the image limits, 1 by the
+     emotion rule) and replaced, against 0 for C v1; no fallback release. Not a code error: the running
+     plan is re-judged every second under all hard rules, as in C v1, and the image limits are now among
+     them. Consequence: more and shorter moves (C-neural 5 development moves against 2 in that clip).
+- Turbulence and the measures (25 Dec, exploratory, training renders only; scripts not kept). The blind
+  visibility tests show that the eye does see turbulence moves (F63, after the TouchDesigner changes:
+  texture_motion 0.06 scored 0.75, 0.12 scored 1.00, turbulence alone 0.75; F62 before them: 0.00, 1.00,
+  0.00), while C-neural's critic finds them nearly invisible. Can a simple image statistic isolate
+  turbulence? Rank correlation with each control over frames of random rows (controls independent),
+  density / speed / turbulence / palette / deformation:
+    folds (as measured, 160 px)                       0.05   0.27   0.37   0.07   0.39
+    mean gradient at 720 px                           0.01   0.16   0.36   0.51   0.09
+    detail finer than 2 px at 720 px                  0.00   0.09   0.24   0.59  -0.09
+    gradient ratio 720 / 160 px                      -0.10  -0.27  -0.25   0.32  -0.41
+    incoherence of the flow lines (structure tensor)  0.11  -0.43  -0.14   0.30  -0.62
+    bending (Laplacian / gradient)                   -0.23   0.43   0.33  -0.13   0.58
+    fine-scale motion over 0.1 s (360 px)             0.08   0.36   0.34   0.55   0.12
+  None isolates turbulence: what turbulence does is entangled with deformation, speed and the light, and
+  folds already carries as much of it as any of these (0.37). What the eye recognises as "turbulence"
+  (the character of the texture) is not reached by plain image statistics. Not changed before F69's runs:
+  T4 (blind visibility, independent of the measures) and T5 are the checks; a learned perceptual feature
+  in place of hand-made statistics is the way to close the gap (future work).

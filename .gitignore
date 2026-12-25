@@ -19,6 +19,6 @@ notes/*.pptx
 notes/sources_meeting_nov/
 *.zip
 
-# TouchDesigner incremental saves and copies (the current .toe files are kept)
-*.[0-9]*.toe
-* - Copy.toe
+# TouchDesigner project files: the sphere's network started from a file distributed by its author on
+# Patreon (see README, Inspiration and credits), so no .toe file is redistributed here
+*.toe

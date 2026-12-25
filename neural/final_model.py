@@ -92,14 +92,20 @@ class FinalModel:
         The mean is the prediction; the spread (standard deviation over the members) is high where the
         fold models disagree, which is where the model has seen least data.
         """
+        M = self.predict_members(X)
+        return M.mean(axis=0), M.std(axis=0)
+
+    def predict_members(self, X: np.ndarray) -> np.ndarray:
+        """Windows N x W x 5 -> every member's prediction, members x N x 9, in original units.
+        C-neural's critic needs the members one by one: their spread on a difference (plan - hold) is not
+        the spread of either prediction."""
         if self.name == "LightGBM":
             F = summary_features(X)                         # computed once, shared by all boosters
             raw = [(f, np.stack([b.predict(F) for b in boosters], axis=1)) for f, boosters in self.members]
         else:
             raw = [(f, predict(net, X, self.device)) for f, net in self.members]
         members = [P * self.sd[f] + self.mu[f] for f, P in raw]     # each fold back to original units first
-        M = np.stack(members, axis=0)                                # members x N x 9
-        return M.mean(axis=0), M.std(axis=0)
+        return np.stack(members, axis=0)                             # members x N x 9
 
 
 def main() -> None:

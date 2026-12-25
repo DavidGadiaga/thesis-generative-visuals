@@ -66,6 +66,9 @@ def make(name: str):
         return ReactiveController()
     if name == "B v1":
         return StatefulController(B_V1)
+    if name == "C-neural":                       # imported here: it needs PyTorch and the final model of F68
+        from controllers.agentic.perceptual import CNeuralController
+        return CNeuralController()
     cfg = CONFIGS[name]
     return getattr(cfg, "controller", CreativeAgentController)(cfg)
 
