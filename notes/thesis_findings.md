@@ -1952,3 +1952,16 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
   be visible; in T5 C-neural may lose on "like" for this reason. T3 measures change with the same seven
   qualities the critic uses, so it tests that the predicted change comes true on the renders, not that it
   is seen; T4 is the test by eye.
+- Clarification (25 Dec, before any T1 run): the T1 clips are steady clips of 25-45 s (as F65 / F67), one per
+  song, from training songs used neither in the dataset nor in F67 (neural/render_sets.py, t1); the moves'
+  start and duration come from the decisions of the run that is rendered (saved next to its controls).
+  Smoke test after the amendment: no running plan interrupted by the image limits (Q3 clip: 0, was 4).
+- Clarification (25 Dec, before any T3 run): the T3 clips are 24 held-out steady clips of 25-45 s (val 13,
+  test 11), 6 per quadrant, one per song, from songs used neither in the dataset, nor in F67, nor in T1
+  (neural/render_sets.py, t3); each clip runs with C v1 and with C-neural on the same seed. The change over a
+  move in T1 and T3 is the mean of the 0.5 s before the move starts against the mean of the 0.5 s after it
+  ends (max over the 7 qualities, in sigma_q); moves without 0.5 s of defined qualities around them are
+  skipped; a clip where one condition has no measurable development move is left out of H12 and counted.
+- T1 result (25 Dec): PASSES. (a) per-row error 0.196 against the limit 0.334; (b) correlation 0.43 between
+  the predicted and the measured change over 30 development moves (means 1.75 and 2.37 sigma_q). C-neural v1
+  is frozen for T2-T5.

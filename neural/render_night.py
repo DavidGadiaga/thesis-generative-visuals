@@ -17,16 +17,18 @@ The 9 qualities are measured later, by a separate script, so they can be measure
     python -m neural.render_night --limit 2    # a test: only the first 2 missing rows
     python -m neural.render_night              # the night (TouchDesigner open, as for F67)
     python -m neural.render_night --f67        # the 32 versions of F67 instead, for the confirmation of F68
+    python -m neural.render_night --set t1     # another set of neural.render_sets (here F69 T1)
 
---f67 renders the F67 versions (runs/f67_plan.csv: 8 clips x A, B v1, C v1, C-multi v1, same clip and seed as
-the blind test) with the same pipeline, into their own folders, so that they never mix with the training data:
-runs/neural_f67/ (controls, then qualities) and Videos/thesis_stage2/neural_f67/. The plan used is written to
-runs/neural_f67_plan.json, which neural.measure_dataset --f67 reads.
+--set NAME renders a set of neural.render_sets (--f67 is --set f67) with the same pipeline, into its own folders,
+so that it never mixes with the training data: runs/neural_<set>/ (controls, then qualities) and
+Videos/thesis_stage2/neural_<set>/. The plan used is written to runs/neural_<set>_plan.json, which
+neural.measure_dataset --set reads. For a controller row the adopted plans are saved too
+(runs/neural_<set>/<id>_moves.json: goal, start and duration of every move), for the tests on the moves.
 """
 
 import argparse
-import csv
 import json
+import re
 import time
 from datetime import timedelta
 
@@ -34,25 +36,14 @@ import numpy as np
 
 from blind_tests import stage2 as S
 from neural.random_streams import make_random_stream
+from neural.render_sets import SETS
 
 PLAN = S.HERE / "runs" / "neural_plan.json"
 DATA = S.HERE / "runs" / "neural_data"           # controls (small, in the project)
 OUT = S.VIDEOS / "neural"                         # videos (large, outside OneDrive)
 RAW = OUT / "raw"
 SIDE = 720                                        # pixels of the kept square video (the full central square)
-F67_CSV = S.HERE / "runs" / "f67_plan.csv"
-F67_PLAN = S.HERE / "runs" / "neural_f67_plan.json"
-
-
-def f67_rows() -> list:
-    """The 32 F67 versions as plan rows: one per clip and controller, with the clip's seed."""
-    rows = []
-    with open(F67_CSV, newline="", encoding="utf-8") as fh:
-        for g in csv.DictReader(fh):
-            for slot in "WXYZ":                       # the four blind positions of the grid
-                rows.append({"id": f"f67_{g['gid']}_{slot}", "kind": "controller", "controller": g[slot],
-                             "playlist": [g["clip"]], "seed": int(g["seed"]), "seconds": None})
-    return rows
+MOVE = re.compile(r"in ([\d.]+) s from ([\d.]+) s")      # Plan.describe(): "... in 3.0 s from 23.40 s"
 
 
 def final_video(row) -> object:
@@ -60,10 +51,18 @@ def final_video(row) -> object:
 
 
 def make_sequence(row) -> tuple:
-    """(times, sent) for one row of the plan."""
+    """(times, sent, moves) for one row of the plan; moves: the adopted plans of a controller, else []."""
     if row["kind"] == "random":
-        return make_random_stream(row["seed"], row["seconds"])
-    return S.make_stream(row["playlist"], row["seed"], row["controller"])
+        return (*make_random_stream(row["seed"], row["seconds"]), [])
+    keep = []
+    times, sent = S.make_stream(row["playlist"], row["seed"], row["controller"], keep=keep)
+    moves = []
+    for d in getattr(keep[0], "decisions", []):
+        m = MOVE.search(d.get("plan") or "")
+        if m:
+            moves.append({"goal": d["plan"].split()[0], "decided": d["t"], "start": float(m.group(2)),
+                          "duration": float(m.group(1))})
+    return times, sent, moves
 
 
 def save_controls(row, times, sent) -> None:
@@ -107,14 +106,18 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="list done / missing, render nothing")
     ap.add_argument("--limit", type=int, default=0, help="render at most this many rows (a test)")
-    ap.add_argument("--f67", action="store_true", help="the F67 versions, into their own folders")
+    ap.add_argument("--set", choices=tuple(SETS), help="a set of neural.render_sets, into its own folders")
+    ap.add_argument("--f67", action="store_true", help="the same as --set f67")
     a = ap.parse_args()
+    name = "f67" if a.f67 else a.set
     global DATA, OUT, RAW
-    if a.f67:
-        DATA, OUT = S.HERE / "runs" / "neural_f67", S.VIDEOS / "neural_f67"
+    first_run = 9000
+    if name:
+        rows_of_set, first_run = SETS[name]
+        DATA, OUT = S.HERE / "runs" / f"neural_{name}", S.VIDEOS / f"neural_{name}"
         RAW = OUT / "raw"
-        plan = f67_rows()
-        F67_PLAN.write_text(json.dumps(plan, indent=1), encoding="utf-8")
+        plan = rows_of_set()
+        (S.HERE / "runs" / f"neural_{name}_plan.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
     else:
         plan = json.load(open(PLAN, encoding="utf-8"))
     todo = [r for r in plan if not final_video(r).exists()]
@@ -128,11 +131,13 @@ def main() -> None:
     stage = S.Stage(S.OSCOut())
     t0 = time.time()
     for n, row in enumerate(todo, 1):
-        times, sent = make_sequence(row)
+        times, sent, moves = make_sequence(row)
         raw = RAW / f"{row['id']}.mov"
-        stage.render(sent, raw, run=(9500 if a.f67 else 9000) + plan.index(row))
+        stage.render(sent, raw, run=first_run + plan.index(row))
         row["seconds"] = row["seconds"] or round(float(times[-1] - times[0]))
         save_controls(row, times, sent)
+        if moves:
+            (DATA / f"{row['id']}_moves.json").write_text(json.dumps(moves, indent=1), encoding="utf-8")
         compress(raw, final_video(row))
         raw.unlink()
         left = (time.time() - t0) / n * (len(todo) - n)

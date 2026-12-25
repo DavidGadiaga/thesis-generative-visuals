@@ -580,3 +580,36 @@ a pre-registered evaluation.
   (the character of the texture) is not reached by plain image statistics. Not changed before F69's runs:
   T4 (blind visibility, independent of the measures) and T5 are the checks; a learned perceptual feature
   in place of hand-made statistics is the way to close the gap (future work).
+- Smoke test after the F69 amendment (25 Dec): the running plan is no longer interrupted by the image
+  limits (Q3 clip: 0 interruptions, was 4; development moves 2, as C v1). E6 quick run (every 10th input,
+  83 steady + 12 A-B-A, training; numbers not used, only to check the code): runs in about a minute with
+  21 workers; every H11 guard rail non-inferior; Vendi +2.0; offset size +0.008 and path +0.35; image
+  limits about 5 rejections per minute; median V of the development plans judged 0.50, V >= 1 for 27%.
+- After the F69 amendment (25 Dec): the smoke test shows no running plan cut by the image limits (Q3 clip:
+  0 against 4 before; development moves 2, as C v1). E6 (evaluation/evaluate_c_neural.py) checked with
+  --quick on training (every 10th input: 83 steady clips + 12 A-B-A, 58 s with 21 workers): the script
+  runs; numbers not used (the training run uses every input).
+- E6 training run (25 Dec, evaluation/evaluate_c_neural.py --split train, runs/c7_train_20261225_1651.csv;
+  827 steady clips + 120 A-B-A playlists; F69 procedure: after this run only bug fixes).
+  Steady (C v1 / C-neural): Vendi 15.15 / 16.92; readable 98.09% / 98.16%; music r speed 0.635 / 0.636,
+  density 0.656 / 0.654; palette jitter 0.0009 / 0.0009; effort 50.6 / 51.0 per min; offset size 0.067 /
+  0.074; offset path 0.97 / 1.23 per min; energy r 0.163 / 0.163.
+  A-B-A: identity 0.040 / 0.029; recall 0.065 / 0.076; distinct 0.106 / 0.104; Vendi 57.1 / 59.6;
+  readable 98.40% / 98.38%; readable after a change 98.72% / 98.72%.
+  Moves per minute (steady): develop 2.60 / 2.61, contrast 1.86 / 1.80, build 1.27 / 1.40, release 1.11 /
+  1.27, resolve 1.05 / 1.15. Image test: 5.8 plans per minute rejected by the image limits; V median 0.50;
+  V >= 1 for 26% of the development plans judged.
+  H11 on training (not the test): every guard rail non-inferior (steady readable +0.0007 [+0.0002,
+  +0.0014]; music r speed +0.0003, density -0.0012 [-0.0015, -0.0011]; jitter +0.0001; A-B-A readable
+  -0.0002 [-0.0015, +0.0009], after a change -0.0000). Reported: Vendi +1.77 [+1.60, +1.94]; offset size
+  +0.007 and path +0.26 per min (larger moves, the caveat of F69); identity -0.012 [-0.023, +0.000]
+  (recall up, distinct equal: the sections of one emotion spread a little more).
+  C-neural v1 is frozen from here. Next: T1 (renders of 16 training clips).
+- F69 T1 (25 Dec, neural/verify_t1.py; 16 training clips run with C-neural, rendered, measured; 4,640
+  instants, 30 accepted DEVELOP / CONTRAST moves). (a) per-row error of the final model 0.196 (reference
+  0.284 on the controllers' rows, limit 0.334); R2 brightness 0.92, density 0.80, warmth 0.99, folds 0.73,
+  depth 0.46, motion 0.87, evolution 0.66. (b) change over the moves, predicted 1.75 sigma on average,
+  measured 2.37 sigma; correlation 0.43. T1 PASSES. No sign of a planner exploiting the model: on the controls
+  C-neural chooses the model is more accurate than on the controllers' rows, and the moves change the image
+  more than predicted (the prudence term discounts the change the members disagree on). C-neural v1 goes to
+  the held-out tests unchanged.

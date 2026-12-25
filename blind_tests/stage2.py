@@ -73,12 +73,15 @@ def make(name: str):
     return getattr(cfg, "controller", CreativeAgentController)(cfg)
 
 
-def make_stream(playlist, seed: int, name: str, drift: float = ENGINE_DRIFT):
+def make_stream(playlist, seed: int, name: str, drift: float = ENGINE_DRIFT, keep: list = None):
     """(times, sent actions): exactly what the evaluations compute for this run (evaluate_c.run), with
-    the engine's baseline drift (not a controller output: the controllers send the default 0.5)."""
+    the engine's baseline drift (not a controller output: the controllers send the default 0.5).
+    keep, if a list, receives the controller after the run (its decisions give the moves' times)."""
     frames, _, _ = frames_of(EmopiaSource(playlist, seed=seed))
     ctrl = make(name)
     ctrl.reset()
+    if keep is not None:
+        keep.append(ctrl)
     smoother, current, sent = Smoother(), VisualAction(), []
     for f in frames:
         current = smoother(ctrl.act(f, current), f.t)
