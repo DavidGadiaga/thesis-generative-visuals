@@ -82,6 +82,7 @@ crescents, spirals, vortices) rather than settle into one.
 <tr><td align="center"><sub>Excited piano (high arousal, positive valence): warm halo, fast flow, forms that break open</sub></td></tr>
 <tr><td><img src="docs/media/calm_q3.jpg" alt="Five moments of a calm, sad piano clip"></td></tr>
 <tr><td align="center"><sub>Calm, sad piano (low arousal, negative valence): cool halo, slow veils and spirals</sub></td></tr>
+<tr><td align="center"><sub>Frames from the final engine (engine v2), controller C v1, frame-exact renders</sub></td></tr>
 </table>
 
 ## Four controllers, four questions, and a fifth on the way
