@@ -29,7 +29,8 @@ QUALITIES = ("brightness", "density", "warmth", "folds", "opening", "depth", "mo
 CRITIC_QUALITIES = ("brightness", "density", "warmth", "folds", "depth", "motion", "evolution")   # F68
 IDX = [QUALITIES.index(q) for q in CRITIC_QUALITIES]
 # F69: the image's own variation (residual sd on the controllers' rows, out of fold) and the 5-95% range
-SIGMA = {"TemporalCNN": np.array([0.0155, 0.0797, 0.0123, 0.0076, 0.0937, 0.0093, 0.0184])}
+SIGMA = {"TemporalCNN": np.array([0.0155, 0.0797, 0.0123, 0.0076, 0.0937, 0.0093, 0.0184]),
+         "LightGBM": np.array([0.0155, 0.0796, 0.0111, 0.0077, 0.0939, 0.0093, 0.0188])}   # C-neural-LGBM, T5
 LOW = np.array([0.077, 0.356, -0.108, 0.026, 0.608, 0.020, 0.045])
 HIGH = np.array([0.237, 0.849, 0.113, 0.064, 0.995, 0.086, 0.144])
 DEVELOPMENT = ("DEVELOP", "CONTRAST")

@@ -5,6 +5,8 @@
           the controls C-neural itself chooses (the check against a planner exploiting the model's errors)
     t3    F69 T3 (primary, held-out): 24 held-out steady clips (6 per quadrant, seed 69), each run with C v1 and
           with C-neural on the same input (same clip, same seed)
+    t5    F69 T5 (exploratory, held-out): 8 new held-out steady clips (2 per quadrant, seed 69, songs outside T3
+          too), each run with C v1, C-neural, C-neural-LGBM and the fourth condition decided on 15 January
 
 A row: {'id', 'kind': 'controller', 'controller', 'playlist': [clip], 'seed', 'seconds'}. Clips for new sets
 are steady, 25-45 s long (as F65 / F67), and from songs used neither in the dataset nor in F67, so that no
@@ -74,4 +76,28 @@ def t3_rows() -> list:
             for i, c in enumerate(clips) for tag, name in T3_CONDITIONS.items()]
 
 
-SETS = {"f67": (f67_rows, 9500), "t1": (t1_rows, 9600), "t3": (t3_rows, 9700)}   # rows, first run number
+T5_CONDITIONS = ("C v1", "C-neural", "C-neural-LGBM")
+T5_FOURTH = None        # F69: decided on 15 January, C-multi-neural if built, else C-multi v1; its rows come then
+
+
+def tag(controller: str) -> str:
+    """Controller name as it appears in a row id: "C-neural-LGBM" -> "CneuralLGBM"."""
+    return controller.replace("-", "").replace(" ", "")
+
+
+def t5_clips() -> list:
+    """The 8 clips of T5: held-out steady clips from songs used neither in the dataset, F67 nor T3."""
+    clips = load_clips()
+    t3_songs = {clips[r["playlist"][0]].song for r in t3_rows()}
+    return pick(("val", "test"), 2, 69, avoid=t3_songs)
+
+
+def t5_rows() -> list:
+    """One row per clip and condition, sharing the clip's seed; the fourth condition only once it is decided."""
+    conditions = T5_CONDITIONS + ((T5_FOURTH,) if T5_FOURTH else ())
+    return [{"id": f"t5_{c}_{tag(name)}", "kind": "controller", "controller": name, "playlist": [c],
+             "seed": 7500 + i, "seconds": None}
+            for i, c in enumerate(t5_clips()) for name in conditions]
+
+
+SETS = {"f67": (f67_rows, 9500), "t1": (t1_rows, 9600), "t3": (t3_rows, 9700), "t5": (t5_rows, 9900)}

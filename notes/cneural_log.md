@@ -629,3 +629,11 @@ a pre-registered evaluation.
   Descriptive only, after the test: the quality that changes most over a move is brightness for 21 of
   C-neural's 47 moves (C v1: brightness 14, evolution 14 of 52); mean paired difference by quadrant Q1 +0.47
   (6 clips), Q2 +0.70 (4), Q3 +0.09 (6), Q4 +0.21 (6), too few clips per quadrant to read as a pattern.
+- T5 preparation (29 Dec). sigma_q of the LightGBM final model (tuned, seed 0), the same computation as the
+  TemporalCNN's (residual of the out-of-fold prediction on the controllers' rows, 63,540 instants; the
+  TemporalCNN values recomputed this way agree to the 4th decimal): 0.0155, 0.0796, 0.0111, 0.0077, 0.0939,
+  0.0093, 0.0188 (brightness, density, warmth, folds, depth, motion, evolution); within 0.001 of the
+  TemporalCNN's except warmth (0.0111 against 0.0123). T5 clips (render_sets t5): Q1_4dXC1cC7crw_0,
+  Q1_xrhWli_R98g_1, Q2_Iq6g_4AwUWs_0, Q2_CxFXrYgdSSI_0, Q3_E5qEloUO3SM_1, Q3_DYBBfpEx-JI_4, Q4_g15aRCHUJEI_0,
+  Q4_3TYeU9idRGI_1; their piano rendered with blind_tests/render_audio.py (fluidsynth, FluidR3_GM), checked by
+  rendering an F67-era file again: identical to the sample.

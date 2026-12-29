@@ -1982,3 +1982,14 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
   starting on the held look, drift 1, 14 s, after 15 s of settling. The observer is also asked what
   changed, as in F66 (reported only). H13's interval resamples each condition's 12 scores on its own
   (10,000 resamples, seed 0). Script neural/verify_t4.py.
+- Clarification (29 Dec, before any T5 render): the 8 T5 clips are held-out steady clips of 25-45 s, 2 per
+  quadrant, one per song, from songs used neither in the dataset, F67 nor T3 (neural/render_sets.py, t5:
+  pick(("val", "test"), 2, 69) with the T3 songs avoided; val 3, test 5). Each clip is run with every
+  condition on the same seed (7500 + i), rendered with the dataset pipeline (neural.render_night --set t5)
+  and tiled 2x2 with the clip's piano (neural/verify_t5.py, F67's grid); positions random per grid
+  (random.Random(69)); questions, Friedman test and position check as F67. C-neural-LGBM: C-neural with the
+  LightGBM final model of F68 (tuned settings, 5 fold models, seed 0; members = the 5 folds) and its own
+  sigma_q, computed as for the TemporalCNN (residual standard deviation, out of fold, on the controllers'
+  rows): brightness 0.0155, density 0.0796, warmth 0.0111, folds 0.0077, depth 0.0939, motion 0.0093,
+  evolution 0.0188; image ranges unchanged (they are measured qualities, not predictions). The grids are
+  made once the fourth condition is decided (15 January).
