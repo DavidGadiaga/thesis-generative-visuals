@@ -29,20 +29,28 @@ T3 = HERE / "runs" / "neural_t3"
 CONDITIONS = ("C v1", "C-neural")
 
 
-def clip_changes(row: dict, sigma: np.ndarray) -> list:
-    """Measured change of every development move of one render, in sigma_q; moves too close to an end of the
-    clip (no 0.5 s around them, or inside the first 5 s where evolution is not defined yet) are skipped."""
+def measured_qualities(row: dict) -> tuple:
+    """(qualities, times) of one T3 render: the 7 critic qualities at the instants where all are defined."""
     q = np.load(T3 / f"{row['id']}_qualities.npz")["q"][:, IDX].astype(float)
     t = np.arange(len(q)) / 10.0
     ok = ~np.isnan(q).any(axis=1)
-    q, t = q[ok], t[ok]
+    return q[ok], t[ok]
+
+
+def development_moves(row: dict) -> list:
+    """The accepted DEVELOP and CONTRAST moves of one T3 render that can be measured: 0.5 s of defined qualities
+    before the start and after the end (none in the first 5 s, where evolution is not defined yet)."""
+    _, t = measured_qualities(row)
     moves_file = T3 / f"{row['id']}_moves.json"
-    out = []
-    for m in json.load(open(moves_file)) if moves_file.exists() else []:
-        start, end = m["start"], m["start"] + m["duration"]
-        if m["goal"] in DEVELOPMENT and start - 0.5 >= t[0] and end + 0.5 <= t[-1]:
-            out.append(move_change(q, t, start, end, sigma))
-    return out
+    moves = json.load(open(moves_file)) if moves_file.exists() else []
+    return [m for m in moves if m["goal"] in DEVELOPMENT
+            and m["start"] - 0.5 >= t[0] and m["start"] + m["duration"] + 0.5 <= t[-1]]
+
+
+def clip_changes(row: dict, sigma: np.ndarray) -> list:
+    """Measured change of every measurable development move of one render, in sigma_q."""
+    q, t = measured_qualities(row)
+    return [move_change(q, t, m["start"], m["start"] + m["duration"], sigma) for m in development_moves(row)]
 
 
 def paired_differences(means: dict) -> tuple:

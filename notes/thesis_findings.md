@@ -1972,3 +1972,13 @@ Versions: baselines/v1_pre_feedback_2026-10-27/ = code + results before the prof
   clip, C-neural - C v1 +0.338 sigma_q [+0.088, +0.576] over 22 clips (2 without measurable moves in either
   condition, left out); C-neural larger in 77% of clips. Moves above 1 sigma_q: 96% for C-neural, 83% for
   C v1. T4 (H13, by eye) follows.
+- Clarification (29 Dec, before T4 is drawn or rendered): the 12 moves of each condition are drawn
+  (random.Random(69)) from the development moves T3 measured (52 of C v1, 47 of C-neural;
+  neural/verify_t3.py, development_moves); the 6 catch trials are 3 moments per condition drawn from those
+  24 moves. Each trial re-runs its T3 run (checked to give the controls saved by the render) and takes, at
+  the frame where the move starts, the mapping's action (the look of the shown emotion and the music-driven
+  part, without the plan's offsets) and the move's own plan; it plays that action with the plan's offsets,
+  the move starting at 4 s with its planned duration and held afterwards, through the shared Smoother
+  starting on the held look, drift 1, 14 s, after 15 s of settling. The observer is also asked what
+  changed, as in F66 (reported only). H13's interval resamples each condition's 12 scores on its own
+  (10,000 resamples, seed 0). Script neural/verify_t4.py.
